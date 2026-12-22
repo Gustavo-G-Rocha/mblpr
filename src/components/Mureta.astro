@@ -39,6 +39,17 @@ const { itens, secao, primeira } = Astro.props; // na primeira seção, as duas 
       primeira?.querySelector('a')?.focus();
     });
   }
+  // a peça cai quando o alto da mureta (18 px acima do texto) passa das abas
+  const abas = document.querySelector<HTMLElement>('.abas')?.offsetHeight ?? 0;
+  const chao = new IntersectionObserver((entradas) => {
+    for (const { isIntersecting, target } of entradas) {
+      if (!isIntersecting) continue;
+      chao.unobserve(target);
+      const li = target.closest('li')!;
+      void li.querySelector('img')!.decode().catch(() => {}).then(() => li.classList.add('assentou')); // foto atrasada cai quando chega
+    }
+  }, { rootMargin: `0px 0px ${12 - abas}px 0px` });
+  for (const t of document.querySelectorAll('.mureta .texto')) chao.observe(t);
 </script>
 <style>
   .mureta { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1.75rem; margin-inline: -0.5rem; }
@@ -61,12 +72,16 @@ const { itens, secao, primeira } = Astro.props; // na primeira seção, as duas 
     [data-recolhida] > li:nth-child(n + 7) { display: none; }
   }
   /* cada peça assenta na mureta quando a fileira entra na tela */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      li { view-timeline: --peca block; }
-      img { animation: assentar-peca linear both; animation-timeline: --peca; animation-range: entry 10% entry 85%; }
-      @keyframes assentar-peca { from { translate: 0 -2.25rem; rotate: -2deg; } 70% { translate: 0 0; rotate: 0.6deg; } to { translate: 0 0; rotate: 0deg; } }
-    }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    li:not(.assentou) img { translate: 0 -2.5rem; rotate: -2.5deg; }
+    .assentou img { animation: assentar-peca 460ms linear backwards; }
+    .assentou:nth-child(even) img { animation-delay: 80ms; }
+  }
+  @keyframes assentar-peca {
+    0% { translate: 0 -2.5rem; rotate: -2.5deg; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.7); }
+    52% { translate: 0 0; rotate: 0.9deg; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    74% { translate: 0 -0.35rem; rotate: -0.3deg; animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+    100% { translate: 0 0; rotate: 0deg; }
   }
   @media (min-width: 40rem) { .mureta { grid-template-columns: repeat(3, 1fr); } }
   @media (min-width: 62rem) {

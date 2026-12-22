@@ -13,6 +13,7 @@ const formas = [
 ];
 ---
 <Base titulo="Apoie o núcleo do Paraná" descricao="Carona, arte, espaço, divulgação: escolha como ajudar o núcleo do MBL no Paraná e avise em um minuto.">
+  <link slot="cabeca" rel="expect" href="#erro-formas" blocking="render" />
   <section class="abre escuro">
     <div class="miolo">
       <div class="texto">
@@ -20,7 +21,7 @@ const formas = [
         <p>Marque o que você pode fazer. Cada escolha faz a araucária crescer.</p>
         {pixAtivo && <a class="botao ciano b" href="#pix">Prefiro doar por Pix</a>}
       </div>
-      <div class="arvore" data-arvore aria-hidden="true">
+      <div class="arvore" data-arvore data-morfa="araucaria" aria-hidden="true">
         <Fragment set:html={araucaria} />
         <img src={u('/arte/adesivo-gralha.svg')} alt="" width="510" height="510" />
       </div>
@@ -117,7 +118,7 @@ const formas = [
   .texto .botao { margin-top: 1.25rem; }
 
   /* ---------- a araucária que cresce ---------- */
-  .arvore { view-transition-name: araucaria; position: relative; width: min(72%, 17rem); justify-self: center; margin-block: 2rem 1.25rem; }
+  .arvore { position: relative; width: min(72%, 17rem); justify-self: center; margin-block: 2rem 1.25rem; }
   .arvore :global(svg) { width: 100%; height: auto; }
   .arvore :global(path) { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0.16; transition: opacity 200ms; }
   .arvore :global([data-nivel='0']), .arvore :global(.viva) { opacity: 1; }

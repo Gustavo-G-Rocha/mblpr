@@ -20,15 +20,20 @@ const { id } = Astro.props;
   import { aoMudarCidade } from '../scripts/cidade';
   import { u } from '../lib/url';
   let primeira = true;
+  // selo e carimbo esperam o envelope estar à vista
+  const olho = new IntersectionObserver((entradas) => {
+    for (const { isIntersecting, target } of entradas) if (isIntersecting) { olho.unobserve(target); target.classList.remove('espera'); target.classList.add('bateu'); }
+  }, { threshold: 0.9 });
   aoMudarCidade((cidade) => {
     for (const f of document.querySelectorAll<HTMLElement>('[data-franquia]')) {
       const selo = f.querySelector<HTMLImageElement>('[data-selo]')!, volta = f.querySelector<SVGTextPathElement>('[data-volta]')!;
       const novo = u(`/arte/selo-${cidade?.r ?? 41}.svg`), nome = cidade ? cidade.n.toLocaleUpperCase('pt-BR') : 'MBL PARANÁ';
       if (selo.getAttribute('src') !== novo) selo.src = novo;
+      const mudou = volta.textContent !== nome;
       volta.textContent = nome;
       // a volta do carimbo tem 238 unidades: nome comprido entra em letra menor
       volta.parentElement!.style.fontSize = `${Math.min(15.5, 215 / (nome.length * 0.78))}px`;
-      if (!primeira && cidade) { f.classList.remove('bateu'); void f.offsetWidth; f.classList.add('bateu'); }
+      if (!primeira && cidade && mudou) { f.classList.remove('bateu'); f.classList.add('espera'); olho.unobserve(f); olho.observe(f); }
     }
     primeira = false;
   });
@@ -40,8 +45,9 @@ const { id } = Astro.props;
   text { fill: currentColor; }
   .volta { font: 700 15.5px var(--texto); letter-spacing: 0.1em; }
   .n { font: 400 22px var(--titulo); }
-  .bateu img { animation: colar 360ms var(--sai); }
-  .bateu .carimbo { animation: bater 420ms 160ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+  @media (prefers-reduced-motion: no-preference) { .espera img, .espera .carimbo { opacity: 0; } }
+  .bateu img { animation: colar 360ms 120ms var(--sai) backwards; }
+  .bateu .carimbo { animation: bater 420ms 300ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
   @keyframes colar { from { opacity: 0; transform: translateY(-12px) rotate(5deg); } }
   @keyframes bater { from { opacity: 0; transform: scale(1.7) rotate(6deg); } 55% { opacity: 0.95; transform: scale(0.95); } }
 </style>

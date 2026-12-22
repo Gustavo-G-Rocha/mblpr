@@ -26,6 +26,7 @@ const perguntas = [
 ];
 ---
 <Base titulo={mailClubAberto ? 'Mail Club' : 'Mail Club: lista de interesse'} descricao={mailClubAberto ? 'Um envelope por mês do MBL Paraná. Veja o preço, o que vem e quando sai o primeiro.' : 'A ideia é um envelope por mês, com carta e itens de papelaria do MBL Paraná. Entre na lista de interesse e saiba quando estrear.'}>
+  <link slot="cabeca" rel="expect" href={mailClubAberto ? '#t-como' : '#lista'} blocking="render" />
   <section class="abre">
     <div class="miolo">
       <div class="texto">
@@ -120,7 +121,7 @@ const perguntas = [
 </Base>
 <script>
   import { interesseMailClub } from '../lib/mensagens';
-  import { aoMudarCidade } from '../scripts/cidade';
+  import { aoEscolherCidade, aoMudarCidade } from '../scripts/cidade';
   import { concluir } from '../scripts/enviar';
 
   const form = document.querySelector<HTMLFormElement>('[data-mail-club]'); // some quando a assinatura abre
@@ -129,6 +130,8 @@ const perguntas = [
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     void concluir(form, 'mail-club', d, interesseMailClub(d));
   });
+  // o teclado levou o campo ao topo: depois da escolha, o envelope volta inteiro para a tela
+  aoEscolherCidade(() => setTimeout(() => form?.querySelector('.envelope')?.scrollIntoView({ block: 'nearest' }), matchMedia('(pointer: coarse)').matches ? 400 : 0));
   // o selo da região de quem visita fica em destaque na folha
   aoMudarCidade((cidade) => {
     for (const li of document.querySelectorAll<HTMLElement>('[data-regiao]')) li.toggleAttribute('data-minha', Number(li.dataset.regiao) === cidade?.r);
@@ -147,7 +150,7 @@ const perguntas = [
   .lista { position: relative; padding-block: 6rem 4rem; scroll-margin-top: -3.5rem; }
   .chamada p { margin-top: 0.8rem; max-width: 24.4em; }
   form { display: grid; gap: 1.75rem; margin-top: 1.75rem; justify-items: start; }
-  .envelope { position: relative; z-index: 1; /* a lista de cidades passa por cima das pedras */ width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
+  .envelope { scroll-margin-block: 0.5rem; position: relative; z-index: 1; /* a lista de cidades passa por cima das pedras */ width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
   .papel { position: relative; background: var(--papel); color: var(--marinho); padding: 1rem 1rem 1.5rem; --foco: var(--gralha); }
   .remetente { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9375rem; }
   .canto { width: 5.5rem; margin: -1.4rem 0 0.75rem auto; }

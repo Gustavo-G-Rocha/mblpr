@@ -4,7 +4,7 @@ import Icone from './Icone.astro';
 <dialog class="folha" id="historia" aria-labelledby="historia-titulo">
   <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
   <h2 id="historia-titulo">Sua pedra no story</h2>
-  <img data-previa alt="" width="1080" height="1920" />
+  <div class="moldura"><img data-previa alt="" width="1080" height="1920" /></div>
   <div class="acoes">
     <button type="button" class="botao ciano" data-enviar hidden><Icone nome="enviar" />Compartilhar</button>
     <a class="botao b" data-baixar><Icone nome="baixar" />Baixar</a>
@@ -25,15 +25,19 @@ import Icone from './Icone.astro';
   let arquivo: File | undefined;
 
   document.addEventListener('click', async (e) => {
-    const botao = (e.target as Element).closest<HTMLButtonElement>('[data-compartilhar]');
     const cidade = lerCidade();
-    if (!botao || !cidade || botao.hasAttribute('aria-disabled')) return;
-    botao.setAttribute('aria-disabled', 'true'); // e não disabled, que tiraria o foco de quem usa teclado
+    if (!(e.target as Element).closest('[data-compartilhar]') || !cidade || folha.open) return;
+    if (previa.src) URL.revokeObjectURL(previa.src);
+    previa.removeAttribute('src');
+    previa.hidden = baixar.hidden = false;
+    folha.dataset.montando = '';
+    estado.textContent = 'Montando sua imagem.';
+    folha.showModal();
+    await new Promise((ok) => setTimeout(ok, 300)); // a folha sobe inteira antes do desenho, que ocupa o aparelho por até 1 s
     try {
       const imagem = await desenharHistoria(cidade, document.querySelector<SVGSVGElement>('[data-mapa] svg')!);
       const nome = `mbl-parana-${cidade.n.normalize('NFD').replace(/[^a-zA-Z ]/g, '').trim().replace(/ +/g, '-').toLowerCase()}.jpg`;
       arquivo = new File([imagem], nome, { type: imagem.type });
-      if (previa.src) URL.revokeObjectURL(previa.src);
       previa.src = baixar.href = URL.createObjectURL(imagem);
       previa.alt = `Imagem para story com o texto Paranaense de ${cidade.n} e a cidade acesa no mapa do Paraná.`;
       baixar.download = nome;
@@ -46,8 +50,7 @@ import Icone from './Icone.astro';
       previa.hidden = enviar.hidden = baixar.hidden = true;
       estado.textContent = 'A imagem não ficou pronta. Confira a internet, feche e toque em Criar story de novo.';
     }
-    botao.removeAttribute('aria-disabled');
-    folha.showModal();
+    delete folha.dataset.montando;
   });
   enviar.addEventListener('click', async () => {
     // no iPhone, o texto junto pode fazer a imagem se perder no caminho (WebKit 251500): lá vai só a imagem
@@ -60,7 +63,14 @@ import Icone from './Icone.astro';
   });
 </script>
 <style>
-  img { width: auto; height: min(52dvh, 26rem); margin: 0 auto 1.1rem; }
+  .moldura { width: fit-content; height: min(52dvh, 26rem); aspect-ratio: 9 / 16; margin: 0 auto 1.1rem; background: var(--marinho) url('../arte/chao.svg') 0 0 / 7.3rem; }
+  .moldura:has([hidden]) { display: none; }
+  img { width: 100%; height: 100%; }
+  img:not([src]) { visibility: hidden; }
+  img[src] { animation: revelar 320ms var(--sai); }
+  @keyframes revelar { from { opacity: 0; } }
+  [data-montando] .acoes { visibility: hidden; } /* guarda o lugar dos botões */
+  .estado { min-height: 3em; }
   .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .acoes .botao { flex: 1 1 8rem; gap: 0.4rem; padding-inline: 0.5rem; }
 </style>

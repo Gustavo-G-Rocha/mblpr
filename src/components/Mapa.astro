@@ -6,6 +6,10 @@ const fatias: typeof mapa.cidades[] = Array.from({ length: FATIAS }, () => []);
 for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - c.x) / mapa.w) * FATIAS))].push(c); // do litoral para o oeste
 ---
 <div class="mapa" data-mapa aria-hidden="true">
+  <script is:inline>
+    // quem já passou pelo início nesta aba encontra o mapa montado
+    if (window.navigation?.entries?.().some((e) => e !== navigation.currentEntry && new URL(e.url).pathname === location.pathname)) document.currentScript.parentElement.classList.add('pronto');
+  </script>
   <svg viewBox={`0 0 ${mapa.w} ${mapa.h}`}>
     <defs>
       <radialGradient id="clarao"><stop offset="0" stop-color="#22ccdd" stop-opacity=".85" /><stop offset=".45" stop-color="#22ccdd" stop-opacity=".35" /><stop offset="1" stop-color="#22ccdd" stop-opacity="0" /></radialGradient>
@@ -30,13 +34,23 @@ for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - 
   /* o assentamento da calçada: uma vez, do litoral para o oeste */
   .pedras > g { animation: assentar 460ms var(--sai) backwards; animation-delay: calc(var(--i) * 46ms); }
   @keyframes assentar { from { opacity: 0; transform: translateY(-22px); } }
+  .mapa.pronto .pedras > g { animation: none; }
 
   .clarao, .acesa { opacity: 0; pointer-events: none; }
   .acesa { fill: var(--ciano); stroke: var(--rejunte); stroke-width: 2.4; paint-order: stroke; transform-box: fill-box; transform-origin: center; }
   .mapa[data-estado='previa'] .acesa { opacity: 1; fill: #7fe3ec; }
-  .mapa[data-estado='acesa'] .acesa { opacity: 1; animation: pousar 420ms var(--sai); }
-  .mapa[data-estado='acesa'] .clarao { opacity: 1; animation: clarear 900ms var(--sai); }
-  @keyframes pousar { from { opacity: 0; transform: translateY(-34px) scale(1.7); } }
+  /* a pedra salta de onde está, cai e quica; medidas do desenho: no celular, 64 dão uns 24 px */
+  .mapa { --salto: translateY(-64px) scale(1.6); }
+  @media (min-width: 62rem) { .mapa { --salto: translateY(-46px) scale(1.35); } }
+  .mapa[data-estado='acesa'] .acesa { opacity: 1; animation: pousar 440ms linear; }
+  .mapa[data-estado='acesa'] .clarao { opacity: 1; animation: clarear 700ms 270ms var(--sai) backwards; }
+  @keyframes pousar {
+    0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    32% { transform: var(--salto); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+    62% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    80% { transform: translateY(-9px) scale(1.1); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+    100% { transform: none; }
+  }
   @keyframes clarear { from { opacity: 0; transform: scale(0.3); } }
   .clarao { transform-box: fill-box; transform-origin: center; }
 
@@ -48,7 +62,7 @@ for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - 
     font-weight: 800; font-size: 1.0625rem; line-height: 1.2; white-space: nowrap; pointer-events: none;
   }
   .etiqueta::after { content: ''; position: absolute; top: calc(100% - 1px); left: clamp(6px, calc(var(--x) * 100%), calc(100% - 6px)); translate: -50% 0; border: 7px solid transparent; border-top-color: var(--ciano); border-bottom: 0; }
-  .mapa[data-estado='acesa'] .etiqueta { transition: translate 200ms var(--sai); }
+  .mapa[data-estado='acesa'] .etiqueta { transition: translate 200ms 140ms var(--sai); }
   .etiqueta.embaixo { translate: calc(var(--x) * -100%) 1.05rem; }
   .etiqueta.alta { translate: calc(var(--x) * -100%) calc(-100% - 3.25rem); }
   .etiqueta.embaixo::after { top: auto; bottom: calc(100% - 1px); border: 7px solid transparent; border-bottom-color: var(--ciano); border-top: 0; }

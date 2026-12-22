@@ -199,6 +199,7 @@ test('tocar numa pedra do mapa em tela baixa deixa os botões à vista', async (
   await alcancavel(p, '[data-participar]');
   await alcancavel(p, '[data-compartilhar]');
   await p.click('[data-compartilhar]');
+  assert.ok(await p.locator('#historia').isVisible(), 'a folha abre na hora, antes de a imagem ficar pronta');
   const previa = p.locator('[data-previa]');
   await p.waitForFunction(() => document.querySelector('[data-previa]').naturalWidth === 1080);
   assert.equal(await previa.evaluate((i) => i.naturalHeight), 1920);

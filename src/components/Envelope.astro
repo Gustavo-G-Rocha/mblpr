@@ -22,6 +22,9 @@ const { gralha = false } = Astro.props;
   aoMudarCidade((cidade) => {
     for (const d of document.querySelectorAll('[data-destino]')) d.textContent = cidade?.n ?? 'qualquer cidade';
   });
+  // a gralha chega voando quando o envelope aparece
+  const cena = document.querySelector('.cena');
+  if (cena?.querySelector('.gralha')) new IntersectionObserver(([e], olho) => { if (e.isIntersecting) { olho.disconnect(); cena.classList.add('voou'); } }, { rootMargin: '0px 0px -80px 0px', threshold: 0.3 }).observe(cena.querySelector('.envelope')!);
 </script>
 <style>
   .cena { position: relative; container-type: inline-size; } /* as letras acompanham o tamanho do envelope */
@@ -38,11 +41,14 @@ const { gralha = false } = Astro.props;
   /* a gralha pousa no canto: o remetente desvia da cauda dela */
   .gralha { position: absolute; z-index: 1; width: 56%; pointer-events: none; left: -1%; bottom: 86%; height: auto; }
   .gralha + .envelope .remetente { margin-left: 17%; }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .cena { view-timeline: --cena block; }
-      .gralha { animation: pousar-ave linear both; animation-timeline: --cena; animation-range: entry 15% cover 42%; transform-origin: 40% 100%; }
-      @keyframes pousar-ave { from { transform: translate(-9rem, -8rem) rotate(-24deg); } 72% { transform: translate(0, 0) rotate(5deg); } 86% { transform: rotate(-2deg); } to { transform: none; } }
-    }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .gralha { opacity: 0; transform-origin: 40% 100%; }
+    .voou .gralha { opacity: 1; animation: pousar-ave 900ms linear; }
+  }
+  @keyframes pousar-ave {
+    0% { transform: translate(calc(-101% - max(var(--lado), (100vw - var(--largura)) / 2)), -52%) rotate(-14deg); animation-timing-function: cubic-bezier(0.25, 0.4, 0.45, 1); }
+    64% { transform: translate(0, -5%) rotate(7deg); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.6); }
+    76% { transform: translate(0, 0) rotate(-3deg); animation-timing-function: ease-out; }
+    100% { transform: none; }
   }
 </style>

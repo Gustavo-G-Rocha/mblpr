@@ -5,7 +5,7 @@ import logo from '../marca/mbl-escuro.webp';
 import { mailClub, mailClubAberto } from '../config/site';
 import { u } from '../lib/url';
 ---
-<div class="aberto" aria-hidden="true">
+<div class="aberto" data-morfa="envelope" aria-hidden="true">
   <div class="dentro">
     <img class="postal um" src={u('/arte/selo-45.svg')} alt="" width="340" height="420" />
     <img class="postal dois" src={u('/arte/selo-43.svg')} alt="" width="340" height="420" />
@@ -23,15 +23,20 @@ import { u } from '../lib/url';
   <img class="adesivo gralha" src={u('/arte/adesivo-gralha.svg')} alt="" width="510" height="510" />
   <img class="adesivo pinheiro" src={u('/arte/adesivo-araucaria.svg')} alt="" width="500" height="560" />
 </div>
+<script>
+  // a carta sobe quando o bolso aparece, e não atrás das abas
+  const aberto = document.querySelector('.aberto')!;
+  new IntersectionObserver(([e], olho) => { if (e.isIntersecting) { olho.disconnect(); aberto.classList.add('viu'); } }, { rootMargin: '0px 0px -80px 0px', threshold: 0.35 }).observe(aberto.querySelector('.bolso')!);
+</script>
 <style>
-  .aberto { view-transition-name: envelope; container-type: inline-size; position: relative; width: min(100%, 32rem); aspect-ratio: 1 / 1.06; margin-inline: auto; }
+  .aberto { container-type: inline-size; position: relative; width: min(100%, 32rem); aspect-ratio: 1 / 1.06; margin-inline: auto; }
   .dentro { position: absolute; inset: 0 2% 3%; clip-path: inset(-12% -12% 0 -12%); }
   .dentro::before { content: ''; position: absolute; inset: 59% 0 0; background: var(--rejunte); }
-  .dentro > * { position: absolute; animation: subir 900ms var(--sai) backwards; }
+  .dentro > * { position: absolute; transition: translate 900ms var(--sai); }
   .postal { height: auto; filter: drop-shadow(0 6px 10px rgb(60 34 8 / 0.35)); }
-  .um { width: 39%; left: 1%; top: 17%; rotate: -10deg; animation-delay: 160ms; }
-  .dois { width: 37%; right: 1%; top: 20%; rotate: 9deg; animation-delay: 260ms; }
-  .carta { left: 21%; width: 57%; top: 1%; height: 88%; padding: 7cqi 6cqi; background: var(--papel); color: var(--marinho); rotate: 1.4deg; box-shadow: 0 8px 18px -6px rgb(60 34 8 / 0.45); font-size: 3.9cqi; line-height: 1.38; animation-delay: 380ms; }
+  .um { width: 39%; left: 1%; top: 17%; rotate: -10deg; }
+  .dois { width: 37%; right: 1%; top: 20%; rotate: 9deg; transition-delay: 90ms; }
+  .carta { left: 21%; width: 57%; top: 1%; height: 88%; padding: 7cqi 6cqi; background: var(--papel); color: var(--marinho); rotate: 1.4deg; box-shadow: 0 8px 18px -6px rgb(60 34 8 / 0.45); font-size: 3.9cqi; line-height: 1.38; transition-delay: 180ms; }
   .carta .titulo { font-size: 6.3cqi; line-height: 1.05; }
   .carta p + p { margin-top: 2.6cqi; }
   .bolso { position: absolute; inset: 57% 0 0; display: grid; place-items: end center; padding-bottom: 9cqi; background: var(--marinho) url('../arte/correio.svg') 0 0 / 9rem; clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 100%, 0 100%); }
@@ -40,6 +45,10 @@ import { u } from '../lib/url';
   .adesivo { position: absolute; height: auto; filter: drop-shadow(0 2px 3px rgb(7 28 64 / 0.3)); animation: grudar 420ms var(--sai) backwards; }
   .gralha { width: 27%; left: -1%; bottom: 4%; rotate: -12deg; animation-delay: 900ms; }
   .pinheiro { width: 23%; right: 0; bottom: 5%; rotate: 10deg; animation-delay: 1020ms; }
-  @keyframes subir { from { translate: 0 62%; } }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .aberto:not(.viu) .dentro > * { translate: 0 24%; } /* a carta espia até o bolso aparecer */
+    .aberto:not(.viu) .adesivo { animation-play-state: paused; }
+    @starting-style { .aberto:not(.viu) .dentro > * { translate: 0 62%; } }
+  }
   @keyframes grudar { from { opacity: 0; transform: scale(1.5) rotate(8deg); } 65% { opacity: 1; transform: scale(0.95); } }
 </style>

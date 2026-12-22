@@ -25,14 +25,25 @@ function mostrar(cidade: CidadeNoMapa | undefined, estado: 'previa' | 'acesa', d
   etiqueta.style.setProperty('--x', String(cidade.x / L));
   etiqueta.style.setProperty('--y', String(cidade.y / A));
   etiqueta.classList.toggle('embaixo', !dedo && cidade.y < 90);
-  if (estado === 'acesa') { delete mapa.dataset.estado; void mapa.offsetWidth; } // a pedra cai de novo a cada escolha
+  if (estado === 'acesa') { // a pedra salta e bate; o nome espera em cima e desce junto
+    delete mapa.dataset.estado;
+    etiqueta.classList.toggle('alta', !etiqueta.classList.contains('embaixo'));
+    void mapa.offsetWidth;
+  }
   mapa.dataset.estado = estado;
   etiqueta.classList.toggle('alta', dedo); // acima do polegar; ao soltar, desce até a pedra
 }
 
+let montou = false; // ao abrir, a pedra guardada espera a calçada chegar até ela
 /** O mapa em repouso: a cidade guardada acesa, ou nenhuma. */
 async function repousar() {
   if (lerCidade()) await preparar();
+  if (!montou) {
+    montou = true;
+    const meu = gesto;
+    await Promise.allSettled(svg.querySelector('.pedras')!.getAnimations({ subtree: true }).map((a) => a.finished));
+    if (meu !== gesto) return; // a pessoa já está com o dedo no mapa
+  }
   const guardada = lerCidade(); // pode ter mudado enquanto a lista vinha
   mostrar(guardada ? cidades.find((c) => c.c === guardada.c) : undefined, 'acesa');
 }
@@ -124,7 +135,7 @@ async function convidar() {
   }
   if (!parado) mostrar(undefined, 'acesa');
 }
-if (!parado && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (!parado && !mapa.classList.contains('pronto') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // quem vai digitar a cidade não pode ver o mapa acender outra
   document.addEventListener('focusin', (e) => {
     if (parado || !(e.target as Element).matches('input')) return;

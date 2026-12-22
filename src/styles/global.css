@@ -191,7 +191,7 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 .friso { height: 6rem; overflow: clip; }
 .friso::before { content: ''; display: block; height: 100%; width: calc(100% + 18rem); background: url('../arte/friso.svg') 0 0 / 18rem 6rem repeat-x; }
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html.suave { scroll-behavior: smooth; } /* a classe chega depois da página: quem vem por âncora já entra no lugar */
   @supports (animation-timeline: scroll()) {
     .friso::before { animation: correr linear both; animation-timeline: scroll(root); }
     @keyframes correr { to { transform: translateX(-18rem); } }
@@ -202,6 +202,20 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+/* no celular, a página nova entra pelo lado da aba tocada */
+@media (max-width: 61.99rem) {
+  html:active-view-transition-type(adiante) { --de: 100vw; --para: -24vw; }
+  html:active-view-transition-type(atras) { --de: -100vw; --para: 24vw; }
+  html:active-view-transition-type(adiante, atras)::view-transition-old(root) { animation: 320ms var(--sai) both sair-pagina; mix-blend-mode: normal; }
+  html:active-view-transition-type(adiante, atras)::view-transition-new(root) { animation: 320ms var(--sai) both entrar-pagina; mix-blend-mode: normal; }
+  /* sem par do outro lado, a peça entra colada na página */
+  html:active-view-transition-type(adiante, atras)::view-transition-new(envelope):only-child,
+  html:active-view-transition-type(adiante, atras)::view-transition-new(araucaria):only-child,
+  html:active-view-transition-type(adiante, atras)::view-transition-new(cabecalho):only-child { animation: 320ms var(--sai) both entrar-pagina; }
+  html:active-view-transition-type(adiante, atras)::view-transition-old(cabecalho):only-child { animation: 320ms var(--sai) both sair-pagina; }
+}
+@keyframes entrar-pagina { from { transform: translateX(var(--de)); } }
+@keyframes sair-pagina { to { transform: translateX(var(--para)); } }
 /* peças que atravessam de uma página para outra: a pedra acesa das abas, o envelope e a araucária */
 ::view-transition-group(aba-ativa), ::view-transition-group(envelope), ::view-transition-group(araucaria) { animation-duration: 420ms; animation-timing-function: var(--sai); }
 ::view-transition-old(aba-ativa), ::view-transition-new(aba-ativa) { animation-duration: 160ms; height: 100%; }

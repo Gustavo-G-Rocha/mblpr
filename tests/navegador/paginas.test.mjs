@@ -95,7 +95,7 @@ test('nenhuma falha de acessibilidade que o axe saiba achar, na página fechada 
 
 test('as animações de rolagem funcionam no site publicado e terminam no fim da página', async () => {
   const contar = () => document.getAnimations().filter((a) => a.timeline && !(a.timeline instanceof DocumentTimeline)).length;
-  await emLotes([['/', 9], ['/loja/', 20], ['/movimento/', 2], ['/apoie/', 1]], async ([rota, minimo]) => {
+  await emLotes([['/', 9], ['/loja/', 1], ['/movimento/', 2], ['/apoie/', 1]], async ([rota, minimo]) => {
     const p = await t.abrir(rota, { movimento: 'no-preference' });
     assert.ok(await p.evaluate(contar) >= minimo, `${rota}: ${await p.evaluate(contar)} animações ligadas à rolagem`);
     await p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
@@ -116,6 +116,48 @@ test('na troca de página, o envelope passa por baixo da barra que fica presa na
     assert.ok(camadas[barra] > camadas.envelope, `${barra}: ${JSON.stringify(camadas)}`);
     await p.fechar();
   });
+});
+
+test('na troca de aba a página entra pelo lado certo, o cabeçalho fica parado e um toque no meio não se perde', async () => {
+  const p = await t.abrir('/', { movimento: 'no-preference' });
+  await p.addInitScript(() => addEventListener('pagereveal', ({ viewTransition: v }) => v?.ready.then(() => {
+    window.troca = { tipos: [...v.types], pecas: document.getAnimations().map((a) => a.effect?.pseudoElement) };
+  })));
+  const tocar = async (nome) => { const r = await p.locator('.abas').getByText(nome, { exact: true }).boundingBox(); await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); };
+  const troca = async (rota) => { await p.waitForURL(`**${rota}`); return (await p.waitForFunction(() => window.troca)).jsonValue(); };
+  assert.equal(await p.locator('[data-mapa].pronto').count(), 0, 'na primeira visita, a calçada assenta');
+  await tocar('Loja');
+  const ida = await troca('/loja/');
+  assert.deepEqual(ida.tipos, ['adiante']);
+  assert.ok(ida.pecas.includes('::view-transition-group(cabecalho)'), ida.pecas.join());
+  await tocar('Mail Club'); // com a página ainda entrando
+  assert.deepEqual((await troca('/mail-club/')).tipos, ['adiante']);
+  await tocar('Início');
+  assert.deepEqual((await troca('/')).tipos, ['atras']);
+  assert.equal(await p.locator('[data-mapa].pronto').count(), 1, 'na volta, o mapa já está montado');
+  assert.deepEqual(p.erros, []);
+  await p.fechar();
+});
+
+test('quem chega por âncora já entra na seção, sem ver a página correr', async () => {
+  const p = await t.abrir('/', { movimento: 'no-preference' });
+  await p.addInitScript(() => addEventListener('pagereveal', ({ viewTransition: v }) => v?.ready.then(() => { window.entrou = [scrollY]; })));
+  await p.locator('.abas').getByText('Mais').tap();
+  await p.locator('#mais').getByText('Como entrar no movimento').tap();
+  const [y] = await (await p.waitForFunction(() => window.entrou)).jsonValue();
+  await p.waitForFunction(() => document.documentElement.classList.contains('suave'));
+  await p.waitForTimeout(400);
+  assert.ok(y > 500 && Math.abs(await p.evaluate(() => scrollY) - y) < 4, `entrou em ${y} e parou em ${await p.evaluate(() => scrollY)}`);
+  await p.fechar();
+});
+
+test('na loja, a peça espera no alto e cai na mureta quando aparece', async () => {
+  const p = await t.abrir('/loja/', { movimento: 'no-preference' });
+  const peca = p.locator('.mureta li').nth(4), altura = () => peca.locator('img').evaluate((i) => getComputedStyle(i).translate);
+  assert.notEqual(await altura(), 'none');
+  await peca.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await p.waitForFunction((i) => getComputedStyle(i).translate === 'none' && !i.getAnimations().length, await peca.locator('img').elementHandle());
+  await p.fechar();
 });
 
 test('quem pede menos movimento recebe a página pronta e parada', async () => {

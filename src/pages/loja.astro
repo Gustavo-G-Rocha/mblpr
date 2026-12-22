@@ -56,15 +56,26 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   // marca no trilho a seção que está na tela e a mantém visível
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.trilho a')].map((a) => [a.hash.slice(1), a]));
   const trilho = document.querySelector<HTMLElement>('.trilho ul')!;
+  const marcar = (id?: string) => {
+    for (const [k, a] of links) { if (k === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+    const a = id ? links.get(id) : undefined;
+    if (a) trilho.scrollTo({ left: a.offsetLeft - trilho.clientWidth / 2 + a.offsetWidth / 2 });
+  };
+  let atual: string | undefined, indo = 0; // enquanto a página corre até a seção tocada, as do caminho não acendem
   const olho = new IntersectionObserver((entradas) => {
-    for (const e of entradas) {
-      const a = links.get(e.target.id)!;
-      if (!e.isIntersecting) { a.removeAttribute('aria-current'); continue; }
-      a.setAttribute('aria-current', 'true');
-      trilho.scrollTo({ left: a.offsetLeft - trilho.clientWidth / 2 + a.offsetWidth / 2 });
-    }
+    for (const e of entradas) { if (e.isIntersecting) atual = e.target.id; else if (atual === e.target.id) atual = undefined; }
+    if (!indo) marcar(atual);
   }, { rootMargin: '-30% 0px -69% 0px' });
   for (const id of links.keys()) olho.observe(document.getElementById(id)!);
+  const chegou = () => { clearTimeout(indo); indo = 0; marcar(atual); };
+  trilho.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a');
+    if (!a) return;
+    clearTimeout(indo);
+    indo = window.setTimeout(chegou, 1500); // navegador sem scrollend
+    marcar(a.hash.slice(1));
+  });
+  addEventListener('scrollend', () => { if (indo) chegou(); });
 </script>
 <style>
   .topo { padding-block: 1.25rem 1.5rem; }
@@ -74,7 +85,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   .trilho ul { position: relative; display: flex; gap: 0.25rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; margin-inline: 0; width: auto; padding: 0.5rem calc(var(--lado) - 0.9rem); overscroll-behavior-x: contain; }
   .trilho ul::-webkit-scrollbar { display: none; }
   .trilho a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
-  .trilho a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ciano); clip-path: var(--corte-b); opacity: 0; transform: scale(0.9); transition: opacity 160ms, transform 160ms var(--sai); }
+  .trilho a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ciano); clip-path: var(--corte-b); opacity: 0; transform: scale(0.9); transition: transform 160ms var(--sai); }
   .trilho a[aria-current] { color: var(--rejunte); }
   .trilho a[aria-current]::before { opacity: 1; transform: none; }
 

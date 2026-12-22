@@ -28,6 +28,7 @@ const organizacao = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <link rel="expect" href="#mais" blocking="render" />
     <title>{nome}</title>
     <meta name="description" content={descricao} />
     {!indexar && <meta name="robots" content="noindex" />}
@@ -51,26 +52,64 @@ const organizacao = {
     <meta property="og:image:alt" content="Mapa do Paraná feito de pedras de calçada, com uma cidade acesa" />
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="cabeca" />
+    <script is:inline define:vars={{ base: u('/') }}>
+      // quem chega por âncora já entra no lugar: o primeiro quadro espera a seção existir, e a rolagem só fica suave depois
+      if (location.hash) document.head.append(Object.assign(document.createElement('link'), { rel: 'expect', href: location.hash, blocking: 'render' }));
+      addEventListener('load', () => requestAnimationFrame(() => document.documentElement.classList.add('suave')));
+
+      // Troca de página. No celular a nova entra pelo lado da aba tocada; o envelope e a araucária atravessam do início para a página deles.
+      const rota = (url) => new URL(url).pathname.slice(base.length);
+      const lugar = (r) => (['', 'loja/', 'mail-club/', 'apoie/'].indexOf(r) + 5) % 5; // fora das abas vale o lugar do Mais
+      const PAR = { 'mail-club/': 'envelope', 'apoie/': 'araucaria' };
+      let veioJunto = false; // a peça só volta atravessando se chegou atravessando
+
+      /** O nome dura só a troca, e só para o que está à vista. */
+      function nomear(t, seletor, nome) {
+        const el = document.querySelector(seletor), r = el?.getBoundingClientRect();
+        if (!r || r.bottom <= 0 || r.top >= innerHeight) return false;
+        el.style.viewTransitionName = nome;
+        t.finished.catch(() => {}).then(() => { el.style.viewTransitionName = ''; });
+        return true;
+      }
+      function preparar(t, ida, saindo) {
+        nomear(t, '.cabecalho', 'cabecalho'); // no celular ele rola com a página: se está à vista, fica parado e só o conteúdo desliza
+        let nomes = Object.values(PAR); // navegador que não conta de onde se veio: toda peça à vista
+        if (ida?.from) {
+          const de = rota(ida.from.url), para = rota(ida.entry.url), nome = PAR[de || para];
+          // pela aba, o início abre no alto, onde a peça não está: aí ela sai junto com a página
+          nomes = nome && (!de || (!para && ida.navigationType === 'traverse' && (!saindo || veioJunto))) ? [nome] : [];
+        }
+        for (const nome of nomes) {
+          if (!nomear(t, `[data-morfa="${nome}"]`, nome) || saindo) continue;
+          t.ready.then(() => { veioJunto = document.getAnimations().some((a) => a.effect?.pseudoElement === `::view-transition-group(${nome})`); }, () => {});
+        }
+      }
+      addEventListener('pageswap', (e) => { if (e.viewTransition) preparar(e.viewTransition, e.activation, true); });
+      addEventListener('pagereveal', ({ viewTransition: t }) => {
+        if (!t) return;
+        const ida = window.navigation?.activation;
+        // o navegador só rolaria até a âncora um ou dois quadros depois do retrato
+        if (location.hash && ida && ida.navigationType !== 'traverse') document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        const passo = ida?.from ? lugar(rota(ida.entry.url)) - lugar(rota(ida.from.url)) : 0;
+        if (passo) t.types.add(passo > 0 ? 'adiante' : 'atras');
+        preparar(t, ida);
+        // encostar o dedo encerra a animação; sem isto, o toque cai no vazio até ela acabar
+        const pular = () => t.skipTransition();
+        addEventListener('pointerdown', pular);
+        t.finished.catch(() => {}).then(() => removeEventListener('pointerdown', pular));
+      });
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(organizacao)} />
   </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <Cabecalho aqui={aqui} />
+    <Abas aqui={aqui} />
     <main id="conteudo" tabindex="-1"><slot /></main>
     <Rodape />
-    <Abas aqui={aqui} />
     <Conversa />
     <script>
       document.addEventListener('touchstart', () => {}, { passive: true }); // sem um ouvinte de toque, o Safari do iPhone não mostra :active
-      addEventListener('pageswap', (e) => {
-        if (!e.viewTransition) return;
-        for (const el of document.querySelectorAll<HTMLElement>('[data-morfa]')) {
-          const { top, bottom } = el.getBoundingClientRect();
-          if (bottom > 0 && top < innerHeight) el.style.viewTransitionName = el.dataset.morfa!;
-        }
-      });
-      // ao voltar pelo histórico, a página guardada não pode ficar com o nome preso
-      addEventListener('pageshow', () => document.querySelectorAll<HTMLElement>('[data-morfa]').forEach((el) => (el.style.viewTransitionName = '')));
     </script>
   </body>
 </html>

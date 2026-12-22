@@ -1,3 +1,5 @@
+import { abrirConversa } from './conversa';
+
 /** `link` só vem no cadastro para um grupo, quando a região já tem convite. */
 export interface Resposta { ok: true; link?: string }
 
@@ -18,7 +20,6 @@ export async function enviar(url: string, dados: Record<string, string>): Promis
 
 /** Sem planilha, abre a mensagem pronta. Com planilha, grava, avisa e só cai na mensagem se a gravação falhar. */
 export async function concluir(form: HTMLFormElement, tipo: string, dados: Record<string, string>, mensagem: string): Promise<Resposta | null> {
-  const { abrirConversa } = await import('./conversa');
   const url = form.dataset.planilha, aviso = form.querySelector<HTMLElement>('[data-aviso]')!;
   if (!url) { abrirConversa(mensagem); return null; }
   const botao = form.querySelector<HTMLButtonElement>('button:not([type="button"])')!, rotulo = botao.textContent;

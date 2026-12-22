@@ -12,7 +12,6 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
-    "loja": "node scripts/atualizar-loja.mjs",
     "arte": "node scripts/arte/gerar.mjs",
     "imagens": "node scripts/arte/imagens.mjs",
     "test": "node --test \"tests/*.test.mjs\"",

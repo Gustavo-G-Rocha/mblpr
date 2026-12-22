@@ -23,13 +23,20 @@ Tudo fica em [`src/config/site.ts`](src/config/site.ts). O que está vazio não 
 
 Para gravar os formulários numa planilha do Google, siga o passo a passo no começo de [`integracoes/google-apps-script.gs`](integracoes/google-apps-script.gs). Os links dos grupos ficam lá, e não no site, porque o código do site é público: quem quisesse entraria sem preencher nada.
 
-Na loja, quadrados coloridos fazem as vezes das fotos. Nomes, preços e links são os da loja oficial.
+## Loja
+
+A loja tem tamanhos, carrinho e frete, mas não cobra nada: o pedido vira uma mensagem para o núcleo, que confirma estoque, frete e pagamento.
+
+- **Produtos.** Edite em `/admin/`. O que muda fica em rascunho no aparelho até publicar. Para publicar é preciso uma chave do GitHub com escrita em Contents neste repositório; a própria página ensina a criar. Ela grava em `main` e em `gh-pages`, e a loja muda em cerca de um minuto. Depois disso, rode `git pull` antes de mexer no código: `npm run publicar` para se a sua cópia estiver atrás.
+- **Produtos iniciais.** Os nomes e preços são os da loja oficial do MBL em 21/12/2026, e os tamanhos P, M, G e GG são um chute. Troque pelo que o núcleo vende de verdade. Peça sem foto aparece como um quadrado colorido.
+- **Frete.** É estimativa, não cotação dos Correios: sai de Curitiba e usa a distância até a região do CEP e o tamanho do pacote. Os valores estão em [`src/lib/frete.ts`](src/lib/frete.ts) e as medidas dos pacotes de camiseta e moletom em [`src/lib/catalogo.ts`](src/lib/catalogo.ts). O preço de verdade exige contrato com os Correios e um servidor.
 
 ## Antes de divulgar
 
 - [ ] A coordenação do Paraná aprovou o conteúdo e o uso da marca. Só então mude `site.aprovado` para `true`.
 - [ ] A coordenação confirmou os cargos dos porta-vozes e decidiu se eles ficam no site: os dois foram candidatos pelo Missão em 2026.
-- [ ] A coordenação decidiu se as peças com onça ficam na vitrine. A onça é também o símbolo do Partido Missão. Para tirar, ponha os endereços delas em `FORA`, em `scripts/atualizar-loja.mjs`, e rode `npm run loja`.
+- [ ] A coordenação decidiu se as peças com onça ficam na vitrine. A onça é também o símbolo do Partido Missão. Para tirar, exclua em `/admin/`.
+- [ ] Os produtos, preços e tamanhos em `/admin/` são os que o núcleo tem para vender, e a loja diz quem vende, com nome e CNPJ (Decreto 7.962/2013).
 - [ ] `contato.responsavel` diz quem mantém o site, mesmo que os formulários não sejam ligados.
 - [ ] Alguém simulou um Pix com a chave preenchida e conferiu, na tela do banco, o nome e o CNPJ de quem recebe.
 - [ ] Cada grupo de WhatsApp tem quem modere, e o link de convite de cada região está em `GRUPOS`.
@@ -37,7 +44,7 @@ Na loja, quadrados coloridos fazem as vezes das fotos. Nomes, preços e links s�
 - [ ] Um advogado viu os pontos que dependem de lei: propaganda eleitoral (Lei 9.504/97), termo de voluntariado (Lei 9.608/98), venda e doação.
 - [ ] Um contador disse como registrar doação e assinatura.
 
-O site não traz número de partido nem pedido de voto, e a vitrine deixa de fora as peças de campanha. A lista do que ficou fora, com o motivo, está no começo de [`scripts/atualizar-loja.mjs`](scripts/atualizar-loja.mjs).
+O site não traz número de partido nem pedido de voto, e a vitrine deixa de fora as peças de campanha. Continue assim ao incluir produtos: a Lei 9.504/97 (art. 57-C) proíbe propaganda eleitoral em site de pessoa jurídica.
 
 ## Rodar no computador
 
@@ -55,7 +62,6 @@ npm run dev
 | `npm test` | Testa Pix, busca de cidade, mensagens, vitrine e planilha |
 | `npm run test:site` | Testa o site montado no Chrome: telas, acessibilidade, formulários, Pix e animações. Se houver Firefox instalado, compara os dois |
 | `npm run typecheck` | Confere os tipos |
-| `npm run loja` | Atualiza produtos e preços a partir da loja oficial |
 | `npm run arte` | Redesenha as ilustrações e o mapa |
 | `npm run imagens` | Refaz os ícones e a imagem de compartilhamento |
 | `npm run publicar` | Testa, monta e publica |
@@ -81,7 +87,7 @@ src/config/site.ts     dados do núcleo
 src/pages/             uma página por arquivo
 src/components/        peças: mapa, envelope, abas, Pix, provador
 src/data/              cidades, regiões, produtos e textos do movimento
-src/lib/               Pix, busca e mensagens (sem tela, cobertos por teste)
+src/lib/               Pix, busca, frete, catálogo e mensagens (sem tela, cobertos por teste)
 scripts/arte/          desenha tudo o que é pedra: chão, selos, gralha, araucária, letreiro
 scripts/publicar.mjs   envia o site para o GitHub Pages
 tests/                 testes

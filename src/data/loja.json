@@ -1,5 +1,5 @@
 {
- "conferidoEm": "2026-12-21",
+ "atualizadoEm": "2026-12-22T12:00:00.000Z",
  "secoes": [
   {
    "id": "vestir",
@@ -23,269 +23,425 @@
    "slug": "mbl-all-blue-oversized-1mh7w",
    "nome": "Moletom MBL All Blue",
    "preco": 349.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "moletom",
+   "destaque": true
   },
   {
    "slug": "jaqueta-ice-breaker",
    "nome": "Jaqueta Ice Breaker",
    "preco": 599.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "moletom",
+   "destaque": true
   },
   {
    "slug": "moletom-black-hole-mbl-crewneck",
    "nome": "Moletom Black Hole MBL Crewneck",
    "preco": 229.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "moletom"
   },
   {
    "slug": "camiseta-mbl-crew",
    "nome": "Camiseta MBL Crew",
    "preco": 129.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta"
   },
   {
    "slug": "moletom-supernova-mbl-crewneck",
    "nome": "Moletom Supernova MBL Crewneck",
    "preco": 249.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "moletom"
   },
   {
    "slug": "limao-rosa-chao-pintado-de-rubi-jqgqj",
    "nome": "Limão Rosa Chão Pintado de Rubi",
    "preco": 89.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta"
   },
   {
    "slug": "camiseta-oversized-morte-ao-rei-lr",
    "nome": "Oversized Limão Rosa Morte ao Rei",
    "preco": 129.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta"
   },
   {
    "slug": "camiseta-verde-e-amarela-mbl-penta",
    "nome": "Camiseta Verde e Amarela MBL Penta",
    "preco": 129.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta"
   },
   {
    "slug": "camiseta-esportiva-mbl-penta",
    "nome": "Camiseta Esportiva MBL Penta",
    "preco": 149.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "camisa-oversized-natus-vincere",
    "nome": "Camiseta Oversized Natus Vincere",
    "preco": 129.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta"
   },
   {
    "slug": "ring-tee-valete-magic-feeling",
    "nome": "Ring Tee Valete Magic Feeling",
    "preco": 129.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "tie-dye-limao-rosa",
    "nome": "Tie Dye Limão Rosa",
    "preco": 129.9,
-   "secao": "vestir"
+   "secao": "vestir",
+   "tamanhos": [
+    "P",
+    "M",
+    "G",
+    "GG"
+   ],
+   "pacote": "camiseta"
   },
   {
    "slug": "bone-full-print-onca-mbl",
    "nome": "Boné Full Print Onça MBL",
    "preco": 119.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "chaveiro-magico-limao-rosa-v4w2v",
    "nome": "Chaveiro Mágico Limão Rosa",
    "preco": 30,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "bone-banda-limao-rosa-v4ggo",
    "nome": "Boné Banda Limão Rosa",
    "preco": 89.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "caneca-mbl-nacional1",
    "nome": "Caneca MBL Nacional",
    "preco": 59.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "pin-mbl-bflfz",
    "nome": "Pin MBL",
    "preco": 9.99,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "garrafa-termica-mbl-xm96j",
    "nome": "Garrafa Térmica MBL",
    "preco": 69.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "dog-tag-mbl",
    "nome": "Dog Tag MBL",
    "preco": 50,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "bone-nao-perturbe-a-onca",
    "nome": "Boné Não Perturbe a Onça",
    "preco": 99.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "cordao-mbl-natus-vincere-ad-astra",
    "nome": "Cordão MBL Natus Vincere Ad Astra",
    "preco": 24.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "meia-pattern-black-jaguar",
    "nome": "Meia Onça Negra",
    "preco": 39.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "pin-segundo-festival-mbl",
    "nome": "Pin Segundo Festival MBL",
    "preco": 59.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "pin-limao-rosa",
    "nome": "Pin Limão Rosa",
    "preco": 59.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "pin-mbl-flag",
    "nome": "Pin MBL Flag",
    "preco": 59.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "bone-limao-rosa-gradiente",
    "nome": "Boné Limão Rosa Gradiente",
    "preco": 99.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "meia-onca-parda",
    "nome": "Meia Onça Parda",
    "preco": 39.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "bone-mbl-crew-navy-blue",
    "nome": "Boné MBL Crew Navy Blue",
    "preco": 119.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "pingente-valete-naipes",
    "nome": "Pingente Valete Naipes",
    "preco": 59.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "pingente-limao-rosa",
    "nome": "Pingente Limão Rosa",
    "preco": 59.9,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "colar-resinado-valete",
    "nome": "Colar Resinado Valete",
    "preco": 50,
-   "secao": "acessorios"
+   "secao": "acessorios",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "o-campo-de-batalha-universitario-charlie-kirk",
    "nome": "O Campo de Batalha Universitário",
    "preco": 59,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "teologia-e-imaginacao-moral-na-trilogia-cosmica-de-c-s-lewis-paulo-cruz",
    "nome": "Teologia e Imaginação Moral na Trilogia Cósmica de C. S. Lewis",
    "detalhe": "Paulo Cruz",
    "preco": 49.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "machado-de-assis-escravidao-e-politica-thomas-giulliano-tly4j",
    "nome": "Machado de Assis: Escravidão e Política",
    "detalhe": "Thomas Giulliano",
    "preco": 69.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "entre-a-toga-e-a-tribuna-como-o-stf-interveio-no-processo-legislativo-desde-a-constituicao-de-1988-kim-kataguiri-0bm92",
    "nome": "Entre a Toga e a Tribuna",
    "detalhe": "Kim Kataguiri",
    "preco": 39.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "o-homem-e-a-tecnica-oswald-spengler-com-traducao-de-israel-russo",
    "nome": "O Homem e a Técnica",
    "detalhe": "Oswald Spengler",
    "preco": 29.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta",
+   "destaque": true
   },
   {
    "slug": "ravier-com-j-segunda-edicao-arthur-do-val",
    "nome": "Ravier com J",
    "detalhe": "Segunda Edição (Arthur do Val)",
    "preco": 49.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "livro-como-um-grupo-de-desajustados-derrubou-a-presidente-mbl-a-origem",
    "nome": "Como um grupo de desajustados derrubou a presidente",
    "detalhe": "MBL: a origem",
    "preco": 39.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "mbl-10-anos",
    "nome": "MBL 10 Anos",
    "preco": 89.9,
-   "secao": "livros"
+   "secao": "livros",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "revista-valete-45-reels-da-silva",
    "nome": "Valete 45",
    "detalhe": "Reels da Silva",
    "preco": 100,
-   "secao": "revistas"
+   "secao": "revistas",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "revista-valete-44-geracoes-1yk32",
    "nome": "Valete 44",
    "detalhe": "Gerações",
    "preco": 100,
-   "secao": "revistas"
+   "secao": "revistas",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "revista-valete-43-pais_sem_futuro",
    "nome": "Valete 43",
    "detalhe": "País Sem Futuro",
    "preco": 100,
-   "secao": "revistas"
+   "secao": "revistas",
+   "tamanhos": [],
+   "pacote": "camiseta"
   },
   {
    "slug": "revista-valete-42-o-tempo-dos-corajosos",
    "nome": "Valete 42",
    "detalhe": "O Tempo dos Corajosos",
    "preco": 100,
-   "secao": "revistas"
+   "secao": "revistas",
+   "tamanhos": [],
+   "pacote": "camiseta"
   }
  ]
 }

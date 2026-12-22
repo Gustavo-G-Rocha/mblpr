@@ -1,0 +1,149 @@
+---
+// Produtos da loja. Qualquer um abre esta página, mas só publica quem tem uma chave do GitHub com permissão de escrita no repositório.
+import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
+import { site } from '../config/site';
+import { catalogo } from '../data/loja';
+import { CORES, PACOTES, TAMANHOS } from '../lib/catalogo';
+import { u } from '../lib/url';
+---
+<Base titulo="Produtos da loja" descricao="Página de quem cuida da loja do núcleo: incluir, mudar e tirar produtos e publicar no site." indexar={false}>
+  <header class="topo calcada escuro">
+    <div class="miolo">
+      <h1>Produtos da loja</h1>
+      <p>O que você muda aqui fica em rascunho neste aparelho até publicar.</p>
+    </div>
+  </header>
+  <div class="barra escuro">
+    <div class="miolo">
+      <p role="status" data-situacao>Carregando os produtos.</p>
+      <div class="acoes" data-com-rascunho hidden>
+        <a href={u('/loja/?rascunho')}>Ver como fica</a>
+        <button type="button" data-descartar>Descartar</button>
+        <button type="button" class="botao ciano b" data-abre="#publicar">Publicar</button>
+      </div>
+    </div>
+  </div>
+  <div class="miolo corpo">
+    <div class="ferramentas">
+      <div class="campo">
+        <label for="procurar">Procurar produto</label>
+        <input id="procurar" type="search" autocomplete="off" enterkeyhint="search" />
+      </div>
+      <button type="button" class="botao c" data-novo disabled><Icone nome="somar" />Novo produto</button>
+    </div>
+    <div data-lista></div>
+    <noscript>Esta página precisa de JavaScript.</noscript>
+  </div>
+
+  <dialog class="folha" id="produto" aria-labelledby="produto-titulo">
+    <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+    <h2 id="produto-titulo">Novo produto</h2>
+    <form method="dialog" novalidate>
+      <div class="campo">
+        <label for="p-nome">Nome</label>
+        <input id="p-nome" name="nome" type="text" maxlength="90" autocomplete="off" aria-describedby="e-nome" />
+        <p class="erro" id="e-nome"></p>
+      </div>
+      <div class="campo">
+        <label for="p-detalhe">Detalhe (opcional)</label>
+        <input id="p-detalhe" name="detalhe" type="text" maxlength="90" autocomplete="off" placeholder="Ex.: nome do autor" />
+      </div>
+      <div class="dupla">
+        <div class="campo">
+          <label for="p-preco">Preço em reais</label>
+          <input id="p-preco" name="preco" type="text" inputmode="decimal" autocomplete="off" placeholder="129,90" aria-describedby="e-preco" />
+          <p class="erro" id="e-preco"></p>
+        </div>
+        <div class="campo">
+          <label for="p-secao">Seção</label>
+          <select id="p-secao" name="secao">{catalogo.secoes.map((s) => <option value={s.id}>{s.nome}</option>)}</select>
+        </div>
+      </div>
+      <fieldset class="escolhas">
+        <legend>Tamanhos (nenhum marcado: tamanho único)</legend>
+        {TAMANHOS.map((t) => <label class="escolha"><input type="checkbox" name="tamanhos" value={t} />{t}</label>)}
+      </fieldset>
+      <fieldset class="escolhas">
+        <legend>Tamanho do pacote, para o frete</legend>
+        {Object.entries(PACOTES).map(([id, p]) => <label class="escolha"><input type="radio" name="pacote" value={id} />{p.nome}</label>)}
+      </fieldset>
+      <fieldset class="escolhas cores">
+        <legend>Cor do quadrado, quando não há foto</legend>
+        {Object.entries(CORES).map(([id, nome]) => <label class="escolha"><input type="radio" name="cor" value={id} /><i style={`background:var(--${id})`}></i>{nome}</label>)}
+      </fieldset>
+      <div class="campo">
+        <label for="p-foto">Foto (opcional)</label>
+        <div class="foto"><img alt="Foto escolhida" data-foto hidden width="96" height="96" /><button type="button" data-sem-foto hidden>Tirar a foto</button></div>
+        <input id="p-foto" type="file" accept="image/*" aria-describedby="e-foto" />
+        <p class="erro" id="e-foto" role="alert"></p>
+      </div>
+      <label class="aceite"><input type="checkbox" name="destaque" /><span>Mostrar na página inicial</span></label>
+      <label class="aceite"><input type="checkbox" name="esgotado" /><span>Esgotado</span></label>
+      <p class="estado">Não ponha peça de campanha, com número ou pedido de voto.</p>
+      <button class="botao ciano largo">Guardar no rascunho</button>
+      <button type="button" class="excluir" data-excluir>Excluir produto</button>
+    </form>
+  </dialog>
+
+  <dialog class="folha" id="publicar" aria-labelledby="publicar-titulo">
+    <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+    <h2 id="publicar-titulo">Publicar na loja</h2>
+    <form method="dialog" novalidate>
+      <p>As mudanças vão para o site em cerca de um minuto.</p>
+      <div class="campo">
+        <label for="chave">Chave do GitHub</label>
+        <input id="chave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="e-chave" />
+        <p class="erro" id="e-chave" role="alert"></p>
+      </div>
+      <details>
+        <summary>Como criar a chave</summary>
+        <ol>
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abra a página de chaves do GitHub</a> com a conta dona do site.</li>
+          <li>Em Repository access, escolha Only select repositories e marque {site.repositorio}.</li>
+          <li>Em Permissions, dê a Contents o acesso Read and write.</li>
+          <li>Crie, copie e cole aqui. Não mande a chave para ninguém: ela permite mudar o site.</li>
+        </ol>
+      </details>
+      <button class="botao ciano largo">Publicar agora</button>
+      <p class="estado">A chave só é enviada ao GitHub e some quando você fecha esta aba.</p>
+    </form>
+  </dialog>
+</Base>
+<script>import '../scripts/admin';</script>
+<style is:global>
+  main:has([data-lista]) .topo { padding-block: 1.25rem 1.5rem; }
+  main:has([data-lista]) .topo p { margin-top: 0.75rem; }
+  .barra { position: sticky; top: 0; z-index: 10; background: var(--rejunte); color: var(--calcario); padding-top: env(safe-area-inset-top, 0px); }
+  .barra .miolo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; min-height: 3.5rem; padding-block: 0.4rem; }
+  .barra .acoes { display: flex; align-items: center; gap: 1rem; }
+  .barra .acoes > :not(.botao) { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+  .barra .botao { min-height: 2.75rem; padding-inline: 1.1rem; }
+  .corpo { padding-block: 1.5rem 4rem; }
+  .ferramentas { display: grid; gap: 1rem; align-items: end; }
+  [data-lista] h2 { font-size: 1.5rem; margin-block: 2rem 0.5rem; }
+  [data-lista] ul { list-style: none; padding: 0; }
+  .linha { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: 0 0.9rem; align-items: center; width: 100%; padding-block: 0.7rem; border-top: 1px solid color-mix(in oklab, var(--marinho) 18%, transparent); text-align: left; }
+  .linha .figura { width: 3.5rem; height: 3.5rem; object-fit: cover; background: var(--cor); }
+  .linha b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+  .linha small { font-size: 0.875rem; }
+  .linha .valor { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .linha mark { background: var(--kraft-claro); color: var(--rejunte); padding: 0 0.35rem; font-size: 0.8125rem; font-weight: 700; }
+  .linha:active { background: var(--areia); }
+  .folha .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; align-items: start; }
+  .folha .dupla .campo { margin-block: 0; }
+  .folha .escolhas { margin-block: 1.1rem; }
+  .cores i { width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; outline: 1px solid var(--marinho); }
+  .foto { display: flex; align-items: center; gap: 1rem; }
+  .foto img { width: 6rem; height: 6rem; object-fit: cover; }
+  .foto button, .excluir { min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+  #produto .botao.largo { margin-top: 1rem; }
+  .excluir { display: block; margin: 0.5rem auto 0; padding-inline: 1rem; color: #8f1d12; }
+  #produto .aceite { min-height: 2.75rem; align-items: center; font-size: 1rem; }
+  #publicar summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; }
+  #publicar ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+  #publicar li + li { margin-top: 0.4rem; }
+  @media (min-width: 40rem) { .ferramentas { grid-template-columns: 1fr auto; } }
+  @media (min-width: 62rem) { .barra { top: 5rem; } }
+  @media (hover: hover) and (pointer: fine) { .linha:hover { background: var(--areia); } }
+</style>

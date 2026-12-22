@@ -13,10 +13,13 @@ const instagram = `https://www.instagram.com/${contato.instagram}/`;
     <h2>Sua cidade</h2>
     <p>A cidade que você escolhe no mapa ou no campo de cidade fica guardada neste navegador, para o site lembrar dela nas outras páginas. Ela só sai daqui quando você manda uma mensagem{formularioAtivo && ', um formulário'} ou a imagem para o story. Para apagar, toque em Apagar na página inicial ou limpe os dados do navegador.</p>
 
+    <h2>Loja</h2>
+    <p>O carrinho e o CEP ficam neste navegador. O frete é calculado aqui mesmo, sem consultar ninguém. O pedido só sai quando você envia a mensagem, que leva as peças, o CEP e o nome, se você escreveu.</p>
+
     <h2>Mensagens para o núcleo</h2>
     {contato.whatsapp
-      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista, entrar num grupo'} e escolher uma estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
-      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista, entrar num grupo'} e escolher uma estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
+      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista, entrar num grupo'}, fazer pedido e escolher uma estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
+      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista, entrar num grupo'}, fazer pedido e escolher uma estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
     <p>Dizer que apoia um movimento político revela opinião política, e a lei trata isso como dado sensível. Mande só o que quiser que o núcleo saiba.</p>
 
     <h2>Grupos de WhatsApp</h2>

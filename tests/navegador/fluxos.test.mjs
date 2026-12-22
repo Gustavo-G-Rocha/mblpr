@@ -278,18 +278,78 @@ test('apoiar: cobra uma escolha, a araucária cresce e a gralha pousa', async ()
   await p.fechar();
 });
 
-test('loja: produto abre a loja oficial e a estampa vira mensagem', async () => {
-  const p = await t.abrir('/loja/', { cidade: CASCAVEL });
-  const links = await p.locator('.mureta a').evaluateAll((as) => as.map((a) => a.href));
-  assert.ok(links.length === produtos.length && links.every((l) => /^https:\/\/loja\.mbl\.org\.br\/.+utm_source=mblpr/.test(l)), links.find((l) => !l.includes('utm_source=mblpr')));
+test('loja: escolher tamanho, somar no carrinho, ver o frete e mandar o pedido', async () => {
+  const p = await t.abrir('/loja/');
+  assert.equal(await p.locator('.mureta li').count(), produtos.length);
   const visiveis = () => p.locator('.mureta').first().locator('li:visible').count();
   assert.equal(await visiveis(), 6);
   await p.locator('[data-mais]:visible').first().click();
   assert.ok((await visiveis()) > 6);
+  const quantas = () => p.locator('[data-quantas]').innerText(), por = p.getByRole('button', { name: 'Pôr no carrinho' });
+  await p.locator('[data-peca="camiseta-mbl-crew"]').click();
+  await por.click();
+  await p.getByText('Escolha o tamanho.').waitFor();
+  await p.getByText('GG', { exact: true }).click();
+  await p.locator('#peca').getByRole('button', { name: 'Aumentar' }).click();
+  await por.click();
+  assert.equal(await quantas(), '2');
+  await p.locator('[data-peca="pin-mbl-bflfz"]').click();
+  assert.ok(await p.locator('[data-tamanhos]').isHidden(), 'peça sem tamanho não pergunta');
+  await por.click();
+  assert.equal(await quantas(), '3');
+  await p.reload();
+  assert.equal(await quantas(), '3', 'o carrinho fica no aparelho');
+  await p.locator('[data-abrir-carrinho]').click();
+  const pedir = p.getByRole('button', { name: 'Fazer pedido' });
+  await pedir.click();
+  await p.getByText('Digite o CEP para calcular o frete.').waitFor();
+  await p.fill('#cep', '00000000');
+  await p.getByText('Não achei esse CEP.').waitFor();
+  await p.fill('#cep', '');
+  await p.locator('#cep').pressSequentially('85801000');
+  assert.equal(await p.inputValue('#cep'), '85801-000');
+  await p.getByText('Entrega na região de Cascavel').waitFor();
+  const total = () => p.locator('[data-total]').innerText(), comPac = await total();
+  await p.locator('#carrinho .escolha', { hasText: 'SEDEX' }).click();
+  assert.notEqual(await total(), comPac);
+  await p.locator('#carrinho').getByRole('button', { name: 'Aumentar Pin MBL' }).click();
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Aumentar Pin MBL', 'o foco não se perde');
+  await p.locator('#carrinho').getByRole('button', { name: 'Tirar Pin MBL' }).click();
+  assert.equal(await p.locator('#carrinho li').count(), 1);
+  await p.fill('#nome-pedido', 'Ana');
+  await pedir.click();
+  assert.match(await mensagem(p), /^Oi, MBL Paraná! Sou Ana\. Quero fazer este pedido:\n2 x Camiseta MBL Crew, tamanho GG: R\$\s259,80\nFrete estimado por SEDEX para o CEP 85801-000: /);
+  assert.deepEqual(p.fora, [], 'nada sai do aparelho');
+  assert.deepEqual(p.erros, []);
+  await p.fechar();
+});
+
+test('o destaque do início abre a peça na loja, e a estampa vira mensagem', async () => {
+  const p = await t.abrir('/');
+  const link = p.locator('.prateleira a').first(), nome = await link.locator('.nome').innerText();
+  await link.click();
+  await p.waitForURL('**/loja/#peca-*');
+  await p.getByRole('heading', { level: 2, name: nome }).waitFor();
+  await p.locator('#peca [data-fecha]').click();
   await p.getByRole('radio', { name: 'Araucária' }).check();
   await p.getByRole('radio', { name: 'Terra roxa' }).check();
   await p.getByRole('button', { name: 'Eu usaria essa' }).click();
   assert.equal(await mensagem(p), 'Oi, MBL Paraná! Das ideias de estampa do site, eu usaria a da araucária, na camiseta terra roxa.');
+  assert.deepEqual(p.erros, []);
+  await p.fechar();
+});
+
+test('a loja aberta mostra o que /admin/ publicou depois, sem deixar passar código', async () => {
+  const p = await t.abrir('/loja/', { movimento: 'reduce' });
+  const { atualizadoEm, secoes } = await ler('loja.json');
+  const novo = { atualizadoEm: '2099-01-01T00:00:00.000Z', secoes, produtos: [{ slug: 'nova', nome: '<img src=x onerror=alert(1)>', preco: 10, secao: 'livros', tamanhos: [], pacote: 'camiseta' }] };
+  assert.ok(atualizadoEm < novo.atualizadoEm);
+  await p.route('**/loja/catalogo.json', (r) => r.fulfill({ json: novo }));
+  await p.reload();
+  await p.locator('.mureta li').getByText('<img src=x').waitFor();
+  assert.equal(await p.locator('.mureta li').count(), 1);
+  assert.ok(await p.locator('#vestir').isHidden(), 'seção vazia some');
+  assert.equal(await p.locator('.mureta img').count(), 0);
   assert.deepEqual(p.erros, []);
   await p.fechar();
 });

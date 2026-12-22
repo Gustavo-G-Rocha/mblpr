@@ -1,36 +1,42 @@
 ---
-import Base from '../layouts/Base.astro';
-import Mureta from '../components/Mureta.astro';
-import Provador from '../components/Provador.astro';
-import Icone from '../components/Icone.astro';
-import { conferidoEm, data, LOJA, produtos, secoes } from '../data/loja';
-import { externo } from '../lib/url';
-const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.secao === s.id) })).filter((s) => s.itens.length);
+import Base from '../../layouts/Base.astro';
+import Mureta from '../../components/Mureta.astro';
+import Provador from '../../components/Provador.astro';
+import Icone from '../../components/Icone.astro';
+import Carrinho from '../../components/Carrinho.astro';
+import Peca from '../../components/Peca.astro';
+import { catalogo, LOJA } from '../../data/loja';
+import { externo } from '../../lib/url';
+import { daSecao } from '../../lib/vitrine';
 ---
-<Base titulo="Loja" descricao={`${produtos.length} peças da loja oficial do MBL: roupa, acessório, livro e revista. Você escolhe aqui e paga lá.`}>
+<Base titulo="Loja" descricao="Roupa, acessório, livro e revista. Escolha o tamanho, veja o frete e mande o pedido para o núcleo do MBL no Paraná.">
   <header class="topo calcada escuro">
     <div class="miolo">
       <h1>Loja do MBL</h1>
-      <p>Você escolhe aqui e paga na loja oficial, que entrega e troca.</p>
+      <p>Monte o carrinho e mande o pedido. O núcleo confirma estoque, frete e pagamento.</p>
+      <p class="aviso" data-rascunho hidden>Você está vendo o rascunho deste aparelho. <a href="./">Ver a loja publicada</a></p>
     </div>
   </header>
-  <nav class="trilho escuro" aria-label="Seções da loja">
-    <ul class="miolo">
-      {porSecao.map((s, i) => (
+  <div class="trilho escuro">
+  <nav aria-label="Seções da loja">
+    <ul>
+      {catalogo.secoes.map((s, i) => (
         <>
-          <li><a href={`#${s.id}`}>{s.nome}</a></li>
+          <li hidden={!daSecao(catalogo, s.id).length}><a href={`#${s.id}`}>{s.nome}</a></li>
           {!i && <li><a href="#parana">Paraná</a></li>}
         </>
       ))}
     </ul>
   </nav>
+    <button type="button" class="botao ciano b abrir" data-abrir-carrinho><Icone nome="carrinho" /><span class="so-leitor">Carrinho,</span><span data-quantas>0</span><span class="so-leitor">peças</span></button>
+  </div>
 
-  {porSecao.map((s, i) => (
+  {catalogo.secoes.map((s, i) => (
     <>
-      <section class="secao" id={s.id} aria-labelledby={`t-${s.id}`}>
+      <section class="secao" id={s.id} hidden={!daSecao(catalogo, s.id).length} aria-labelledby={`t-${s.id}`}>
         <div class="miolo">
           <h2 id={`t-${s.id}`}>{s.nome}</h2>
-          <Mureta itens={s.itens} secao={s.id} />
+          <Mureta itens={daSecao(catalogo, s.id)} secao={s.id} />
         </div>
       </section>
       {!i && (
@@ -47,12 +53,15 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
 
   <section class="oficial calcada escuro">
     <div class="miolo">
-      <p>Preços conferidos em {data(conferidoEm)}. Vale o que estiver na loja oficial.</p>
+      <p>Prefere comprar pelo MBL nacional? A loja oficial tem carrinho e pagamento próprios.</p>
       <a class="botao claro c" href={externo(LOJA, 'loja')} target="_blank" rel="noopener">Abrir a loja oficial<Icone nome="fora" tamanho={20} /></a>
     </div>
   </section>
+  <Peca />
+  <Carrinho />
 </Base>
 <script>
+  import '../../scripts/loja';
   // marca no trilho a seção que está na tela e a mantém visível
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.trilho a')].map((a) => [a.hash.slice(1), a]));
   const trilho = document.querySelector<HTMLElement>('.trilho ul')!;
@@ -81,8 +90,11 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   .topo { padding-block: 1.25rem 1.5rem; }
   .topo p { margin-top: 0.75rem; max-width: 28.3em; }
 
-  .trilho { position: sticky; top: 0; z-index: 10; background: var(--rejunte); color: var(--calcario); padding-top: env(safe-area-inset-top, 0px); }
-  .trilho ul { position: relative; display: flex; gap: 0.25rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; margin-inline: 0; width: auto; padding: 0.5rem calc(var(--lado) - 0.9rem); overscroll-behavior-x: contain; }
+  .trilho { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; background: var(--rejunte); color: var(--calcario); padding-top: env(safe-area-inset-top, 0px); }
+  .trilho ul { position: relative; list-style: none; display: flex; gap: 0.25rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; margin-inline: 0; width: auto; padding: 0.5rem calc(var(--lado) - 0.9rem); overscroll-behavior-x: contain; }
+  .trilho nav { flex: 1; min-width: 0; }
+  .abrir { flex: none; min-height: 2.75rem; padding: 0.4rem 0.9rem; gap: 0.4rem; margin-right: var(--lado); font-variant-numeric: tabular-nums; }
+  .aviso a { font-weight: 700; }
   .trilho ul::-webkit-scrollbar { display: none; }
   .trilho a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
   .trilho a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ciano); clip-path: var(--corte-b); opacity: 0; transform: scale(0.9); transition: transform 160ms var(--sai); }
@@ -114,7 +126,8 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   @media (min-width: 62rem) {
     .topo { padding-block: 2.5rem; }
     .topo p { font-size: 1.25rem; }
-    .trilho ul { padding-inline: calc(max(var(--lado), (100% - var(--largura)) / 2) - 0.9rem); }
+    .abrir { margin-right: max(var(--lado), (100vw - var(--largura)) / 2); }
+    .trilho ul { padding-inline: calc(max(var(--lado), (100vw - var(--largura)) / 2) - 0.9rem) 0.5rem; }
     .secao { padding-block: 4rem 5.5rem; }
     .secao h2 { margin-bottom: 2rem; }
     .parana { padding-block: 5rem; }

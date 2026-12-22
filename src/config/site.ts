@@ -11,6 +11,8 @@ export const site = {
    * Mude para true quando a coordenação do Paraná aprovar o conteúdo.
    */
   aprovado: false,
+  /** Onde /admin/ grava os produtos da loja: dono/repositório no GitHub. */
+  repositorio: 'Gustavo-G-Rocha/mblpr',
 };
 
 export const contato = {

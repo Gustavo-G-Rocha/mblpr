@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { filtrarCidades, normalizar } from '../src/lib/busca.ts';
 import { regioes } from '../src/data/regioes.ts';
-import { apoiar, interesseMailClub, participar, pedirGrupo, votarEstampa } from '../src/lib/mensagens.ts';
-import { FORA, lerProdutos } from '../scripts/atualizar-loja.mjs';
+import { apoiar, interesseMailClub, participar, pedido, pedirGrupo, votarEstampa } from '../src/lib/mensagens.ts';
+import { criarSlug, lerPreco, sanear } from '../src/lib/catalogo.ts';
+import { calcularFrete, formatarCep, pesoCobrado } from '../src/lib/frete.ts';
 
 const json = (arquivo) => JSON.parse(readFileSync(new URL(`../src/data/${arquivo}`, import.meta.url), 'utf8'));
 const cidades = json('cidades.json').map(([c, n, r, x, y]) => ({ c, n, r, x, y }));
@@ -53,25 +54,48 @@ test('as mensagens saem em português correto com e sem dados', () => {
   assert.equal(votarEstampa('da araucária', 'branca'), 'Oi, MBL Paraná! Das ideias de estampa do site, eu usaria a da araucária, na camiseta branca.');
 });
 
-test('todo produto tem nome, preço e seção', () => {
-  const secoes = new Set(loja.secoes.map((s) => s.id));
+test('todo produto do catálogo passa na conferência, e o defeituoso fica de fora', () => {
   assert.ok(loja.produtos.length >= 20);
-  assert.equal(new Set(loja.produtos.map((p) => p.slug)).size, loja.produtos.length);
-  for (const p of loja.produtos) {
-    assert.ok(p.nome && p.preco > 0 && secoes.has(p.secao), p.slug);
-  }
+  assert.equal(sanear(loja).produtos.length, loja.produtos.length);
+  const bom = loja.produtos[0], com = (mudanca) => sanear({ ...loja, produtos: [{ ...bom, ...mudanca }] }).produtos.length;
+  assert.equal(com({}), 1);
+  for (const ruim of [{ slug: '../x' }, { slug: 'a"b' }, { nome: '' }, { preco: -1 }, { tamanhos: ['<b>'] }, { pacote: 'geladeira' }, { cor: 'red' }, { secao: 'nada' }, { foto: 'https://fora.invalid/x.jpg' }, { foto: 'javascript:alert(1)' }]) assert.equal(com(ruim), 0, JSON.stringify(ruim));
+  assert.equal(sanear({ ...loja, produtos: [bom, bom] }).produtos.length, 1);
+  for (const nada of [null, [], {}, 'x']) assert.equal(sanear(nada), null);
+});
+
+test('preço e endereço da peça em português', () => {
+  for (const [t, v] of [['129,90', 129.9], ['R$ 1.234,56', 1234.56], ['89.90', 89.9], ['1.500', 1500], ['30', 30]]) assert.equal(lerPreco(t), v, t);
+  for (const t of ['', 'abc', '-3', '1,2,3', '12,345']) assert.ok(Number.isNaN(lerPreco(t)), t);
+  assert.equal(criarSlug('Boné Araucária!', ['bone-araucaria']), 'bone-araucaria-2');
+  assert.equal(criarSlug('???', []), 'peca');
+});
+
+test('o frete sobe com a distância e com o pacote, e é sempre o mesmo para o mesmo CEP', () => {
+  const pac = (cep, ...p) => calcularFrete(cep, p.length ? p : ['camiseta'])?.opcoes[0].preco;
+  const caminho = ['80010-000', '84010-000', '01001-000', '85801-000', '40010-000', '69005-000'].map((c) => pac(c));
+  assert.deepEqual(caminho, [...caminho].sort((a, b) => a - b), caminho.join());
+  assert.equal(new Set(caminho).size, caminho.length);
+  assert.equal(caminho[0], 18.5);
+  assert.ok(pac('85801-000', 'moletom') > pac('85801-000'));
+  assert.ok(pac('85801-000', ...Array(60).fill('moletom')) > 100, 'pedido grande vira mais de uma caixa');
+  assert.ok(pesoCobrado(['moletom']) > 0.8, 'moletom paga pelo volume');
+  for (const [cep, cidade] of [['85801000', 'Cascavel'], ['85851-000', 'Foz do Iguaçu'], ['87013-000', 'Maringá'], ['83203-000', 'Paranaguá'], ['86010-000', 'Londrina']]) assert.equal(calcularFrete(cep, ['camiseta']).cidade, cidade);
+  const [p, s] = calcularFrete('85801-000', ['camiseta']).opcoes;
+  assert.ok(s.preco > p.preco && s.dias < p.dias);
+  for (const ruim of ['', '8580', '00000-000', '10000-000']) assert.equal(calcularFrete(ruim, ['camiseta']), null, ruim);
+  assert.equal(calcularFrete('85801-000', []), null);
+  assert.equal(formatarCep('85801000999'), '85801-000');
+});
+
+test('o pedido sai com uma linha por peça e o total', () => {
+  const t = pedido({ nome: 'Ana', cep: '85801-000', frete: { id: 'PAC', preco: 22 }, itens: [{ nome: 'Camiseta', tamanho: 'M', qtd: 2, preco: 129.9 }, { nome: 'Pin', tamanho: '', qtd: 1, preco: 9.99 }] }).replace(/\u00a0/g, ' ');
+  assert.equal(t, 'Oi, MBL Paraná! Sou Ana. Quero fazer este pedido:\n2 x Camiseta, tamanho M: R$ 259,80\n1 x Pin: R$ 9,99\nFrete estimado por PAC para o CEP 85801-000: R$ 22,00\nTotal estimado: R$ 291,79\nTem em estoque? Como eu pago?');
 });
 
 test('nenhum material de campanha entra na vitrine', () => {
   const texto = JSON.stringify(loja).toLowerCase();
   for (const termo of ['votei', 'renan-presd', 'quem-e-renan', 'paving-the-way', 'prendeu-matou']) assert.ok(!texto.includes(termo), termo);
-  for (const p of loja.produtos) assert.ok(!FORA[p.slug], `${p.slug}: ${FORA[p.slug]}`);
-});
-
-test('o endereço que a loja manda não consegue levar o link para outro lugar', () => {
-  const pagina = (url) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'Boné', offers: { url, price: '10', availability: 'http://schema.org/InStock' } })}</script>`;
-  assert.equal(lerProdutos(pagina('https://loja.mbl.org.br/produtos/bone-mbl_1/?variant=2'))[0].slug, 'bone-mbl_1');
-  for (const ruim of ['..\\..\\fora', '../fora', '%2e%2e%5cfora', '']) assert.equal(lerProdutos(pagina(`https://loja.mbl.org.br/produtos/${ruim}`)).length, 0, ruim);
 });
 
 test('nada é inventado no lugar do que o núcleo não informou', () => {

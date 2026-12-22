@@ -1,82 +1,39 @@
 ---
-// Produtos sobre muretas de pedra, uma por fileira. Um quadrado colorido faz as vezes da foto.
-import { corDaPeca, linkProduto, reais, type Produto } from '../data/loja';
-import { externo } from '../lib/url';
+// Peças da loja sobre muretas de pedra, uma por fileira. Tocar numa delas abre a folha da peça (Peca.astro).
+import type { Produto } from '../lib/catalogo';
+import { mureta } from '../lib/vitrine';
 interface Props { itens: Produto[]; secao: string }
 const { itens, secao } = Astro.props;
 ---
-<ul class="mureta" data-recolhida={itens.length > 8 ? '' : undefined} id={`pecas-${secao}`}>
-  {itens.map((p, i) => (
-    <li>
-      <a href={externo(linkProduto(p), `loja-${secao}`)} target="_blank" rel="noopener">
-        <span class="peca" style={`--cor:${corDaPeca(i)}`}></span>
-        <span class="texto">
-          <span class="nome">{p.nome}</span>
-          {p.detalhe && <span class="detalhe">{p.detalhe}</span>}
-          <span class="preco">{reais(p.preco)}</span>
-        </span>
-      </a>
-    </li>
-  ))}
-</ul>
+<ul class="mureta" data-secao={secao} data-recolhida={itens.length > 8 ? '' : undefined} id={`pecas-${secao}`} set:html={mureta(itens)} />
 <button type="button" class="botao b" data-mais aria-controls={`pecas-${secao}`} hidden></button>
-<script>
-  // "Mostrar mais" só aparece quando há peça escondida; o foco vai para a primeira que surgiu.
-  for (const botao of document.querySelectorAll<HTMLButtonElement>('[data-mais]')) {
-    const lista = document.getElementById(botao.getAttribute('aria-controls')!)!;
-    const escondidas = () => [...lista.children].filter((li) => getComputedStyle(li).display === 'none');
-    const rotular = () => {
-      const n = escondidas().length;
-      botao.hidden = !n;
-      botao.textContent = n === 1 ? 'Mostrar mais 1' : `Mostrar mais ${n}`;
-    };
-    rotular();
-    matchMedia('(min-width: 62rem)').addEventListener('change', rotular);
-    botao.addEventListener('click', () => {
-      const primeira = escondidas()[0];
-      delete lista.dataset.recolhida;
-      botao.hidden = true;
-      primeira?.querySelector('a')?.focus();
-    });
-  }
-  // a peça cai quando o alto da mureta (18 px acima do texto) passa das abas
-  const abas = document.querySelector<HTMLElement>('.abas')?.offsetHeight ?? 0;
-  const chao = new IntersectionObserver((entradas) => {
-    for (const { isIntersecting, target } of entradas) {
-      if (!isIntersecting) continue;
-      chao.unobserve(target);
-      target.closest('li')!.classList.add('assentou');
-    }
-  }, { rootMargin: `0px 0px ${12 - abas}px 0px` });
-  for (const t of document.querySelectorAll('.mureta .texto')) chao.observe(t);
-</script>
-<style>
+<style is:global>
   .mureta { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1.75rem; margin-inline: -0.5rem; }
-  li { padding-inline: 0.5rem; min-width: 0; }
-  a { display: block; text-decoration: none; }
-  .peca { position: relative; z-index: 1; display: block; margin-bottom: 0.9rem; aspect-ratio: 1; background: var(--cor); transform-origin: 50% 100%; transition: transform 160ms var(--sai); }
-  .texto { position: relative; display: grid; gap: 0.15rem; padding-top: 0.75rem; }
+  .mureta li { padding-inline: 0.5rem; min-width: 0; }
+  .mureta a { display: block; text-decoration: none; }
+  .mureta .peca { position: relative; z-index: 1; display: block; width: 100%; height: auto; object-fit: cover; margin-bottom: 0.9rem; aspect-ratio: 1; background: var(--cor); transform-origin: 50% 100%; transition: transform 160ms var(--sai); }
+  .mureta .texto { position: relative; display: grid; gap: 0.15rem; padding-top: 0.75rem; }
   /* As peças têm todas a mesma proporção, então a pedra passa na mesma altura em toda a fileira. Ela atravessa a tela; a página corta a sobra. */
-  .texto::before {
+  .mureta .texto::before {
     content: ''; position: absolute; inset: auto -100vw 100%; height: 1.125rem; pointer-events: none;
     background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;
     clip-path: polygon(0 4px, 4% 0, 11% 3px, 19% 1px, 27% 4px, 34% 0, 41% 3px, 48% 1px, 55% 4px, 63% 1px, 71% 3px, 79% 0, 88% 4px, 95% 1px, 100% 3px, 100% 100%, 0 100%);
   }
-  .nome { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-  .detalhe { font-size: 0.9375rem; line-height: 1.3; }
-  a:active .peca { transform: scale(0.96); }
+  .mureta .nome { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .mureta .detalhe { font-size: 0.9375rem; line-height: 1.3; }
+  .mureta a:active .peca { transform: scale(0.96); }
   [data-mais] { margin-top: 2rem; }
   @media (scripting: enabled) {
-    [data-recolhida] > li:nth-child(n + 7) { display: none; }
+    .mureta[data-recolhida] > li:nth-child(n + 7) { display: none; }
   }
   /* cada peça assenta na mureta quando a fileira entra na tela */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    li:not(.assentou) .peca { translate: 0 -2.5rem; rotate: -2.5deg; }
-    .assentou .peca { animation: assentar-peca 460ms linear backwards; }
-    .assentou:nth-child(even) .peca { animation-delay: 80ms; }
+    .mureta li:not(.assentou) .peca { translate: 0 -1rem; rotate: -2.5deg; }
+    .mureta .assentou .peca { animation: assentar-peca 460ms linear backwards; }
+    .mureta .assentou:nth-child(even) .peca { animation-delay: 80ms; }
   }
   @keyframes assentar-peca {
-    0% { translate: 0 -2.5rem; rotate: -2.5deg; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.7); }
+    0% { translate: 0 -1rem; rotate: -2.5deg; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.7); }
     52% { translate: 0 0; rotate: 0.9deg; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
     74% { translate: 0 -0.35rem; rotate: -0.3deg; animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
     100% { translate: 0 0; rotate: 0deg; }
@@ -84,14 +41,14 @@ const { itens, secao } = Astro.props;
   @media (min-width: 40rem) { .mureta { grid-template-columns: repeat(3, 1fr); } }
   @media (min-width: 62rem) {
     .mureta { grid-template-columns: repeat(4, 1fr); row-gap: 3rem; margin-inline: -0.75rem; }
-    li { padding-inline: 0.75rem; }
+    .mureta li { padding-inline: 0.75rem; }
     @media (scripting: enabled) {
-      [data-recolhida] > li:nth-child(n + 7) { display: list-item; }
-      [data-recolhida] > li:nth-child(n + 9) { display: none; }
+      .mureta[data-recolhida] > li:nth-child(n + 7) { display: list-item; }
+      .mureta[data-recolhida] > li:nth-child(n + 9) { display: none; }
     }
   }
   @media (hover: hover) and (pointer: fine) {
-    a:hover .peca { transform: translateY(-8px); }
-    a:hover .nome { text-decoration: underline; text-decoration-color: var(--ciano); }
+    .mureta a:hover .peca { transform: translateY(-8px); }
+    .mureta a:hover .nome { text-decoration: underline; text-decoration-color: var(--ciano); }
   }
 </style>

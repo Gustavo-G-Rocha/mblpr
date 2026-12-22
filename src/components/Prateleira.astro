@@ -1,26 +1,27 @@
 ---
-// Produtos sobre uma mureta de pedra, em rolagem lateral. Um quadrado colorido faz as vezes da foto, e os tamanhos variam como numa prateleira de verdade.
-import { corDaPeca, linkProduto, reais, type Produto } from '../data/loja';
-import { externo } from '../lib/url';
-interface Props { itens: Produto[] }
-const { itens } = Astro.props;
-const GRANDE = /moletom|jaqueta|camiseta|tee|oversized/i, PEQUENO = /pin|caneca|chaveiro|pingente/i;
-const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nome) ? 8.5 : 10.5);
+// Destaques da loja sobre uma mureta de pedra, em rolagem lateral. Os tamanhos variam como numa prateleira de verdade.
+import { catalogo } from '../data/loja';
+import { destaques, prateleira } from '../lib/vitrine';
+const itens = destaques(catalogo);
 ---
-<ul class="prateleira" style={`--n:${itens.length}`} tabindex="0" aria-label="Destaques da loja">
-  {itens.map((p, i) => (
-    <li style={`--i:${i + 1}`}>
-      <a href={externo(linkProduto(p), 'vitrine')} target="_blank" rel="noopener">
-        <span class="peca" style={`--l:${largura(p)}rem;--cor:${corDaPeca(i)}`}></span>
-        <span class="texto">
-          <span class="nome">{p.nome}</span>
-          <span>{reais(p.preco)}</span>
-        </span>
-      </a>
-    </li>
-  ))}
-</ul>
-<style>
+<ul class="prateleira" style={`--n:${itens.length}`} tabindex="0" aria-label="Destaques da loja" data-prateleira={catalogo.atualizadoEm} set:html={prateleira(itens)} />
+<script>
+  import { destaques, prateleira } from '../lib/vitrine';
+  import { baixarCatalogo } from '../scripts/catalogo';
+  // quando a prateleira se aproxima, confere se a loja mudou depois que a página foi montada
+  const lista = document.querySelector<HTMLElement>('[data-prateleira]')!;
+  const olho = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    olho.disconnect();
+    const c = await baixarCatalogo();
+    if (!c || c.atualizadoEm === lista.dataset.prateleira) return;
+    const itens = destaques(c);
+    lista.style.setProperty('--n', String(itens.length));
+    lista.innerHTML = prateleira(itens);
+  }, { rootMargin: '600px' });
+  olho.observe(lista);
+</script>
+<style is:global>
   .prateleira {
     --margem: max(var(--lado), (100% - var(--largura)) / 2); /* começa alinhada ao título também em tela larga */
     display: grid; grid-template-columns: repeat(var(--n), max-content) var(--lado); grid-template-rows: auto auto; column-gap: 1.75rem;
@@ -37,18 +38,18 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
     background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;
     clip-path: polygon(0 4px, 7% 0, 16% 3px, 27% 1px, 39% 4px, 52% 0, 64% 3px, 77% 1px, 89% 4px, 100% 1px, 100% 100%, 0 100%);
   }
-  li { grid-area: 1 / var(--i) / 3 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
-  a { grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; justify-items: start; text-decoration: none; }
-  .peca { z-index: 1; width: var(--l); aspect-ratio: 1; background: var(--cor); align-self: end; margin-bottom: 1rem; transition: transform 160ms var(--sai); }
-  a:active .peca { transform: scale(0.97); transform-origin: 50% 100%; }
-  .texto { display: grid; align-content: start; gap: 0.15rem; padding-block: 0.9rem 0.25rem; max-width: 12rem; }
-  .nome { font-weight: 700; line-height: 1.25; }
+  .prateleira li { grid-area: 1 / var(--i) / 3 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
+  .prateleira a { grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; justify-items: start; text-decoration: none; }
+  .prateleira .peca { z-index: 1; object-fit: cover; width: var(--l); aspect-ratio: 1; background: var(--cor); align-self: end; margin-bottom: 1rem; transition: transform 160ms var(--sai); }
+  .prateleira a:active .peca { transform: scale(0.97); transform-origin: 50% 100%; }
+  .prateleira .texto { display: grid; align-content: start; gap: 0.15rem; padding-block: 0.9rem 0.25rem; max-width: 12rem; }
+  .prateleira .nome { font-weight: 700; line-height: 1.25; }
   @media (min-width: 62rem) {
     .prateleira { column-gap: 2.75rem; }
-    .peca { width: calc(var(--l) * 1.35); }
+    .prateleira .peca { width: calc(var(--l) * 1.35); }
   }
   @media (hover: hover) and (pointer: fine) {
-    a:hover .peca { transform: translateY(-6px); }
-    a:hover .nome { text-decoration: underline; text-decoration-color: var(--ciano); }
+    .prateleira a:hover .peca { transform: translateY(-6px); }
+    .prateleira a:hover .nome { text-decoration: underline; text-decoration-color: var(--ciano); }
   }
 </style>

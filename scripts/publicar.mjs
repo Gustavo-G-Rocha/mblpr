@@ -19,6 +19,14 @@ if (dominio && !readFileSync('dist/index.html', 'utf8').includes(`"https://${dom
   process.exit(1);
 }
 
+// /admin/ grava produtos direto no GitHub: publicar com o catálogo antigo apagaria o que foi feito lá
+tentar(['fetch', '--quiet', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+const versao = (texto) => { try { return JSON.parse(texto).atualizadoEm ?? ''; } catch { return ''; } };
+if (versao(tentar(['show', 'refs/remotes/origin/main:src/data/loja.json'])) > versao(readFileSync('dist/loja/catalogo.json', 'utf8'))) {
+  console.error('A loja foi atualizada por /admin/ e esta cópia está atrás. Rode git pull e publique de novo.');
+  process.exit(1);
+}
+
 const pasta = mkdtempSync(join(tmpdir(), 'mblpr-'));
 try {
   // índice temporário: o git monta a árvore do site sem tocar no índice do projeto

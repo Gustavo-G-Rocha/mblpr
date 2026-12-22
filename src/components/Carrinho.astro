@@ -1,0 +1,51 @@
+---
+// Carrinho, frete estimado e pedido. Nada é cobrado aqui: o pedido vira uma mensagem para o núcleo. Quem preenche é src/scripts/loja.ts.
+import Icone from './Icone.astro';
+import { canal } from '../config/site';
+---
+<dialog class="folha" id="carrinho" aria-labelledby="carrinho-titulo">
+  <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+  <h2 id="carrinho-titulo" tabindex="-1">Seu carrinho</h2>
+  <p data-vazio>Ainda não tem nada aqui. Toque numa peça para escolher o tamanho.</p>
+  <form method="dialog" novalidate data-cheio hidden>
+    <ul data-linhas></ul>
+    <div class="campo">
+      <label for="cep">CEP de entrega</label>
+      <input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-describedby="erro-cep nota-frete" />
+      <p class="erro" id="erro-cep" role="alert"></p>
+    </div>
+    <fieldset class="escolhas" data-fretes hidden>
+      <legend data-destino></legend>
+      <div class="opcoes"></div>
+    </fieldset>
+    <p class="estado" id="nota-frete">Saindo de Curitiba. É uma estimativa nossa pela distância e pelo tamanho do pacote, não uma cotação dos Correios.</p>
+    <dl aria-live="polite">
+      <div><dt>Peças</dt><dd data-soma></dd></div>
+      <div><dt>Frete</dt><dd data-frete></dd></div>
+      <div class="total"><dt>Total estimado</dt><dd data-total></dd></div>
+    </dl>
+    <div class="campo">
+      <label for="nome-pedido">Seu nome (opcional)</label>
+      <input id="nome-pedido" name="nome" type="text" autocomplete="name" autocapitalize="words" maxlength="80" />
+    </div>
+    <button class="botao ciano largo">Fazer pedido</button>
+    <p class="estado">Você envia o pedido pelo {canal}, e nada é cobrado neste site. O núcleo responde com estoque, frete e pagamento.</p>
+  </form>
+</dialog>
+<p class="so-leitor" role="status" data-anuncio></p>
+<style is:global>
+  #carrinho [data-linhas] { list-style: none; padding: 0; }
+  #carrinho li { display: grid; grid-template-columns: 4rem 1fr auto; gap: 0.35rem 0.9rem; padding-block: 0.9rem; border-top: 1px solid var(--areia); }
+  #carrinho .figura { grid-row: 1 / 3; display: block; width: 4rem; height: 4rem; object-fit: cover; background: var(--cor); }
+  #carrinho li b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+  #carrinho .valor { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #carrinho .mexer { grid-column: 2 / 4; display: flex; align-items: center; justify-content: space-between; }
+  #carrinho .tirar { min-height: 2.75rem; padding-inline: 0.5rem; margin-right: -0.5rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+  #carrinho .opcoes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  #carrinho .escolha { padding-inline: 0.6rem; }
+  #carrinho .escolha small { display: block; font-size: 0.875rem; font-weight: 500; }
+  #carrinho dl { margin-block: 1.1rem; border-top: 2px solid var(--marinho); padding-top: 0.75rem; }
+  #carrinho dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.15rem; }
+  #carrinho dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  #carrinho .total { font-size: 1.1875rem; font-weight: 700; }
+</style>

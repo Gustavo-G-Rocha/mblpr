@@ -8,15 +8,8 @@ import Icone from '../components/Icone.astro';
 import Mapa from '../components/Mapa.astro';
 import Prateleira from '../components/Prateleira.astro';
 import araucaria from '../arte/araucaria-clara.svg?raw';
-import { conferidoEm, data, pegar } from '../data/loja';
 import { mailClub, mailClubAberto } from '../config/site';
 import { u } from '../lib/url';
-
-const destaques = pegar([
-  'mbl-all-blue-oversized-1mh7w', 'caneca-mbl-nacional1', 'camiseta-esportiva-mbl-penta', 'bone-limao-rosa-gradiente',
-  'o-homem-e-a-tecnica-oswald-spengler-com-traducao-de-israel-russo', 'ring-tee-valete-magic-feeling', 'garrafa-termica-mbl-xm96j',
-  'jaqueta-ice-breaker', 'bone-mbl-crew-navy-blue', 'o-campo-de-batalha-universitario-charlie-kirk',
-]);
 ---
 <Base>
   <section class="abre calcada escuro">
@@ -45,11 +38,10 @@ const destaques = pegar([
   <section class="loja">
     <div class="miolo topo">
       <h2>Roupa, livro e&nbsp;revista do MBL.</h2>
-      <p>Você escolhe aqui, e a loja oficial do movimento cobra, entrega e troca.</p>
+      <p>Escolha o tamanho, veja o frete e mande o pedido para o núcleo.</p>
       <a class="botao" href={u('/loja/')}>Ver a loja</a>
     </div>
-    <Prateleira itens={destaques} />
-    <p class="miolo ressalva">Preços conferidos em {data(conferidoEm)}. Vale o que estiver na loja oficial.</p>
+    <Prateleira />
   </section>
 
   <section class="correio">
@@ -124,7 +116,6 @@ const destaques = pegar([
   .loja { padding-block: 3.75rem 4rem; }
   .topo { display: grid; justify-items: start; gap: 0.9rem; margin-bottom: 2.25rem; }
   .topo h2 { max-width: 11.9em; }
-  .ressalva { margin-top: 1.5rem; font-size: 0.9375rem; }
 
   /* ---------- mail club ---------- */
   .correio { background: var(--kraft); color: var(--rejunte); padding-block: 0 7.5rem; --foco: var(--rejunte); }

@@ -179,6 +179,9 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 .folha h2 { font-size: 1.625rem; padding-right: 3rem; margin-bottom: 0.75rem; }
 .folha .fechar { position: absolute; top: 1.1rem; right: calc(var(--lado) - 0.6rem); width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
 .folha .campo { margin-block: 1rem; }
+.folha .escolha { min-width: 3.5rem; }
+.folha .escolha:not(:has(:checked))::before { background: var(--areia); }
+.folha .erro:not(:empty) { margin-top: 0.6rem; color: #8f1d12; font-weight: 700; }
 .folha .estado { margin-top: 0.75rem; font-size: 0.9375rem; }
 :root:has(.folha[open]) { overflow: hidden; }
 

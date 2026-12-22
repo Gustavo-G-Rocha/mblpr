@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { emLotes, preparar } from './apoio.mjs';
 
-const ROTAS = ['/', '/loja/', '/mail-club/', '/apoie/', '/movimento/', '/privacidade/', '/nao-existe/'];
+const ROTAS = ['/', '/loja/', '/mail-club/', '/apoie/', '/movimento/', '/privacidade/', '/admin/', '/nao-existe/'];
 // cada página abre uma vez por tipo de aparelho e muda de tamanho, em vez de carregar de novo a cada medida
 const APARELHOS = [[[360, 740], [390, 844], [768, 1024], [844, 390]], [[1366, 768], [1920, 1080]]];
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -77,6 +77,15 @@ const MEXIDAS = [
   ['/', (p) => p.locator('.abas button').click(), 390],
   ['/movimento/', (p) => p.locator('[data-participar]').first().click()],
   ['/', (p) => p.locator('.pino').first().click()],
+  ['/loja/', (p) => p.locator('[data-peca="camiseta-mbl-crew"]').click()],
+  ['/loja/', async (p) => {
+    await p.locator('[data-peca="camiseta-mbl-crew"]').click();
+    await p.locator('#peca').getByText('M', { exact: true }).click();
+    await p.getByRole('button', { name: 'Pôr no carrinho' }).click();
+    await p.locator('[data-abrir-carrinho]').click();
+    await p.fill('#cep', '85801-000');
+  }],
+  ['/admin/', (p) => p.locator('[data-novo]:enabled').click()],
   ['/apoie/', async (p) => { await p.getByRole('button', { name: 'Avisar o núcleo' }).click(); }],
   ['/apoie/', async (p) => { await p.getByText('Dar carona').click(); await p.getByText('Ajudar em evento').click(); }],
 ];

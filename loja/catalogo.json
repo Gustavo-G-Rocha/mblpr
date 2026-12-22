@@ -1,5 +1,5 @@
 {
- "atualizadoEm": "2026-12-22T12:00:00.000Z",
+ "atualizadoEm": "2026-12-22T12:24:37.000Z",
  "secoes": [
   {
    "id": "vestir",
@@ -31,7 +31,8 @@
     "GG"
    ],
    "pacote": "moletom",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-01.jpg"
   },
   {
    "slug": "jaqueta-ice-breaker",
@@ -45,7 +46,8 @@
     "GG"
    ],
    "pacote": "moletom",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-02.jpg"
   },
   {
    "slug": "moletom-black-hole-mbl-crewneck",
@@ -58,7 +60,8 @@
     "G",
     "GG"
    ],
-   "pacote": "moletom"
+   "pacote": "moletom",
+   "foto": "loja/fotos/macaco-03.jpg"
   },
   {
    "slug": "camiseta-mbl-crew",
@@ -71,7 +74,8 @@
     "G",
     "GG"
    ],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-04.jpg"
   },
   {
    "slug": "moletom-supernova-mbl-crewneck",
@@ -84,7 +88,8 @@
     "G",
     "GG"
    ],
-   "pacote": "moletom"
+   "pacote": "moletom",
+   "foto": "loja/fotos/macaco-05.jpg"
   },
   {
    "slug": "limao-rosa-chao-pintado-de-rubi-jqgqj",
@@ -97,7 +102,8 @@
     "G",
     "GG"
    ],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-06.jpg"
   },
   {
    "slug": "camiseta-oversized-morte-ao-rei-lr",
@@ -110,7 +116,8 @@
     "G",
     "GG"
    ],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-07.jpg"
   },
   {
    "slug": "camiseta-verde-e-amarela-mbl-penta",
@@ -123,7 +130,8 @@
     "G",
     "GG"
    ],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-08.jpg"
   },
   {
    "slug": "camiseta-esportiva-mbl-penta",
@@ -137,7 +145,8 @@
     "GG"
    ],
    "pacote": "camiseta",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-09.jpg"
   },
   {
    "slug": "camisa-oversized-natus-vincere",
@@ -150,7 +159,8 @@
     "G",
     "GG"
    ],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-10.jpg"
   },
   {
    "slug": "ring-tee-valete-magic-feeling",
@@ -164,7 +174,8 @@
     "GG"
    ],
    "pacote": "camiseta",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-11.jpg"
   },
   {
    "slug": "tie-dye-limao-rosa",
@@ -177,7 +188,8 @@
     "G",
     "GG"
    ],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-12.jpg"
   },
   {
    "slug": "bone-full-print-onca-mbl",
@@ -185,7 +197,8 @@
    "preco": 119.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-13.jpg"
   },
   {
    "slug": "chaveiro-magico-limao-rosa-v4w2v",
@@ -193,7 +206,8 @@
    "preco": 30,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-14.jpg"
   },
   {
    "slug": "bone-banda-limao-rosa-v4ggo",
@@ -201,7 +215,8 @@
    "preco": 89.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-15.jpg"
   },
   {
    "slug": "caneca-mbl-nacional1",
@@ -210,7 +225,8 @@
    "secao": "acessorios",
    "tamanhos": [],
    "pacote": "camiseta",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-16.jpg"
   },
   {
    "slug": "pin-mbl-bflfz",
@@ -218,7 +234,8 @@
    "preco": 9.99,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-01.jpg"
   },
   {
    "slug": "garrafa-termica-mbl-xm96j",
@@ -227,7 +244,8 @@
    "secao": "acessorios",
    "tamanhos": [],
    "pacote": "camiseta",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-02.jpg"
   },
   {
    "slug": "dog-tag-mbl",
@@ -235,7 +253,8 @@
    "preco": 50,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-03.jpg"
   },
   {
    "slug": "bone-nao-perturbe-a-onca",
@@ -243,7 +262,8 @@
    "preco": 99.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-04.jpg"
   },
   {
    "slug": "cordao-mbl-natus-vincere-ad-astra",
@@ -251,7 +271,8 @@
    "preco": 24.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-05.jpg"
   },
   {
    "slug": "meia-pattern-black-jaguar",
@@ -259,7 +280,8 @@
    "preco": 39.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-06.jpg"
   },
   {
    "slug": "pin-segundo-festival-mbl",
@@ -267,7 +289,8 @@
    "preco": 59.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-07.jpg"
   },
   {
    "slug": "pin-limao-rosa",
@@ -275,7 +298,8 @@
    "preco": 59.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-08.jpg"
   },
   {
    "slug": "pin-mbl-flag",
@@ -283,7 +307,8 @@
    "preco": 59.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-09.jpg"
   },
   {
    "slug": "bone-limao-rosa-gradiente",
@@ -292,7 +317,8 @@
    "secao": "acessorios",
    "tamanhos": [],
    "pacote": "camiseta",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-10.jpg"
   },
   {
    "slug": "meia-onca-parda",
@@ -300,7 +326,8 @@
    "preco": 39.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-11.jpg"
   },
   {
    "slug": "bone-mbl-crew-navy-blue",
@@ -309,7 +336,8 @@
    "secao": "acessorios",
    "tamanhos": [],
    "pacote": "camiseta",
-   "destaque": true
+   "destaque": true,
+   "foto": "loja/fotos/macaco-12.jpg"
   },
   {
    "slug": "pingente-valete-naipes",
@@ -317,7 +345,8 @@
    "preco": 59.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-13.jpg"
   },
   {
    "slug": "pingente-limao-rosa",
@@ -325,7 +354,8 @@
    "preco": 59.9,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-14.jpg"
   },
   {
    "slug": "colar-resinado-valete",
@@ -333,7 +363,8 @@
    "preco": 50,
    "secao": "acessorios",
    "tamanhos": [],
-   "pacote": "camiseta"
+   "pacote": "camiseta",
+   "foto": "loja/fotos/macaco-15.jpg"
   },
   {
    "slug": "o-campo-de-batalha-universitario-charlie-kirk",

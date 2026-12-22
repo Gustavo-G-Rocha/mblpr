@@ -1,14 +1,14 @@
 ---
 import Icone from './Icone.astro';
-interface Props { id: string; rotulo: string; dica?: string }
-const { id, rotulo, dica } = Astro.props;
+interface Props { id: string; rotulo: string; dica?: string; obrigatorio?: boolean }
+const { id, rotulo, dica, obrigatorio } = Astro.props;
 ---
 <campo-cidade class="campo">
   <label for={id}>{rotulo}</label>
   <div class="caixa">
     <Icone nome="lupa" tamanho={22} class="lupa" />
     <input
-      id={id} name="cidade" type="text" placeholder="Ex.: Cascavel"
+      id={id} name="cidade" type="text" required={obrigatorio} placeholder="Ex.: Cascavel"
       autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"
       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-lista`} aria-describedby={dica && `${id}-dica`}
     />

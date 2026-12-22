@@ -59,6 +59,41 @@ test('formulário: só envia com autorização, grava na planilha e tem saída s
   await p.fechar();
 });
 
+test('grupo: o link do WhatsApp só aparece depois do formulário, e só se for convite de verdade', async () => {
+  const p = await t.abrir('/');
+  assert.ok(!(await p.content()).includes('chat.whatsapp.com'), 'o link não está no código da página');
+  const recebidos = [];
+  let link = 'https://chat.whatsapp.com/teste';
+  await p.route('https://planilha.invalid/exec', (r) => { recebidos.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true, link }, headers: { 'access-control-allow-origin': '*' } }); });
+  const pedir = async (regiao) => {
+    await p.locator(`.pino[data-grupo="${regiao}"]`).click();
+    await p.fill('#nome-grupo', 'Ana');
+    await p.fill('#cidade-grupo', 'Cascavel');
+    await p.getByRole('option', { name: 'Cascavel' }).click();
+    await p.fill('#grupo-contato', 'ana@teste.invalid');
+  };
+  const enviar = () => p.getByRole('button', { name: 'Receber o link' }).click();
+  const abrir = p.getByRole('link', { name: 'Abrir o grupo no WhatsApp' });
+  await pedir(45);
+  await enviar();
+  assert.equal(recebidos.length, 0, 'sem a autorização, nada sai');
+  await p.locator('#grupo [name=aceite]').check();
+  await enviar();
+  await abrir.waitFor();
+  assert.equal(await abrir.getAttribute('href'), link);
+  assert.deepEqual(recebidos[0], { tipo: 'grupo', nome: 'Ana', cidade: 'Cascavel', contato: 'ana@teste.invalid', aceite: 'sim', regiao: 'Oeste' });
+  await p.locator('#grupo [data-fecha]').click();
+  link = 'javascript:alert(1)';
+  await pedir(43);
+  assert.ok(await abrir.isHidden(), 'outro grupo pede o formulário de novo');
+  await p.locator('#grupo [name=aceite]').check();
+  await enviar();
+  await p.locator('#grupo').getByText('Recebido.').waitFor();
+  assert.ok(await abrir.isHidden());
+  assert.deepEqual(p.erros, []);
+  await p.fechar();
+});
+
 test('com o Mail Club aberto, a página vende a assinatura e não a lista', async () => {
   const p = await t.abrir('/mail-club/');
   assert.equal(await p.getByRole('link', { name: 'Assinar o Mail Club' }).getAttribute('href'), 'https://assinatura.invalid/');

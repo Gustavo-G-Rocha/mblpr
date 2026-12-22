@@ -71,11 +71,12 @@ test('cada página abre inteira em cada tela', async () => {
 });
 
 // além da página como abre: a lista de cidades (com e sem resultado), as folhas, o erro e as pedras marcadas
-const buscar = (termo) => async (p) => { await p.locator('campo-cidade input').fill(termo); await p.getByRole('option').first().waitFor(); };
+const buscar = (termo) => async (p) => { await p.locator('campo-cidade input').first().fill(termo); await p.getByRole('option').first().waitFor(); };
 const MEXIDAS = [
   ['/', buscar('santa')], ['/mail-club/', buscar('xyz')],
   ['/', (p) => p.locator('.abas button').click(), 390],
   ['/movimento/', (p) => p.locator('[data-participar]').first().click()],
+  ['/', (p) => p.locator('.pino').first().click()],
   ['/apoie/', async (p) => { await p.getByRole('button', { name: 'Avisar o núcleo' }).click(); }],
   ['/apoie/', async (p) => { await p.getByText('Dar carona').click(); await p.getByText('Ajudar em evento').click(); }],
 ];
@@ -153,10 +154,10 @@ test('quem chega por âncora já entra na seção, sem ver a página correr', as
 
 test('na loja, a peça espera no alto e cai na mureta quando aparece', async () => {
   const p = await t.abrir('/loja/', { movimento: 'no-preference' });
-  const peca = p.locator('.mureta li').nth(4), altura = () => peca.locator('img').evaluate((i) => getComputedStyle(i).translate);
+  const peca = p.locator('.mureta li').nth(4), altura = () => peca.locator('.peca').evaluate((i) => getComputedStyle(i).translate);
   assert.notEqual(await altura(), 'none');
   await peca.evaluate((e) => e.scrollIntoView({ block: 'center' }));
-  await p.waitForFunction((i) => getComputedStyle(i).translate === 'none' && !i.getAnimations().length, await peca.locator('img').elementHandle());
+  await p.waitForFunction((i) => getComputedStyle(i).translate === 'none' && !i.getAnimations().length, await peca.locator('.peca').elementHandle());
   await p.fechar();
 });
 

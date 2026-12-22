@@ -1,10 +1,16 @@
 ---
-// As 399 cidades como pedras claras no chão escuro. O caminho acessível é o campo de busca; o mapa é o atalho do dedo e do mouse.
+// As 399 cidades como pedras no chão escuro, com uma cor por macrorregião, e um pino por grupo de WhatsApp.
+// O caminho acessível até a cidade é o campo de busca; as pedras são o atalho do dedo e do mouse. Os pinos são botões comuns (Grupo.astro).
+import Icone from './Icone.astro';
+import cidades from '../data/cidades.json';
 import mapa from '../data/mapa.json';
+import { regioes } from '../data/regioes';
+const regiaoDe = new Map(cidades.map(([c, , r]) => [c, r]));
 const FATIAS = 16;
 const fatias: typeof mapa.cidades[] = Array.from({ length: FATIAS }, () => []);
 for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - c.x) / mapa.w) * FATIAS))].push(c); // do litoral para o oeste
 ---
+<div class="quadro">
 <div class="mapa" data-mapa aria-hidden="true">
   <script is:inline>
     // quem já passou pelo início nesta aba encontra o mapa montado
@@ -16,21 +22,37 @@ for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - 
       <clipPath id="estado"><path d={mapa.contorno} /></clipPath>
     </defs>
     <g class="pedras">
-      {fatias.map((cidades, i) => <g style={`--i:${i}`}>{cidades.map((c) => <path data-c={c.c} d={c.d} />)}</g>)}
+      {fatias.map((cidades, i) => <g style={`--i:${i}`}>{cidades.map((c) => <path class={`r${regiaoDe.get(c.c)}`} data-c={c.c} d={c.d} />)}</g>)}
     </g>
     <g clip-path="url(#estado)"><circle class="clarao" r="95" fill="url(#clarao)" /></g>
     <path class="acesa" />
   </svg>
   <p class="etiqueta" hidden></p>
 </div>
+<ul class="pinos" aria-label="Grupos de WhatsApp por região">
+  {regioes.map((r, i) => (
+    <li style={`--x:${r.x / mapa.w};--y:${r.y / mapa.h};--i:${i}`}>
+      <button type="button" class="pino" data-grupo={r.id} aria-label={`Grupo ${r.de}`}>
+        <span class="gota"><Icone nome="whatsapp" tamanho={20} /></span>
+        <span class="nome">{r.curto}</span>
+      </button>
+    </li>
+  ))}
+</ul>
+</div>
 <script>import '../scripts/mapa';</script>
 <style>
   .mapa { position: relative; touch-action: pan-y pinch-zoom; cursor: pointer; user-select: none; -webkit-user-select: none; }
   svg { width: 100%; height: auto; overflow: visible; }
-  .pedras path { fill: #f7f5f0; }
-  .pedras path:nth-child(3n) { fill: #ebe7de; }
-  .pedras path:nth-child(7n) { fill: #ded8ca; }
-  .pedras path:nth-child(11n) { fill: #fffdf8; }
+  /* quatro pedras diferentes bastam para nenhuma região encostar em outra da mesma cor */
+  .r44 { --p: #f7f5f0; }
+  .r43, .r45 { --p: #e3c5a0; }
+  .r42 { --p: #cc9966; }
+  .r41, .r46 { --p: #a9c6f0; }
+  .pedras path { fill: var(--p); transition: opacity 160ms; }
+  .pedras path:nth-child(3n) { fill: color-mix(in oklab, var(--p), #071c40 5%); }
+  .pedras path:nth-child(7n) { fill: color-mix(in oklab, var(--p), #071c40 10%); }
+  .pedras path:nth-child(11n) { fill: color-mix(in oklab, var(--p), #fffdf8 35%); }
   /* o assentamento da calçada: uma vez, do litoral para o oeste */
   .pedras > g { animation: assentar 460ms var(--sai) backwards; animation-delay: calc(var(--i) * 46ms); }
   @keyframes assentar { from { opacity: 0; transform: translateY(-22px); } }
@@ -66,4 +88,46 @@ for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - 
   .etiqueta.embaixo { translate: calc(var(--x) * -100%) 1.05rem; }
   .etiqueta.alta { translate: calc(var(--x) * -100%) calc(-100% - 3.25rem); }
   .etiqueta.embaixo::after { top: auto; bottom: calc(100% - 1px); border: 7px solid transparent; border-bottom-color: var(--ciano); border-top: 0; }
+
+  .quadro { position: relative; }
+  .pinos li { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 0; }
+  /* a ponta da gota fica no ponto; o nome vem embaixo e também abre o grupo */
+  .pino { position: absolute; left: 0; top: -2.875rem; translate: -50% 0; display: grid; justify-items: center; min-width: 2.875rem; transition: transform 140ms var(--sai); transform-origin: 50% 2.875rem; }
+  .gota { position: relative; isolation: isolate; display: grid; place-items: center; width: 2.25rem; height: 2.625rem; padding-bottom: 0.45rem; color: var(--calcario); }
+  .gota::before, .gota::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(26% 2%, 72% 0, 99% 24%, 97% 58%, 50% 100%, 3% 60%, 0 25%); background: var(--rejunte); }
+  .gota::before { inset: -3px -3px -4px; z-index: -2; background: var(--papel); }
+  .pino .nome { margin-top: 0.25rem; padding: 0.1rem 0.4rem 0.15rem; max-width: 6rem; background: var(--rejunte); color: var(--calcario); font-weight: 700; font-size: 0.8125rem; line-height: 1.15; text-wrap: balance; }
+  .pino[data-minha] .nome { background: var(--ciano); }
+  .pino[data-minha] .gota::after { background: var(--ciano); }
+  .pino[data-minha] :is(.gota, .nome) { color: var(--rejunte); }
+  .pino:active { transform: scale(0.94); }
+  .pino:focus-visible { outline-color: var(--ciano); background: var(--rejunte); }
+  /* com o pino em foco, o resto do estado recua e a região aparece inteira */
+  .quadro:has([data-grupo='41']:is(:focus-visible, :active)) path[data-c]:not(.r41),
+  .quadro:has([data-grupo='42']:is(:focus-visible, :active)) path[data-c]:not(.r42),
+  .quadro:has([data-grupo='43']:is(:focus-visible, :active)) path[data-c]:not(.r43),
+  .quadro:has([data-grupo='44']:is(:focus-visible, :active)) path[data-c]:not(.r44),
+  .quadro:has([data-grupo='45']:is(:focus-visible, :active)) path[data-c]:not(.r45),
+  .quadro:has([data-grupo='46']:is(:focus-visible, :active)) path[data-c]:not(.r46) { opacity: 0.35; }
+  @media (hover: hover) and (pointer: fine) {
+    .quadro:has([data-grupo='41']:hover) path[data-c]:not(.r41),
+    .quadro:has([data-grupo='42']:hover) path[data-c]:not(.r42),
+    .quadro:has([data-grupo='43']:hover) path[data-c]:not(.r43),
+    .quadro:has([data-grupo='44']:hover) path[data-c]:not(.r44),
+    .quadro:has([data-grupo='45']:hover) path[data-c]:not(.r45),
+    .quadro:has([data-grupo='46']:hover) path[data-c]:not(.r46) { opacity: 0.35; }
+  }
+  /* os pinos caem um a um quando a calçada termina de assentar */
+  .pinos li { animation: fincar 420ms calc(1100ms + var(--i) * 90ms) linear backwards; }
+  .mapa.pronto + .pinos li { animation: none; }
+  @keyframes fincar {
+    0% { opacity: 0; transform: translateY(-70px); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+    40% { opacity: 1; }
+    55% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    76% { transform: translateY(-7px); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+    100% { transform: none; }
+  }
+  @media (min-width: 62rem) {
+    .pino .nome { max-width: none; white-space: nowrap; font-size: 0.9375rem; }
+  }
 </style>

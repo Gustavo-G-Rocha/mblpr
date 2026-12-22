@@ -2,15 +2,15 @@
 import Base from '../layouts/Base.astro';
 import CampoCidade from '../components/CampoCidade.astro';
 import Envelope from '../components/Envelope.astro';
+import Grupo from '../components/Grupo.astro';
 import Historia from '../components/Historia.astro';
 import Icone from '../components/Icone.astro';
 import Mapa from '../components/Mapa.astro';
 import Prateleira from '../components/Prateleira.astro';
 import araucaria from '../arte/araucaria-clara.svg?raw';
-import { iniciativas } from '../data/movimento';
 import { conferidoEm, data, pegar } from '../data/loja';
 import { mailClub, mailClubAberto } from '../config/site';
-import { externo, u } from '../lib/url';
+import { u } from '../lib/url';
 
 const destaques = pegar([
   'mbl-all-blue-oversized-1mh7w', 'caneca-mbl-nacional1', 'camiseta-esportiva-mbl-penta', 'bone-limao-rosa-gradiente',
@@ -23,7 +23,7 @@ const destaques = pegar([
     <div class="miolo">
       <div class="texto">
         <h1>Paranaense de onde?</h1>
-        <p>Cada pedra é uma das 399 cidades do estado. Ache a sua e participe do MBL Paraná.</p>
+        <p>Cada pedra é uma das 399 cidades do estado. Cada pino é o grupo de WhatsApp de uma região.</p>
         <CampoCidade id="cidade-inicio" rotulo="Sua cidade" />
       </div>
       <div class="chao-mapa"><Mapa /></div>
@@ -32,7 +32,7 @@ const destaques = pegar([
         <div data-cheio hidden>
           <p class="titulo"><span data-cidade></span> está no mapa.</p>
           <div class="acoes">
-            <button type="button" class="botao ciano" data-participar>Quero participar</button>
+            <button type="button" class="botao ciano" data-grupo>Entrar no grupo</button>
             <button type="button" class="botao claro b" data-compartilhar><Icone nome="enviar" />Criar story</button>
           </div>
           <p class="nota">A escolha fica salva só neste aparelho. <button type="button" data-apagar>Apagar</button></p>
@@ -78,26 +78,11 @@ const destaques = pegar([
     <div class="desfaz sobe" aria-hidden="true"></div>
   </section>
 
-  <section class="movimento calcada escuro">
-    <div class="miolo">
-      <h2>O que o MBL faz no Brasil.</h2>
-      <ul class="iniciativas">
-        {iniciativas.map((i) => (
-          <li>
-            <h3>{i.link ? <a href={externo(i.link, 'iniciativas')} target="_blank" rel="noopener">{i.nome}<Icone nome="fora" tamanho={20} /></a> : i.nome}</h3>
-            <p>{i.texto}</p>
-          </li>
-        ))}
-      </ul>
-      <a class="botao claro" href={u('/movimento/#entrar')}>Como entrar no movimento</a>
-    </div>
-  </section>
+  <Grupo />
   <Historia />
 </Base>
 <script>
-  import { aoEscolherCidade, aoMudarCidade, guardarCidade, lerCidade } from '../scripts/cidade';
-  import { abrirConversa } from '../scripts/conversa';
-  import { participar } from '../lib/mensagens';
+  import { aoEscolherCidade, aoMudarCidade, guardarCidade } from '../scripts/cidade';
 
   const area = document.querySelector('[data-resultado]')!;
   const vazio = area.querySelector<HTMLElement>('[data-vazio]')!, cheio = area.querySelector<HTMLElement>('[data-cheio]')!;
@@ -107,8 +92,7 @@ const destaques = pegar([
     area.querySelector('[data-cidade]')!.textContent = cidade?.n ?? '';
   });
   // em tela baixa a resposta nasce atrás das abas: traz os botões para a vista. No celular, só depois de a pedra pousar e o teclado descer
-  aoEscolherCidade(() => setTimeout(() => cheio.scrollIntoView({ block: 'nearest' }), matchMedia('(pointer: coarse)').matches ? 400 : 0));
-  area.querySelector('[data-participar]')!.addEventListener('click', () => abrirConversa(participar(lerCidade()?.n)));
+  aoEscolherCidade(() => document.querySelector('dialog[open]') || setTimeout(() => cheio.scrollIntoView({ block: 'nearest' }), matchMedia('(pointer: coarse)').matches ? 400 : 0));
   area.querySelector('[data-apagar]')!.addEventListener('click', () => {
     guardarCidade(null);
     vazio.textContent = 'Cidade apagada deste aparelho.';
@@ -166,14 +150,6 @@ const destaques = pegar([
     }
   }
 
-  /* ---------- movimento ---------- */
-  .movimento { padding-block: 3rem 4.5rem; }
-  .iniciativas { margin-block: 2rem 2.5rem; }
-  .iniciativas li { padding-block: 1.15rem; border-top: 2px solid rgb(247 245 240 / 0.22); }
-  .iniciativas h3 { font-size: 1.5rem; }
-  .iniciativas h3 a { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin-block: -0.6rem; text-decoration: none; }
-  .iniciativas p { margin-top: 0.4rem; max-width: 33.4em; }
-
   @media (min-width: 62rem) {
     .abre { padding-top: 1.5rem; }
     .friso { margin-top: 3rem; }
@@ -191,12 +167,5 @@ const destaques = pegar([
     .apoie .miolo { grid-template-columns: 1fr 1fr; align-items: end; padding-top: 1rem; }
     .apoie .miolo > div:first-child { align-self: center; padding-bottom: 5rem; }
     .arvore { margin-block: 0 -1.5rem; }
-    .movimento { padding-block: 5rem 6.5rem; }
-    .iniciativas li { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; align-items: baseline; padding-block: 1.6rem; }
-    .iniciativas h3 { font-size: 2rem; }
-    .iniciativas p { margin: 0; }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .iniciativas a:hover { color: var(--ciano); }
   }
 </style>

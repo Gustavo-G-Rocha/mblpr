@@ -11,6 +11,10 @@ const juntar = (...partes: string[]) => partes.filter(Boolean).join(' ');
 
 export const participar = (cidade?: string) => juntar('Oi, MBL Paraná!', quem('', cidade), 'Quero participar do movimento. Como começo?');
 
+/** `de` vem de regioes.ts: "do Oeste". */
+export const pedirGrupo = ({ nome, cidade, de }: { nome?: string; cidade?: string; de: string }) =>
+  juntar('Oi, MBL Paraná!', quem(nome, cidade), `Quero entrar no grupo de WhatsApp ${de}.`);
+
 export const interesseMailClub = ({ nome, cidade, faixa }: { nome?: string; cidade?: string; faixa?: string }) =>
   juntar('Oi, MBL Paraná!', quem(nome, cidade), 'Quero entrar na lista de interesse do Mail Club.', limpar(faixa) && `Por mês, eu pagaria ${limpar(faixa)}.`);
 

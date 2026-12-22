@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import { regioes } from '../src/data/regioes.ts';
 
 function montar() {
   const abas = {};
@@ -33,6 +34,18 @@ test('recusa sem autorização, sem contato, de tipo desconhecido, grande demais
   for (const d of [{ ...certo, aceite: '' }, { ...certo, contato: '  ' }, { ...certo, tipo: 'constructor' }, { ...certo, tipo: '__proto__' }, { ...certo, detalhe: 'x'.repeat(5000) }, 'isto não é json', 'null']) assert.deepEqual(p.enviar(d), { ok: false }, JSON.stringify(d).slice(0, 80));
   assert.deepEqual(p.ctx.doPost(undefined), { ok: false });
   assert.deepEqual(p.abas, {});
+});
+
+test('grupo: o link só sai depois de gravar, e cada região do site tem o seu lugar', () => {
+  const p = montar(), pedido = { tipo: 'grupo', nome: 'Ana', cidade: 'Cascavel', regiao: 'Oeste', contato: 'ana@teste.invalid', aceite: 'sim' };
+  assert.deepEqual(Object.keys(p.ctx.GRUPOS).sort(), regioes.map((r) => r.nome).sort());
+  p.ctx.GRUPOS.Oeste = 'https://chat.whatsapp.com/teste';
+  p.ctx.GRUPOS.Norte = '';
+  for (const ruim of [{ ...pedido, aceite: '' }, { ...pedido, regiao: 'constructor' }, { ...pedido, regiao: '' }]) assert.deepEqual(p.enviar(ruim), { ok: false });
+  assert.deepEqual(p.abas, {});
+  assert.deepEqual(p.enviar(pedido), { ok: true, link: 'https://chat.whatsapp.com/teste' });
+  assert.deepEqual(Array.from(p.abas.grupo.linhas[1]).slice(1), ['Ana', 'Cascavel', 'Oeste', 'ana@teste.invalid', 'sim']);
+  assert.deepEqual(p.enviar({ ...pedido, regiao: 'Norte' }), { ok: true }, 'sem convite, só grava');
 });
 
 test('texto malicioso não vira fórmula na planilha', () => {

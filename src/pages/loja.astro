@@ -30,7 +30,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
       <section class="secao" id={s.id} aria-labelledby={`t-${s.id}`}>
         <div class="miolo">
           <h2 id={`t-${s.id}`}>{s.nome}</h2>
-          <Mureta itens={s.itens} secao={s.id} primeira={!i} />
+          <Mureta itens={s.itens} secao={s.id} />
         </div>
       </section>
       {!i && (

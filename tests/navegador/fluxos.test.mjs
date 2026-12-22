@@ -36,10 +36,10 @@ test('escolher a cidade pelo teclado e levar a escolha para as outras páginas',
   assert.match(nome, /^São José/);
   assert.equal(await p.locator('[data-resultado] .titulo').innerText(), `${nome} está no mapa.`);
   assert.equal(await p.locator('.etiqueta').innerText(), nome);
-  await p.click('[data-participar]');
-  assert.equal(await mensagem(p), `Oi, MBL Paraná! Sou de ${nome}. Quero participar do movimento. Como começo?`);
+  await p.click('.acoes [data-grupo]');
+  assert.equal(await p.inputValue('#cidade-grupo'), nome, 'a cidade já vem preenchida');
   await p.keyboard.press('Escape');
-  assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-participar')), true, 'o foco volta para o botão');
+  assert.equal(await p.evaluate(() => document.activeElement.matches('.acoes [data-grupo]')), true, 'o foco volta para o botão');
   await p.goto(`${t.site.url}/mail-club/`);
   assert.equal(await p.inputValue('#cidade-lista'), nome);
   assert.equal(await p.locator('[data-volta]').first().textContent(), nome.toLocaleUpperCase('pt-BR'));
@@ -50,7 +50,7 @@ test('escolher a cidade pelo teclado e levar a escolha para as outras páginas',
 test('a lista de cidades abre inteira à vista e por cima de tudo', async () => {
   await emLotes([360, 1024].flatMap((largura) => ['/', '/mail-club/', '/apoie/'].map((rota) => [rota, largura])), async ([rota, largura]) => {
     const p = await t.abrir(rota, { largura, altura: 740 });
-    await p.locator('campo-cidade input').fill('Santa');
+    await p.locator('campo-cidade input').first().fill('Santa');
     await p.getByRole('option').nth(4).waitFor();
     await p.waitForFunction(() => [...document.querySelectorAll('[role="option"]')].every((li) => {
       const r = li.getBoundingClientRect();
@@ -147,8 +147,8 @@ test('no mapa, rolar a página não escolhe cidade; segurar, mirar e soltar esco
 });
 
 test('selecionar o texto da mensagem e soltar o mouse fora não fecha a folha; clicar fora fecha', async () => {
-  const p = await t.abrir('/', { largura: 1366, altura: 768, cidade: CASCAVEL });
-  await p.click('[data-participar]');
+  const p = await t.abrir('/movimento/', { largura: 1366, altura: 768, cidade: CASCAVEL });
+  await p.locator('[data-participar]').first().click();
   await p.fill('#conversa-texto', 'mudei o texto');
   const r = await p.locator('#conversa-texto').boundingBox();
   await p.mouse.move(r.x + 30, r.y + 20);
@@ -159,7 +159,7 @@ test('selecionar o texto da mensagem e soltar o mouse fora não fecha a folha; c
   assert.equal(await mensagem(p), 'mudei o texto');
   await p.mouse.click(20, 300);
   await p.locator('#conversa').waitFor({ state: 'hidden' });
-  await p.click('[data-participar]');
+  await p.locator('[data-participar]').first().click();
   assert.equal(await mensagem(p), 'mudei o texto', 'abrir de novo não apaga o que a pessoa escreveu');
   await p.fechar();
 });
@@ -196,7 +196,7 @@ test('tocar numa pedra do mapa em tela baixa deixa os botões à vista', async (
   const { x, y } = await p.evaluate(() => { const r = document.querySelector('[data-c="4109401"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   await p.touchscreen.tap(x, y);
   await p.getByText('Guarapuava está no mapa.').waitFor();
-  await alcancavel(p, '[data-participar]');
+  await alcancavel(p, '.acoes [data-grupo]');
   await alcancavel(p, '[data-compartilhar]');
   await p.click('[data-compartilhar]');
   assert.ok(await p.locator('#historia').isVisible(), 'a folha abre na hora, antes de a imagem ficar pronta');
@@ -210,6 +210,30 @@ test('tocar numa pedra do mapa em tela baixa deixa os botões à vista', async (
   assert.equal(await p.evaluate(() => localStorage.length), 0);
   assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Cidade apagada deste aparelho.');
   assert.equal(await p.locator('.etiqueta').isVisible(), false);
+  assert.deepEqual(p.erros, []);
+  await p.fechar();
+});
+
+test('cada pino fica dentro da sua região e abre o formulário, que vira pedido para o núcleo', async () => {
+  const p = await t.abrir('/');
+  const pinos = await p.locator('.pino').evaluateAll((bs) => bs.map((b) => {
+    const svg = document.querySelector('[data-mapa] svg'), li = b.parentElement, ponta = new DOMPoint(li.style.getPropertyValue('--x') * 1000, li.style.getPropertyValue('--y') * 701);
+    const dentro = [...svg.querySelectorAll('[data-c]')].map((c) => [c, (() => { const { x, y, width, height } = c.getBBox(); return Math.hypot(x + width / 2 - ponta.x, y + height / 2 - ponta.y); })()]).sort((a, b) => a[1] - b[1])[0][0];
+    return [b.dataset.grupo, dentro.getAttribute('class').match(/r(4\d)/)[1]];
+  }));
+  assert.equal(pinos.length, 6);
+  for (const [grupo, onde] of pinos) assert.equal(onde, grupo, `o pino ${grupo} está na região ${onde}`);
+  await p.getByRole('button', { name: 'Grupo do Oeste' }).click();
+  await p.getByRole('heading', { name: 'Grupo do Oeste' }).waitFor();
+  const pedir = p.getByRole('button', { name: 'Pedir para entrar' });
+  await pedir.click();
+  assert.ok(await p.locator('#conversa').isHidden(), 'sem preencher, não passa');
+  await p.fill('#nome-grupo', 'Ana');
+  await p.fill('#cidade-grupo', 'casc');
+  await p.getByRole('option', { name: 'Cascavel' }).click();
+  await pedir.click();
+  assert.equal(await mensagem(p), 'Oi, MBL Paraná! Sou Ana, de Cascavel. Quero entrar no grupo de WhatsApp do Oeste.');
+  assert.ok(await p.locator('#grupo').isHidden());
   assert.deepEqual(p.erros, []);
   await p.fechar();
 });

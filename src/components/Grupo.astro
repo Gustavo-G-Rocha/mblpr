@@ -1,0 +1,71 @@
+---
+// Formulário que vem antes do grupo de WhatsApp de cada macrorregião. Abre por qualquer botão com data-grupo: com o número da região ou, vazio, a da cidade escolhida.
+// O link do grupo não está no site: quem o devolve, depois de gravar o cadastro, é integracoes/google-apps-script.gs.
+import CampoCidade from './CampoCidade.astro';
+import Contato from './Contato.astro';
+import Icone from './Icone.astro';
+import { canal, contato, formularioAtivo } from '../config/site';
+---
+<dialog class="folha" id="grupo" aria-labelledby="grupo-titulo">
+  <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+  <h2 id="grupo-titulo">Grupo da sua região</h2>
+  <form method="dialog" data-planilha={formularioAtivo ? contato.formulario : undefined}>
+    <p>{formularioAtivo
+      ? 'Preencha para receber o link do grupo de WhatsApp.'
+      : `Preencha e o site monta o pedido. Você envia pelo ${canal}, e o núcleo responde com o link do grupo de WhatsApp.`}</p>
+    <div class="campo">
+      <label for="nome-grupo">Seu nome</label>
+      <input id="nome-grupo" name="nome" type="text" required autocomplete="name" autocapitalize="words" maxlength="80" />
+    </div>
+    <CampoCidade id="cidade-grupo" rotulo="Sua cidade" obrigatorio />
+    <Contato id="grupo" assunto="o grupo da minha região" />
+    <button class="botao ciano largo">{formularioAtivo ? 'Receber o link' : 'Pedir para entrar'}</button>
+  </form>
+  <div data-pronto tabindex="-1" hidden>
+    <p>Cadastro feito. No grupo, os outros participantes veem seu número.</p>
+    <a class="botao ciano largo" target="_blank" rel="noopener"><Icone nome="whatsapp" />Abrir o grupo no WhatsApp</a>
+  </div>
+</dialog>
+<script>
+  import { regiao, type Regiao } from '../data/regioes';
+  import { pedirGrupo } from '../lib/mensagens';
+  import { lerCidade } from '../scripts/cidade';
+  import { concluir } from '../scripts/enviar';
+  import '../scripts/folhas';
+
+  const folha = document.querySelector<HTMLDialogElement>('#grupo')!, form = folha.querySelector('form')!;
+  const pronto = folha.querySelector<HTMLElement>('[data-pronto]')!;
+  let atual: Regiao | undefined;
+
+  document.addEventListener('click', (e) => {
+    const botao = (e.target as Element).closest<HTMLElement>('[data-grupo]');
+    if (!botao) return;
+    atual = regiao(Number(botao.dataset.grupo) || (lerCidade()?.r ?? 0));
+    if (!atual) return;
+    folha.querySelector('h2')!.textContent = `Grupo ${atual.de}`;
+    form.querySelector('[data-aviso]')!.textContent = '';
+    form.hidden = false;
+    pronto.hidden = true;
+    folha.showModal();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pedido = atual!, d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (!form.dataset.planilha) folha.close(); // a mensagem pronta toma o lugar desta folha
+    const resposta = await concluir(form, 'grupo', { ...d, regiao: pedido.nome }, pedirGrupo({ ...d, de: pedido.de }));
+    // só um convite do WhatsApp vira botão, e só se a pessoa ainda estiver no mesmo grupo
+    if (!resposta?.link || !/^https:\/\/chat\.whatsapp\.com\/\w/.test(resposta.link) || pedido !== atual) return;
+    pronto.querySelector('a')!.href = resposta.link;
+    form.hidden = true;
+    pronto.hidden = false;
+    pronto.focus();
+  });
+</script>
+<style>
+  form { display: grid; }
+  .folha form :global(.campo) { margin-block: 0.5rem; }
+  form .botao { margin-top: 0.75rem; }
+  [data-pronto]:focus { outline: none; }
+  [data-pronto] .botao { margin-top: 1.25rem; }
+</style>

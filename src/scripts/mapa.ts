@@ -9,7 +9,6 @@ const { width: L, height: A } = svg.viewBox.baseVal;
 
 let cidades: CidadeNoMapa[] = [];
 let vista: CidadeNoMapa | undefined;
-let parado = false; // o convite só roda até alguém mexer
 /** Sem rede, a lista fica vazia e o próximo toque tenta de novo. */
 const preparar = async () => { if (!cidades.length) cidades = await carregarCidades().catch(() => []); };
 
@@ -101,14 +100,12 @@ for (const tipo of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 
   mapa.addEventListener(tipo, (e) => { if (!e.isPrimary) e.stopImmediatePropagation(); });
 }
 mapa.addEventListener('pointerdown', (e) => {
-  parado = true;
   mirou = false;
   freou = performance.now() - rolou < 200;
   inicio = { x: e.clientX, y: e.clientY, hora: performance.now() };
   void espiar(e);
 });
 mapa.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'mouse') parado = true;
   if (e.pointerType === 'mouse' || e.buttons) void espiar(e);
 });
 mapa.addEventListener('pointerup', (e) => {
@@ -120,27 +117,8 @@ mapa.addEventListener('pointerup', (e) => {
 mapa.addEventListener('click', (e) => { if (!mirou) void escolher(e); });
 for (const fim of ['pointercancel', 'pointerleave']) mapa.addEventListener(fim, () => { gesto++; void repousar(); });
 
-aoMudarCidade((c) => { if (c) parado = true; void repousar(); });
+aoMudarCidade((cidade) => {
+  void repousar();
+  for (const pino of document.querySelectorAll<HTMLElement>('.pino')) pino.toggleAttribute('data-minha', Number(pino.dataset.grupo) === cidade?.r);
+});
 void preparar(); // o primeiro toque já encontra a lista
-
-/** Convite: quando a calçada termina de assentar, quatro cidades de regiões diferentes acendem e o mapa volta ao repouso. Menos de cinco segundos. */
-async function convidar() {
-  await preparar();
-  const regioes = [41, 42, 43, 44, 45, 46].sort(() => Math.random() - 0.5).slice(0, 4);
-  for (const r of regioes) {
-    const daqui = cidades.filter((c) => c.r === r);
-    if (parado) return;
-    mostrar(daqui[Math.floor(Math.random() * daqui.length)], 'acesa');
-    await new Promise((ok) => setTimeout(ok, 1100));
-  }
-  if (!parado) mostrar(undefined, 'acesa');
-}
-if (!parado && !mapa.classList.contains('pronto') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // quem vai digitar a cidade não pode ver o mapa acender outra
-  document.addEventListener('focusin', (e) => {
-    if (parado || !(e.target as Element).matches('input')) return;
-    parado = true;
-    void repousar();
-  });
-  setTimeout(() => { if (!parado && !document.hidden) void convidar(); }, 1700);
-}

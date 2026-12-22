@@ -15,9 +15,12 @@ const instagram = `https://www.instagram.com/${contato.instagram}/`;
 
     <h2>Mensagens para o núcleo</h2>
     {contato.whatsapp
-      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e escolher uma estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
-      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e escolher uma estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
+      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista, entrar num grupo'} e escolher uma estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
+      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista, entrar num grupo'} e escolher uma estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
     <p>Dizer que apoia um movimento político revela opinião política, e a lei trata isso como dado sensível. Mande só o que quiser que o núcleo saiba.</p>
+
+    <h2>Grupos de WhatsApp</h2>
+    <p>Antes de entrar no grupo da sua região, você preenche um formulário com nome e cidade{formularioAtivo && ', além do seu contato'}. Dentro do grupo valem as regras do WhatsApp, e os outros participantes veem seu número. Você pode sair quando quiser.</p>
 
     {formularioAtivo && (
       <>
@@ -42,7 +45,7 @@ const instagram = `https://www.instagram.com/${contato.instagram}/`;
 
     <h2>Fale com a gente</h2>
     <p>{formularioAtivo ? <>Dúvidas e pedidos sobre seus dados: {contato.contatoPrivacidade}.</> : <>Dúvidas sobre privacidade: <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a>.</>}</p>
-    <p class="data">Texto de 21 de dezembro de 2026.{!site.aprovado && ' Versão de teste.'}</p>
+    <p class="data">Texto de 22 de dezembro de 2026.{!site.aprovado && ' Versão de teste.'}</p>
   </article>
 </Base>
 <style>

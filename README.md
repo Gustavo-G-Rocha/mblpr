@@ -2,7 +2,7 @@
 
 Site do núcleo do Paraná do Movimento Brasil Livre, feito para o celular: loja, Mail Club, apoio ao núcleo e um mapa em que cada cidade do estado é uma pedra de calçada e cada macrorregião tem um pino, que leva ao grupo de WhatsApp.
 
-No ar em https://gustavo-g-rocha.github.io/mblpr/
+No ar em https://mblpr-production.up.railway.app/ (Railway, montado a partir do branch `main`) e em https://gustavo-g-rocha.github.io/mblpr/ (GitHub Pages, com `npm run publicar`).
 
 É um site estático em [Astro](https://astro.build), sem servidor, sem banco de dados, sem cookies e sem rastreadores.
 

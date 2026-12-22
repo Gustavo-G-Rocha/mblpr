@@ -1,1 +1,0 @@
-import{n as e}from"./cidade.1Jpkw1En.js";e(e=>{for(let t of document.querySelectorAll(`[data-destino]`))t.textContent=e?.n??`qualquer cidade`});

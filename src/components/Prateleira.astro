@@ -12,15 +12,17 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
     <li style={`--i:${i + 1}`}>
       <a href={externo(linkProduto(p), 'vitrine')} target="_blank" rel="noopener">
         <img class:list={[!p.recortada && 'opaca']} src={u(`/loja/${p.slug}.webp`)} alt="" width="560" height="700" loading="lazy" decoding="async" style={`--l:${largura(p)}rem`} />
-        <span class="nome">{p.nome}</span>
-        <span class="preco">{reais(p.preco)}</span>
+        <span class="texto">
+          <span class="nome">{p.nome}</span>
+          <span>{reais(p.preco)}</span>
+        </span>
       </a>
     </li>
   ))}
 </ul>
 <style>
   .prateleira {
-    display: grid; grid-template-columns: repeat(var(--n), max-content) var(--lado); grid-template-rows: auto auto auto; column-gap: 1.75rem;
+    display: grid; grid-template-columns: repeat(var(--n), max-content) var(--lado); grid-template-rows: auto auto; column-gap: 1.75rem;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
     padding-left: var(--lado); scroll-padding-left: var(--lado);
   }
@@ -30,13 +32,13 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
     background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;
     clip-path: polygon(0 4px, 7% 0, 16% 3px, 27% 1px, 39% 4px, 52% 0, 64% 3px, 77% 1px, 89% 4px, 100% 1px, 100% 100%, 0 100%);
   }
-  li { grid-area: 1 / var(--i) / 4 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
-  a { grid-row: 1 / 4; display: grid; grid-template-rows: subgrid; justify-items: start; text-decoration: none; }
+  li { grid-area: 1 / var(--i) / 3 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
+  a { grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; justify-items: start; text-decoration: none; }
   img { width: var(--l); max-width: none; height: auto; align-self: end; margin-bottom: 0.7rem; mix-blend-mode: multiply; transition: transform 160ms var(--sai); }
   .opaca { mix-blend-mode: normal; }
   a:active img { transform: scale(0.97); transform-origin: 50% 100%; }
-  .nome { font-weight: 700; line-height: 1.25; margin-top: 0.9rem; max-width: 12rem; }
-  .preco { margin-top: 0.15rem; padding-bottom: 0.25rem; }
+  .texto { display: grid; align-content: start; gap: 0.15rem; padding-block: 0.9rem 0.25rem; max-width: 12rem; }
+  .nome { font-weight: 700; line-height: 1.25; }
   @media (min-width: 62rem) {
     .prateleira { column-gap: 2.75rem; }
     img { width: calc(var(--l) * 1.35); }

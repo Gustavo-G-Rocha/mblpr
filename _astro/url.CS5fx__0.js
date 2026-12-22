@@ -1,0 +1,1 @@
+var e=`/mblpr/`.replace(/\/$/,``),t=(t=`/`)=>`${e}${t.startsWith(`/`)?t:`/${t}`}`;export{t};

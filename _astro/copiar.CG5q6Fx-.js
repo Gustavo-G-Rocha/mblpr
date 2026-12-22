@@ -1,0 +1,1 @@
+async function e(e,t){try{return await navigator.clipboard.writeText(e),!0}catch{return t?(t.focus(),t.select(),document.execCommand(`copy`)):!1}}export{e as t};

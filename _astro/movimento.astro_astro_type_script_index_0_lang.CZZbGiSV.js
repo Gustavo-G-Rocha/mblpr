@@ -1,0 +1,1 @@
+import{r as e}from"./mensagens.CaKJumfT.js";import{a as t,n}from"./cidade.1Jpkw1En.js";import{t as r}from"./conversa.DwmBG9jm.js";n(e=>{document.querySelector(`[data-cidade]`).textContent=e?.n??`a sua cidade`});for(let n of document.querySelectorAll(`[data-participar]`))n.addEventListener(`click`,()=>r(e(t()?.n)));

@@ -104,6 +104,7 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
   color: var(--tinta); font-weight: 700; line-height: 1.15; text-decoration: none; text-align: center;
   transition: transform 140ms var(--sai);
 }
+.botao svg { flex: none; }
 .botao::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background: var(--fundo); clip-path: var(--corte, var(--corte-a));

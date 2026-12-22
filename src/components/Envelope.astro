@@ -24,7 +24,7 @@ const { gralha = false } = Astro.props;
   });
 </script>
 <style>
-  .cena { position: relative; }
+  .cena { position: relative; container-type: inline-size; } /* as letras acompanham o tamanho do envelope */
   .envelope {
     aspect-ratio: 1.5; padding: clamp(0.7rem, 3vw, 1.1rem); rotate: -2.5deg;
     background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem;
@@ -33,10 +33,10 @@ const { gralha = false } = Astro.props;
   .papel { position: relative; height: 100%; background: var(--papel); padding: clamp(0.8rem, 3.4vw, 1.5rem); }
   .remetente { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9375rem; }
   .canto { position: absolute; top: clamp(0.6rem, 2.6vw, 1.1rem); right: clamp(0.6rem, 2.6vw, 1.1rem); width: 27%; }
-  .destino { position: absolute; left: 34%; right: 5%; bottom: 7%; font-size: clamp(0.9375rem, 3.9vw, 1.1875rem); line-height: 1.35; }
-  .destino b { display: block; font: 400 clamp(1.125rem, 5.2vw, 1.75rem) / 1.08 var(--titulo); letter-spacing: -0.02em; text-wrap: balance; margin-block: 0.15em 0.2em; }
+  .destino { position: absolute; left: 34%; right: 5%; bottom: 6%; font-size: clamp(0.8125rem, 4.35cqi, 1.1875rem); line-height: 1.35; }
+  .destino b { display: block; font: 400 clamp(1rem, 5.8cqi, 1.75rem) / 1.08 var(--titulo); letter-spacing: -0.02em; text-wrap: balance; margin-block: 0.15em 0.2em; }
   /* a gralha pousa no canto: o remetente desvia da cauda dela */
-  .gralha { position: absolute; z-index: 1; width: 56%; pointer-events: none; left: -1%; bottom: calc(100% - 12.5% * 0.86); height: auto; }
+  .gralha { position: absolute; z-index: 1; width: 56%; pointer-events: none; left: -1%; bottom: 86%; height: auto; }
   .gralha + .envelope .remetente { margin-left: 17%; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

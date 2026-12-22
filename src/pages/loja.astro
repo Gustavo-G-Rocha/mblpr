@@ -11,7 +11,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   <header class="topo calcada escuro">
     <div class="miolo">
       <h1>Loja do MBL</h1>
-      <p>São {produtos.length} peças da loja oficial. Você escolhe aqui e paga lá.</p>
+      <p>São {produtos.length} peças. Cada uma abre na loja oficial do MBL, que cuida do pagamento, da entrega e da troca.</p>
     </div>
   </header>
   <nav class="trilho escuro" aria-label="Seções da loja">
@@ -47,7 +47,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
 
   <section class="oficial calcada escuro">
     <div class="miolo">
-      <p>Preços conferidos em {data(conferidoEm)}. Vale o que estiver na loja oficial, que também cuida do pagamento, da entrega e da troca.</p>
+      <p>Preços conferidos em {data(conferidoEm)}. Vale o que estiver na loja oficial.</p>
       <a class="botao claro c" href={externo(LOJA, 'loja')} target="_blank" rel="noopener">Abrir a loja oficial<Icone nome="fora" tamanho={20} /></a>
     </div>
   </section>
@@ -103,8 +103,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   @media (min-width: 62rem) {
     .topo { padding-block: 2.5rem; }
     .topo p { font-size: 1.25rem; }
-    .trilho ul { width: min(100% - 2 * var(--lado), var(--largura)); margin-inline: auto; padding-inline: 0; }
-    .trilho a:first-child { margin-left: -0.9rem; }
+    .trilho ul { padding-inline: calc(max(var(--lado), (100% - var(--largura)) / 2) - 0.9rem); }
     .secao { padding-block: 4rem 5.5rem; }
     .secao h2 { margin-bottom: 2rem; }
     .parana { padding-block: 5rem; }

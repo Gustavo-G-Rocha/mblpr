@@ -1,7 +1,8 @@
 // O site como ele fica quando o núcleo preenche tudo. Todos os dados daqui são fictícios.
 import * as real from '../../src/config/site';
 
-export const { site, pessoas } = real;
+export const { site } = real;
+export const pessoas = [{ nome: 'Pessoa de Teste', papel: 'Coordenação de teste.', link: 'https://mbl.org.br/porta-vozes/teste' }];
 export const contato = {
   instagram: 'mblparana', whatsapp: '+55 (41) 90000-0000', formulario: 'https://planilha.invalid/exec',
   responsavel: 'Associação de Teste', contatoPrivacidade: 'privacidade@teste.invalid',

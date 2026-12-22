@@ -52,7 +52,7 @@ const perguntas = [
   {!mailClubAberto && <section class="lista calcada escuro" id="lista" aria-labelledby="t-lista">
     <div class="miolo">
       <div class="chamada">
-        <h2 id="t-lista">Preencha o envelope.</h2>
+        <h2 id="t-lista">Preencha o&nbsp;envelope.</h2>
         <p>É assim que você entra na lista de interesse. É grátis e não é compra nem reserva.{!formularioAtivo && ` O site monta a mensagem e você envia pelo ${canal}.`}</p>
       </div>
       <form method="dialog" data-mail-club data-planilha={formularioAtivo ? contato.formulario : undefined}>
@@ -74,7 +74,7 @@ const perguntas = [
           {faixas.map(([rotulo, valor]) => <label class="escolha"><input type="radio" name="faixa" value={valor} />{rotulo}</label>)}
         </fieldset>
         <Contato id="lista" assunto="o Mail Club" />
-        <button class="botao ciano">Entrar na lista de interesse</button>
+        <button class="botao ciano">{formularioAtivo ? 'Entrar na lista de interesse' : 'Montar minha mensagem'}</button>
         <noscript>Este formulário precisa de JavaScript. Se preferir, escreva para @{contato.instagram} no Instagram.</noscript>
       </form>
     </div>
@@ -88,9 +88,9 @@ const perguntas = [
         <li><h3>O núcleo avisa</h3><p>Quando o preço, os itens e a data estiverem definidos, você fica sabendo.</p></li>
         <li><h3>Você decide</h3><p>Se gostar, assina. Se não, nada acontece.</p></li>
       </ol>}
-      <dl class="situacao">
+      {situacao.some(([, valor]) => valor) && <dl class="situacao">
         {situacao.map(([nome, valor]) => <div><dt>{nome}</dt><dd>{valor || 'A definir'}</dd></div>)}
-      </dl>
+      </dl>}
     </div>
   </section>
 
@@ -136,14 +136,15 @@ const perguntas = [
 </script>
 <style>
   /* ---------- abertura ---------- */
-  .abre { background: var(--kraft); color: var(--rejunte); overflow: clip; --foco: var(--rejunte); }
+  /* o envelope passa por cima do chão azul da seção seguinte; o corte é só dos lados, por causa dos adesivos que entram ampliados */
+  .abre { position: relative; z-index: 1; background: var(--kraft); color: var(--rejunte); overflow-x: clip; --foco: var(--rejunte); }
   .abre .miolo { display: grid; padding-top: 1.75rem; }
   .texto p { margin-block: 1rem 1.5rem; max-width: 27em; }
   figure { position: relative; margin-top: 2.5rem; margin-bottom: -2.5rem; }
   figcaption { position: absolute; right: 0; top: -1.6rem; font-size: 0.8125rem; }
 
   /* ---------- lista: o formulário é o envelope ---------- */
-  .lista { position: relative; padding-block: 3.5rem 4rem; scroll-margin-top: -1rem; }
+  .lista { position: relative; padding-block: 6rem 4rem; scroll-margin-top: -3.5rem; }
   .chamada p { margin-top: 0.8rem; max-width: 24.4em; }
   form { display: grid; gap: 1.75rem; margin-top: 1.75rem; justify-items: start; }
   .envelope { position: relative; z-index: 1; /* a lista de cidades passa por cima das pedras */ width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
@@ -163,6 +164,7 @@ const perguntas = [
 
   /* ---------- como funciona ---------- */
   .como { padding-block: 3.75rem; }
+  .abre + .como { padding-top: 6.25rem; } /* com a assinatura aberta, é aqui que o envelope da abertura termina */
   .passos { counter-reset: passo; display: grid; gap: 1.75rem; margin-top: 2rem; }
   .passos li { counter-increment: passo; position: relative; padding-left: 4.75rem; min-height: 3.5rem; }
   .passos li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; font: 400 1.5rem/1 var(--titulo); color: var(--calcario); background: var(--marinho); clip-path: var(--corte-a); }
@@ -202,7 +204,7 @@ const perguntas = [
     .texto { padding-block: 4rem; }
     .texto p { font-size: 1.25rem; }
     figure { margin-top: 3rem; margin-bottom: -4rem; }
-    .lista { padding-block: 6rem; }
+    .lista { padding-block: 6rem; scroll-margin-top: -5rem; }
     /* envelope à esquerda; à direita, na mesma coluna, chamada, faixas de preço e botão */
     .lista .miolo { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: repeat(6, auto) 1fr; column-gap: 4.5rem; justify-items: start; }
     .chamada { grid-area: 1 / 2; padding-top: 1.5rem; }

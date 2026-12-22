@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import CampoCidade from '../components/CampoCidade.astro';
 import Icone from '../components/Icone.astro';
 import { contato, pessoas } from '../config/site';
 import { historia } from '../data/movimento';
@@ -26,7 +27,7 @@ import { externo } from '../lib/url';
         <li class="agora">
           <h2><span>Hoje</span>Falta você</h2>
           <p>Se você mora em uma das 399 cidades do Paraná, escreva para o núcleo.</p>
-          <button type="button" class="botao" data-participar>Quero participar</button>
+          <a class="botao" href="#entrar">Quero participar</a>
         </li>
       </ol>
     </div>
@@ -38,7 +39,10 @@ import { externo } from '../lib/url';
       <ul>
         <li>
           <h3>Fale com o núcleo</h3>
-          <p>Mande uma mensagem {contato.whatsapp ? 'no WhatsApp' : `para @${contato.instagram}`} e diga de que cidade você é. É de graça.</p>
+          <div>
+            <p>Mande uma mensagem {contato.whatsapp ? 'no WhatsApp' : `para @${contato.instagram}`} e diga de que cidade você é. É de graça.</p>
+            <div class="cidade"><CampoCidade id="cidade-movimento" rotulo="Sua cidade (opcional)" /></div>
+          </div>
           <p class="links"><button type="button" class="botao ciano" data-participar>Escrever para o núcleo</button></p>
         </li>
         <li>
@@ -50,7 +54,7 @@ import { externo } from '../lib/url';
           </p>
         </li>
         <li>
-          <h3>Assine a newsletter nacional</h3>
+          <h3>Assine a&nbsp;newsletter nacional</h3>
           <p>Análises e notícias do MBL no seu e-mail. É de graça.</p>
           <p class="links"><a class="botao claro" href="https://mbl.org.br/#newsletter" target="_blank" rel="noopener">Assinar em mbl.org.br<Icone nome="fora" tamanho={20} /></a></p>
         </li>
@@ -63,7 +67,7 @@ import { externo } from '../lib/url';
     </div>
   </section>
 
-  {pessoas.length > 0 && <section class="gente" aria-labelledby="t-gente">
+  {pessoas.length > 0 && <section class="gente" id="porta-vozes" aria-labelledby="t-gente">
     <div class="miolo">
       <h2 id="t-gente">Porta-vozes ligados ao Paraná</h2>
       <ul>
@@ -80,7 +84,7 @@ import { externo } from '../lib/url';
 
   <section class="partido" aria-labelledby="t-partido">
     <div class="miolo">
-      <h2 id="t-partido">MBL e Partido Missão são entidades diferentes.</h2>
+      <h2 id="t-partido">MBL e Partido&nbsp;Missão são entidades diferentes.</h2>
       <p>O partido nasceu do MBL e foi registrado em novembro de 2025. Cada um tem site, filiação e doação próprios. Participar do MBL não filia você ao partido.</p>
     </div>
   </section>
@@ -100,7 +104,7 @@ import { externo } from '../lib/url';
   /* ---------- a trilha: pedras marinho que ficam ciano conforme a pessoa desce ---------- */
   .historia { padding-block: 3rem 4rem; }
   .trilha { --faixa: 1.75rem; position: relative; display: grid; gap: 3rem; padding: 0.5rem 0 0.5rem calc(var(--faixa) + 1.5rem); list-style: none; }
-  .trilha::before, .trilha::after { content: ''; position: absolute; left: 0; top: -3rem; bottom: 0; width: var(--faixa); clip-path: polygon(0 0, 100% 0, 88% 8%, 100% 19%, 90% 31%, 100% 44%, 86% 57%, 100% 70%, 92% 83%, 100% 100%, 0 100%, 11% 88%, 0 74%, 12% 62%, 0 49%, 9% 36%, 0 23%, 13% 11%); }
+  .trilha::before, .trilha::after { content: ''; position: absolute; left: 0; top: -3rem; bottom: calc(-4rem - 1px); width: var(--faixa); clip-path: polygon(0 0, 100% 0, 88% 8%, 100% 19%, 90% 31%, 100% 44%, 86% 57%, 100% 70%, 92% 83%, 100% 100%, 0 100%, 11% 88%, 0 74%, 12% 62%, 0 49%, 9% 36%, 0 23%, 13% 11%); }
   .trilha::before { background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem; }
   .trilha::after { background: var(--ciano) url('../arte/trilha.svg') 0 0 / 6rem; display: none; }
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -123,9 +127,10 @@ import { externo } from '../lib/url';
   .entrar h3 { font-size: 1.5rem; }
   .entrar p { margin-top: 0.5rem; max-width: 29.6em; }
   .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem !important; }
+  .cidade { margin-top: 1.1rem; max-width: 26rem; }
 
   /* ---------- pessoas ---------- */
-  .gente { padding-block: 3.75rem; }
+  .gente { padding-block: 3.75rem; scroll-margin-top: -1rem; }
   .gente ul { list-style: none; padding: 0; display: grid; gap: 2rem; margin-top: 1.75rem; }
   .gente h3 { font-size: 1.625rem; }
   .gente p { margin-top: 0.4rem; max-width: 25.7em; }
@@ -141,7 +146,7 @@ import { externo } from '../lib/url';
     .abre p { font-size: 1.25rem; }
     .historia { padding-block: 5rem 6rem; }
     .trilha { --faixa: 3.5rem; gap: 5rem; padding-left: calc(var(--faixa) + 4rem); }
-    .trilha::before, .trilha::after { top: -5rem; }
+    .trilha::before, .trilha::after { top: -5rem; bottom: calc(-6rem - 1px); }
     .trilha li { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 4rem; align-items: end; }
     .trilha li h2 { grid-row: 1 / 4; }
     .trilha li > :not(h2) { grid-column: 2; justify-self: start; }

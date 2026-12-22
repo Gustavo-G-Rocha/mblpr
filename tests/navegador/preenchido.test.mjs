@@ -67,5 +67,12 @@ test('com o Mail Club aberto, a página vende a assinatura e não a lista', asyn
   assert.deepEqual(p.erros, []);
   await p.goto(`${t.site.url}/privacidade/`);
   assert.ok(await p.getByText('Associação de Teste').first().isVisible());
+  for (let vez = 1; vez <= 2; vez++) { // na segunda, já em O movimento, a folha fecha e a tela só desce
+    await p.locator('.abas').getByText('Mais').click();
+    await p.locator('#mais').getByText('Porta-vozes ligados ao Paraná').click();
+    await p.locator('#mais').waitFor({ state: 'hidden' });
+    await p.waitForFunction(() => { const y = document.querySelector('#t-gente')?.getBoundingClientRect().top; return y >= 0 && y < innerHeight / 2; });
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  }
   await p.fechar();
 });

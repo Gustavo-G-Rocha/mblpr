@@ -148,7 +148,8 @@ salvar(`${FONTE}/araucaria-clara.svg`, svg(480, 522, desenhar(cena(araucariaClar
 salvar(`${FONTE}/pedra-solta.svg`, pedraSolta());
 salvar(`${FONTE}/friso.svg`, svg(FRISO.w, FRISO.h, desenhar(cena(friso, { folga: 0.7 }), PALETA), ` width="${FRISO.w}" height="${FRISO.h}"`));
 const nome = letreiro(1000);
-salvar(`${PUB}/parana.svg`, svg(nome.w, nome.h, desenhar(cena(nome.camadas, { folga: 1 }), PALETA)));
+// o recorte encosta no P, para alinhar com o logo, e sobe 5 para não cortar o acento
+salvar(`${PUB}/parana.svg`, svg(988, 190, desenhar(cena(nome.camadas, { folga: 1 }), PALETA)).replace('0 0 988 190', '11.5 -5 988 190'));
 
 const mapa = montarMapa('dados/malha-municipios-pr.json');
 salvar('src/data/mapa.json', JSON.stringify(mapa));

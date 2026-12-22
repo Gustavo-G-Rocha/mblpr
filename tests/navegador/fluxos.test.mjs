@@ -22,8 +22,12 @@ test('escolher a cidade pelo teclado e levar a escolha para as outras páginas',
   const p = await t.abrir('/', { largura: 1366, altura: 768 });
   await p.keyboard.press('Tab');
   assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Pular para o conteúdo');
+  await p.locator('#cidade-inicio').fill('mar');
+  await p.getByText('Há mais cidades. Continue digitando.').waitFor();
+  assert.match(await p.getByRole('option').first().innerText(), /^Maringá/);
+  await p.locator('#cidade-inicio').fill('');
   await p.locator('#cidade-inicio').pressSequentially('sao jose');
-  await p.getByRole('option').first().waitFor();
+  await p.getByRole('option', { name: 'São José' }).first().waitFor();
   assert.ok((await p.getByRole('option').count()) >= 2);
   await p.keyboard.press('ArrowDown');
   await p.keyboard.press('ArrowUp');
@@ -114,7 +118,8 @@ test('no mapa, rolar a página não escolhe cidade; segurar, mirar e soltar esco
   const centro = async (nome) => p.evaluate((c) => { const r = document.querySelector(`[data-c="${c}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, cidades.find((c) => c.n === nome).c);
   // a página precisa estar parada: um toque durante a rolagem só serve para frear
   const centralizar = async () => {
-    const parou = () => p.waitForFunction(() => new Promise((ok) => { const y = scrollY; setTimeout(() => ok(scrollY === y), 300); }));
+    // o evento de rolagem sai junto com o quadro, que atrasa em máquina ocupada: a contagem começa depois dele
+    const parou = () => p.waitForFunction(() => new Promise((ok) => requestAnimationFrame(() => { const y = scrollY; setTimeout(() => ok(scrollY === y), 300); })));
     await parou();
     await p.evaluate(() => document.querySelector('[data-mapa]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await parou();
@@ -154,6 +159,27 @@ test('selecionar o texto da mensagem e soltar o mouse fora não fecha a folha; c
   assert.equal(await mensagem(p), 'mudei o texto');
   await p.mouse.click(20, 300);
   await p.locator('#conversa').waitFor({ state: 'hidden' });
+  await p.click('[data-participar]');
+  assert.equal(await mensagem(p), 'mudei o texto', 'abrir de novo não apaga o que a pessoa escreveu');
+  await p.fechar();
+});
+
+test('em O movimento a mensagem leva a cidade, e no celular o primeiro toque fora só baixa o teclado', async () => {
+  const p = await t.abrir('/movimento/');
+  const escrever = p.getByRole('button', { name: 'Escrever para o núcleo' });
+  await p.locator('#cidade-movimento').fill('guarap');
+  await p.getByRole('option', { name: 'Guarapuava' }).click();
+  await escrever.click();
+  assert.equal(await mensagem(p), 'Oi, MBL Paraná! Sou de Guarapuava. Quero participar do movimento. Como começo?');
+  await p.fill('#conversa-texto', 'Sou de Guarapuava e posso ajudar no sábado.');
+  await p.touchscreen.tap(180, 30);
+  assert.ok(await p.locator('#conversa').isVisible());
+  assert.notEqual(await p.evaluate(() => document.activeElement.id), 'conversa-texto', 'o teclado baixa');
+  await p.touchscreen.tap(180, 30);
+  await p.locator('#conversa').waitFor({ state: 'hidden' });
+  await escrever.click();
+  assert.equal(await mensagem(p), 'Sou de Guarapuava e posso ajudar no sábado.');
+  assert.deepEqual(p.erros, []);
   await p.fechar();
 });
 
@@ -246,6 +272,10 @@ test('as abas levam a todas as páginas e a folha Mais abre e fecha', async () =
   assert.ok(await p.locator('#mais').isVisible());
   await p.touchscreen.tap(180, 40);
   await p.locator('#mais').waitFor({ state: 'hidden' });
+  await p.locator('.abas').getByText('Mais').click();
+  assert.equal(await p.locator('#mais').getByText('Porta-vozes').count(), 0, 'sem ninguém confirmado, o menu não promete nomes');
+  await p.locator('#mais').getByText('Como entrar no movimento').click();
+  await alcancavel(p, '#t-entrar');
   assert.deepEqual(p.erros, []);
   await p.fechar();
 });

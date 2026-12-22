@@ -10,7 +10,7 @@ import { u } from '../lib/url';
   <div class="miolo">
     <div class="marca">
       <Image src={logo} alt="MBL" width={120} densities={[1, 2]} />
-      <img src={u('/arte/parana.svg')} alt="Paraná" width="1000" height="189" loading="lazy" />
+      <img src={u('/arte/parana.svg')} alt="Paraná" width="988" height="190" loading="lazy" />
     </div>
     <nav aria-label="Rodapé">
       <a href={u('/loja/')}>Loja</a>
@@ -55,7 +55,9 @@ import { u } from '../lib/url';
   @media (min-width: 62rem) {
     footer { padding-bottom: 3rem; }
     footer::before { margin-bottom: 4.5rem; }
-    .miolo { grid-template-columns: 1.4fr 1fr 1fr; align-items: start; column-gap: 4rem; }
+    .miolo { grid-template-columns: 1fr auto auto; align-items: start; column-gap: clamp(2.5rem, 5vw, 6rem); }
+    nav { grid-template-columns: auto auto; }
+    nav a { white-space: nowrap; }
     .marca { grid-column: 1 / -1; }
     .nota { grid-row: 2; font-size: 1rem; }
   }

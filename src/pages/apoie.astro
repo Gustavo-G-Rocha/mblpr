@@ -18,7 +18,9 @@ const formas = [
       <div class="texto">
         <h1>Apoie o núcleo do Paraná.</h1>
         <p>Marque o que você pode fazer. Cada escolha faz a araucária crescer.</p>
-        {pixAtivo && <a class="botao ciano b" href="#pix">Prefiro doar por Pix</a>}
+        {pixAtivo
+          ? <a class="botao ciano b" href="#pix">Prefiro doar por Pix</a>
+          : <p>Quer doar por Pix? <a href="#pix">Leia este aviso antes</a>.</p>}
       </div>
       <div class="arvore" data-arvore aria-hidden="true">
         <Fragment set:html={araucaria} />
@@ -43,7 +45,7 @@ const formas = [
         </div>
         <Contato id="apoie" assunto="formas de apoiar o núcleo" />
         {!formularioAtivo && <p>O site monta a mensagem e você envia pelo {canal}.</p>}
-        <button class="botao claro c">Avisar o núcleo</button>
+        <button class="botao ciano c">{formularioAtivo ? 'Avisar o núcleo' : 'Montar minha mensagem'}</button>
         <noscript>Este formulário precisa de JavaScript. Se preferir, escreva para @{contato.instagram} no Instagram.</noscript>
       </form>
     </div>
@@ -60,14 +62,14 @@ const formas = [
         </div>
       ) : (
         <div class="falta">
-          <h2 id="t-pix">Aqui falta uma pedra: o Pix do núcleo.</h2>
+          <h2 id="t-pix">Aqui falta uma pedra: o&nbsp;Pix do núcleo.</h2>
           <p>Ele ainda não está ativo neste site. Quando estiver, a chave e o nome de quem recebe vão aparecer aqui.</p>
           <p><b>Se alguém pedir Pix em nome do núcleo antes disso, desconfie.</b></p>
         </div>
       )}
       <div class="nacional">
         <h2>Doar ao MBL nacional</h2>
-        <p>A doação é feita em mbl.org.br, por Pix, e não é para o núcleo do Paraná. Antes de confirmar, veja no app do banco o nome de quem recebe.</p>
+        <p>A doação é feita em mbl.org.br, por Pix, e não é para o núcleo do Paraná. Antes de confirmar, veja no app do banco o nome de quem recebe. Se tiver dúvida, não pague e pergunte a @{contato.instagram}.</p>
         <a class="botao claro" href="https://mbl.org.br/#doar" target="_blank" rel="noopener">Abrir a doação nacional<Icone nome="fora" tamanho={20} /></a>
       </div>
     </div>
@@ -134,18 +136,18 @@ const formas = [
   .campos { display: grid; gap: 1.1rem; width: 100%; }
   .campos textarea { color: var(--marinho); resize: vertical; }
   .campos input { color: var(--marinho); }
-  .desfaz { margin-top: 0.75rem; }
+  .desfaz { margin-top: 2.25rem; }
 
   /* ---------- dinheiro ---------- */
   .dinheiro { padding-block: 2.5rem 3.75rem; scroll-margin-top: -1rem; }
   .dinheiro .miolo { display: grid; gap: 3rem; }
-  .dinheiro h2 { font-size: clamp(1.625rem, 6.6vw, 2.5rem); }
+  .dinheiro h2 { font-size: clamp(1.375rem, 6.3vw, 2.5rem); }
   .dinheiro p { margin-top: 0.9rem; max-width: 29.6em; }
   .dinheiro .botao { margin-top: 1.5rem; }
   .doar .cartao, .doar :global(form) { margin-top: 1.5rem; }
   /* o buraco onde falta a pedra, com a terra à mostra */
   .falta {
-    margin-inline: calc(-0.6 * var(--lado)); padding: 2.5rem calc(0.6 * var(--lado) + 0.25rem) 2.75rem; background: var(--pinhao);
+    margin-inline: calc(-0.6 * var(--lado)); padding: 2.5rem calc(0.6 * var(--lado) + 4% + 0.25rem) 2.75rem; background: var(--pinhao);
     box-shadow: inset 0 14px 22px -8px rgb(30 8 2 / 0.7), inset 0 0 0 3px rgb(30 8 2 / 0.35);
     clip-path: polygon(3% 9%, 17% 2%, 33% 6%, 49% 0, 66% 5%, 83% 1%, 97% 8%, 100% 27%, 96% 46%, 100% 66%, 97% 88%, 84% 97%, 67% 94%, 51% 100%, 35% 95%, 18% 99%, 3% 91%, 0 70%, 4% 50%, 0 29%);
   }
@@ -159,7 +161,6 @@ const formas = [
     .escolhas { grid-template-columns: repeat(3, 1fr); }
     .campos { grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
     .inteiro { grid-column: 1 / -1; }
-    .desfaz { margin-top: 0; }
     .dinheiro { padding-block: 5rem 6rem; }
     .dinheiro .miolo { grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: center; }
     .falta { margin: 0; padding: 4rem; }

@@ -2,6 +2,7 @@
 import chao from '../arte/chao.svg?url';
 import friso from '../arte/friso.svg?url';
 import logo from '../marca/mbl-claro.webp?url';
+import { contato } from '../config/site';
 import { carregarCidades, type Cidade } from './cidade';
 
 const L = 1080, A = 1920, MARGEM = 84;
@@ -52,7 +53,7 @@ export async function desenharHistoria(cidade: Cidade, mapa: SVGSVGElement): Pro
   ctx.font = "400 46px 'Special Gothic Expanded One'";
   ctx.fillText('Paraná', MARGEM + 214, 316);
 
-  const { corpo, linhas } = encaixar(ctx, ['Paranaense'], `de\u00a0${cidade.n}.`, L - 2 * MARGEM);
+  const { corpo, linhas } = encaixar(ctx, ['Paranaense'], `de\u00a0${cidade.n.replace(/ (d[aeo]s?) /g, ' $1\u00a0')}.`, L - 2 * MARGEM);
   linhas.forEach((linha, i) => ctx.fillText(linha, MARGEM - corpo * 0.03, 372 + corpo * (i + 1) * 0.99));
   const fim = 372 + corpo * linhas.length * 0.99;
 
@@ -87,6 +88,9 @@ export async function desenharHistoria(cidade: Cidade, mapa: SVGSVGElement): Pro
   ctx.fillStyle = '#f7f5f0';
   ctx.font = "700 44px 'Figtree'";
   ctx.fillText('E você, é de onde?', MARGEM, topo + mh * escala + 78);
+  ctx.textAlign = 'right';
+  ctx.fillText(`@${contato.instagram}`, L - MARGEM, topo + mh * escala + 78); // na imagem, e não só no texto, que o Instagram descarta
+  ctx.textAlign = 'left';
   const h = 150, w = h * 3;
   for (let x = -w * 0.3; x < L; x += w) ctx.drawImage(frisoImg, x, 1650, w, h);
 

@@ -25,15 +25,16 @@ const destaques = pegar([
         <h1>Paranaense de onde?</h1>
         <p>Cada pedra é uma das 399 cidades do estado. Ache a sua e participe do MBL Paraná.</p>
         <CampoCidade id="cidade-inicio" rotulo="Sua cidade" />
+        <p class="mira" aria-hidden="true">Ou segure o dedo no mapa e deslize até a sua.</p>
       </div>
       <div class="chao-mapa"><Mapa /></div>
       <div class="resultado" data-resultado>
-        <p data-vazio tabindex="-1">Se preferir, toque direto numa pedra do mapa.</p>
+        <p data-vazio tabindex="-1"><span class="so-mouse">Se preferir, clique direto numa pedra do mapa.</span></p>
         <div data-cheio hidden>
           <p class="titulo"><span data-cidade></span> está no mapa.</p>
           <div class="acoes">
             <button type="button" class="botao ciano" data-participar>Quero participar</button>
-            <button type="button" class="botao claro b" data-compartilhar><Icone nome="enviar" />Compartilhar</button>
+            <button type="button" class="botao claro b" data-compartilhar><Icone nome="enviar" />Criar story</button>
           </div>
           <p class="nota">A escolha fica salva só neste aparelho. <button type="button" data-apagar>Apagar</button></p>
         </div>
@@ -44,8 +45,8 @@ const destaques = pegar([
 
   <section class="loja">
     <div class="miolo topo">
-      <h2>Roupa, livro e revista do MBL.</h2>
-      <p>Você escolhe aqui e fecha a compra na loja oficial do movimento.</p>
+      <h2>Roupa, livro e&nbsp;revista do MBL.</h2>
+      <p>Cada peça abre na loja oficial do MBL, que cuida do pagamento, da entrega e da troca.</p>
       <a class="botao" href={u('/loja/')}>Ver a loja</a>
     </div>
     <Prateleira itens={destaques} />
@@ -122,6 +123,12 @@ const destaques = pegar([
   .abre .miolo { display: grid; }
   .abre .texto > p { margin-block: 0.9rem 1.4rem; max-width: 21.9em; }
   .chao-mapa { margin: 1.75rem calc(-1 * var(--lado) + max(0.35rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))) 0; } /* quase até a borda, sem entrar no recorte do iPhone */
+  .mira { display: none; }
+  @media (pointer: coarse) { /* a dica ocupa o vão que já existia entre o campo e o mapa */
+    .abre .texto > .mira { display: block; margin-block: 0.4rem 0; font-size: 0.9375rem; line-height: 1.35; text-wrap: balance; }
+    .so-mouse { display: none; }
+    .chao-mapa { margin-top: 0.1rem; }
+  }
   .resultado { margin-top: 1rem; }
   .resultado [data-vazio]:focus { outline: none; }
   .resultado [data-vazio]:focus-visible { outline: 3px solid var(--foco); }
@@ -138,14 +145,14 @@ const destaques = pegar([
   .ressalva { margin-top: 1.5rem; font-size: 0.9375rem; }
 
   /* ---------- mail club ---------- */
-  .correio { background: var(--kraft); color: var(--rejunte); padding-block: 0 4.5rem; --foco: var(--rejunte); }
+  .correio { background: var(--kraft); color: var(--rejunte); padding-block: 0 7.5rem; --foco: var(--rejunte); }
   .correio .miolo { display: grid; gap: 2.5rem; }
-  .carta { padding-top: 9.5rem; max-width: 34rem; }
+  .carta { padding-top: calc(min(100%, 34rem) * 0.36 + 1.5rem); max-width: 34rem; } /* o respiro cresce com o envelope, e a gralha com ele */
   .correio p { margin-block: 1rem 1.5rem; max-width: 29.6em; }
 
   /* ---------- apoie ---------- */
-  .apoie { background: var(--pinhao); color: var(--calcario); overflow: clip; }
-  .apoie .desfaz { margin-top: 0; }
+  .apoie { background: var(--pinhao); color: var(--calcario); overflow-x: clip; }
+  .apoie .desfaz:not(.sobe) { margin: 0 0 -3.25rem; translate: 0 -3.25rem; } /* as pedras sobem para dentro do kraft */
   .apoie .sobe { margin-top: -5.5rem; }
   .apoie .miolo { display: grid; padding-top: 1.5rem; }
   .apoie p { margin-block: 1rem 1.5rem; max-width: 25.7em; }
@@ -181,8 +188,7 @@ const destaques = pegar([
     .topo { grid-template-columns: 1fr auto; column-gap: 3rem; align-items: end; }
     .topo h2 { max-width: none; grid-column: 1 / -1; }
     .correio .miolo { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 5rem; }
-    .correio { padding-block: 0 6rem; }
-    .carta { padding-top: 12rem; }
+    .correio { padding-block: 0 9rem; }
     .correio .miolo > div:last-child { padding-top: 6rem; }
     .apoie .miolo { grid-template-columns: 1fr 1fr; align-items: end; padding-top: 1rem; }
     .apoie .miolo > div:first-child { align-self: center; padding-bottom: 5rem; }

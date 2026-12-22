@@ -22,9 +22,10 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
 </ul>
 <style>
   .prateleira {
+    --margem: max(var(--lado), (100% - var(--largura)) / 2); /* começa alinhada ao título também em tela larga */
     display: grid; grid-template-columns: repeat(var(--n), max-content) var(--lado); grid-template-rows: auto auto; column-gap: 1.75rem;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--marinho) transparent;
-    padding-left: var(--lado); scroll-padding-left: var(--lado);
+    padding-left: var(--margem); scroll-padding-left: var(--margem);
   }
   /* no toque a barra some; com o mouse, ela é o único jeito de ver que há mais peças ao lado */
   @media (pointer: coarse) {
@@ -32,7 +33,7 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
     .prateleira::-webkit-scrollbar { display: none; }
   }
   .prateleira::before {
-    content: ''; grid-area: 1 / 1 / 2 / -1; z-index: 0; align-self: end; height: 1.25rem; margin-left: calc(-1 * var(--lado));
+    content: ''; grid-area: 1 / 1 / 2 / -1; z-index: 0; align-self: end; height: 1.25rem; margin-left: calc(-1 * max(var(--lado), (100vw - var(--largura)) / 2));
     background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;
     clip-path: polygon(0 4px, 7% 0, 16% 3px, 27% 1px, 39% 4px, 52% 0, 64% 3px, 77% 1px, 89% 4px, 100% 1px, 100% 100%, 0 100%);
   }

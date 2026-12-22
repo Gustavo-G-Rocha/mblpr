@@ -39,6 +39,7 @@ test('a busca acha sem acento, por parte do nome e põe a melhor primeiro', () =
   assert.deepEqual(nomes('xyz'), []);
   assert.deepEqual(nomes('   '), []);
   assert.equal(nomes('a', 5).length, 5);
+  for (const [termo, cidade] of [['mar', 'Maringá'], ['gua', 'Guarapuava'], ['sao', 'São José dos Pinhais'], ['camp', 'Campo Largo']]) assert.equal(nomes(termo, 5)[0], cidade, termo);
 });
 
 test('as mensagens saem em português correto com e sem dados', () => {

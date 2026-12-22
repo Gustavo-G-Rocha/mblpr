@@ -1,0 +1,1 @@
+import{a as e,t,u as n}from"./catalogo.IyJugjAp.js";var r=document.querySelector(`[data-prateleira]`),i=new IntersectionObserver(async([a])=>{if(!a.isIntersecting)return;i.disconnect();let o=await t();if(!o||o.atualizadoEm===r.dataset.prateleira)return;let s=e(o);r.style.setProperty(`--n`,String(s.length)),r.innerHTML=n(s)},{rootMargin:`600px`});i.observe(r);

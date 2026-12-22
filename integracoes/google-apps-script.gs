@@ -7,7 +7,7 @@
  * 3. Implantar > Nova implantação > App da Web. Executar como: você. Quem pode acessar: qualquer pessoa.
  * 4. Copie a URL que termina em /exec para contato.formulario, em src/config/site.ts.
  * 5. Preencha também contato.responsavel e contato.contatoPrivacidade. Sem os três, o site não liga o formulário.
- * 6. Para apagar sozinho o que passou de 12 meses: Acionadores > Adicionar > apagarAntigos, todo dia.
+ * 6. Obrigatório, porque /privacidade/ promete apagar em até 12 meses: Acionadores > Adicionar > apagarAntigos, todo dia.
  *
  * Quem apoia um movimento político deixa aqui um dado sensível (LGPD, art. 5º, II).
  * Compartilhe a planilha só com quem precisa e nunca por link aberto.

@@ -45,7 +45,7 @@ test('as mensagens saem em português correto com e sem dados', () => {
   assert.equal(participar('Cascavel'), 'Oi, MBL Paraná! Sou de Cascavel. Quero participar do movimento. Como começo?');
   assert.equal(interesseMailClub({ nome: ' Ana  Souza ', cidade: 'Londrina', faixa: 'até R$ 35' }), 'Oi, MBL Paraná! Sou Ana Souza, de Londrina. Quero entrar na lista de interesse do Mail Club. Por mês, eu pagaria até R$ 35.');
   assert.equal(interesseMailClub({ nome: 'Ana', cidade: '', faixa: '' }), 'Oi, MBL Paraná! Sou Ana. Quero entrar na lista de interesse do Mail Club.');
-  assert.equal(apoiar({ nome: 'Ana', cidade: 'Ipiranga', formas: ['dar carona', 'ceder um espaço', 'ajudar em evento'], detalhe: 'tenho uma sala' }), 'Oi, MBL Paraná! Sou Ana, de Ipiranga. Quero apoiar o núcleo. Posso dar carona, ceder um espaço e ajudar em evento. tenho uma sala.');
+  assert.equal(apoiar({ nome: 'Ana', cidade: 'Ipiranga', formas: ['dar carona', 'ceder um espaço', 'ajudar em evento'], detalhe: 'tenho uma sala' }), 'Oi, MBL Paraná! Sou Ana, de Ipiranga. Quero apoiar o núcleo. Posso dar carona, ceder um espaço e ajudar em evento. Tenho uma sala.');
   assert.equal(votarEstampa('da araucária', 'branca'), 'Oi, MBL Paraná! Das ideias de estampa do site, eu usaria a da araucária, na camiseta branca.');
 });
 

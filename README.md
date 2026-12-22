@@ -15,8 +15,9 @@ Tudo fica em [`src/config/site.ts`](src/config/site.ts). O que está vazio não 
 | Aprovação da coordenação | `site.aprovado` | Buscadores não mostram o site; o topo e o rodapé dizem que é versão de teste |
 | Pix | `pix.chave`, `titular`, `cnpj`, `cidade` | A página Apoie diz que o Pix ainda não está ativo |
 | WhatsApp | `contato.whatsapp` | As mensagens saem pelo Instagram |
+| Quem mantém o site | `contato.responsavel` | O rodapé não diz quem mantém o site |
 | Formulários em planilha | `contato.formulario`, `responsavel`, `contatoPrivacidade` | Nada é gravado: a pessoa recebe a mensagem pronta e envia ela mesma |
-| Mail Club | `mailClub.preco`, `itens`, `estreia`, `linkAssinatura` | A página mostra a lista de interesse |
+| Mail Club | `mailClub.preco`, `itens`, `estreia`, `linkAssinatura`, `vendedor` | A página mostra a lista de interesse |
 | Porta-vozes | `pessoas` | Estão só os que têm ficha em mbl.org.br |
 
 Para gravar os formulários numa planilha do Google, siga o passo a passo no começo de [`integracoes/google-apps-script.gs`](integracoes/google-apps-script.gs).
@@ -24,12 +25,15 @@ Para gravar os formulários numa planilha do Google, siga o passo a passo no com
 ## Antes de divulgar
 
 - [ ] A coordenação do Paraná aprovou o conteúdo e o uso da marca. Só então mude `site.aprovado` para `true`.
+- [ ] A coordenação confirmou os cargos dos porta-vozes e decidiu se eles ficam no site: os dois foram candidatos pelo Missão em 2026.
+- [ ] A coordenação decidiu se as peças com onça ficam na vitrine. A onça é também o símbolo do Partido Missão. Para tirar, ponha os endereços delas em `FORA`, em `scripts/atualizar-loja.mjs`, e rode `npm run loja`.
+- [ ] `contato.responsavel` diz quem mantém o site, mesmo que os formulários não sejam ligados.
 - [ ] Alguém simulou um Pix com a chave preenchida e conferiu, na tela do banco, o nome e o CNPJ de quem recebe.
 - [ ] Se os formulários foram ligados, existe um responsável pelos dados. Apoio a movimento político é dado sensível na LGPD.
 - [ ] Um advogado viu os pontos que dependem de lei: propaganda eleitoral (Lei 9.504/97), termo de voluntariado (Lei 9.608/98), venda e doação.
 - [ ] Um contador disse como registrar doação e assinatura.
 
-O site não traz número, voto nem candidato, e a vitrine deixa de fora as peças de campanha. A lista do que ficou fora, com o motivo, está no começo de [`scripts/atualizar-loja.mjs`](scripts/atualizar-loja.mjs).
+O site não traz número de partido nem pedido de voto, e a vitrine deixa de fora as peças de campanha. A lista do que ficou fora, com o motivo, está no começo de [`scripts/atualizar-loja.mjs`](scripts/atualizar-loja.mjs).
 
 ## Rodar no computador
 

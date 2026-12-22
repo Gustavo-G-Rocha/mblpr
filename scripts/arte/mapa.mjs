@@ -25,6 +25,12 @@ function simplificar(anel, tol) {
   return r.length >= 3 ? r : anel;
 }
 
+/** Cidades em que a região conhecida não é a do DDD: nove do Oeste com DDD 44 e três dos Campos Gerais com DDD 43. */
+const FORA_DO_DDD = {
+  4102000: 45, 4108205: 45, 4108809: 45, 4110656: 45, 4112751: 45, 4115358: 45, 4117909: 45, 4127403: 45, 4127957: 45,
+  4101606: 42, 4112009: 42, 4126306: 42,
+};
+
 export function montarMapa(entrada, { tol = 1.7, folga = 1.15 } = {}) {
   const bruto = JSON.parse(readFileSync(entrada, 'utf8'));
   const cidades = bruto.muns.map((m) => {
@@ -33,7 +39,7 @@ export function montarMapa(entrada, { tol = 1.7, folga = 1.15 } = {}) {
     if (Math.abs(area(anel)) < Math.abs(area(cru)) * 0.6) anel = cru; // cidade pequena: mantém a forma
     const pedra = recuar(anel, folga) ?? recuar(anel, folga / 2) ?? anel;
     const [x, y] = centro(cru).map(Math.round);
-    return { c: m.c, n: m.n, r: Number(m.d), x, y, d: caminhoDe(pedra) };
+    return { c: m.c, n: m.n, r: FORA_DO_DDD[m.c] ?? Number(m.d), x, y, d: caminhoDe(pedra) };
   }).sort((a, b) => a.n.localeCompare(b.n, 'pt-BR'));
   return { w: bruto.w, h: bruto.h, contorno: caminhoDe(simplificar(pontos(bruto.outline), 1.2)), cidades };
 }

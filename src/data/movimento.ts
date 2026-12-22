@@ -10,9 +10,9 @@ export const redesNacionais = [
 
 export const iniciativas = [
   { nome: 'Academia MBL', texto: 'Um ano de formação política, com aulas no aplicativo e atividades presenciais por região. É um curso pago.', link: 'https://academia.mbl.org.br/' },
-  { nome: 'Clube do Livro', texto: 'Comunidade de leitura voltada à literatura e à cultura brasileira.', link: 'https://clube.valete.org.br/' },
-  { nome: 'Revista Valete', texto: 'Economia, filosofia, política, história e cultura em revista.', link: 'https://valete.org.br/#revista' },
-  { nome: 'Valete+', texto: 'Aplicativo que reúne os conteúdos de cultura e conhecimento da Valete.', link: 'https://valete.org.br/' },
+  { nome: 'Clube do Livro', texto: 'Comunidade de leitura voltada à literatura e à cultura brasileira. A assinatura é paga.', link: 'https://clube.valete.org.br/' },
+  { nome: 'Revista Valete', texto: 'Economia, filosofia, política, história e cultura em revista. É paga, por assinatura ou edição avulsa.', link: 'https://valete.org.br/#revista' },
+  { nome: 'Valete+', texto: 'Aplicativo que reúne os conteúdos de cultura e conhecimento da Valete. A assinatura é paga.', link: 'https://valete.org.br/' },
   { nome: 'Leve Poços', texto: 'Projeto que leva água a comunidades do sertão.', link: '' },
 ];
 

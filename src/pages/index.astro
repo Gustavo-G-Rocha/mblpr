@@ -8,12 +8,12 @@ import Mapa from '../components/Mapa.astro';
 import Prateleira from '../components/Prateleira.astro';
 import araucaria from '../arte/araucaria-clara.svg?raw';
 import { iniciativas } from '../data/movimento';
-import { pegar } from '../data/loja';
+import { conferidoEm, data, pegar } from '../data/loja';
 import { mailClub, mailClubAberto } from '../config/site';
 import { externo, u } from '../lib/url';
 
 const destaques = pegar([
-  'mbl-all-blue-oversized-1mh7w', 'caneca-mbl-nacional1', 'camiseta-esportiva-mbl-penta', 'bone-nao-perturbe-a-onca',
+  'mbl-all-blue-oversized-1mh7w', 'caneca-mbl-nacional1', 'camiseta-esportiva-mbl-penta', 'bone-limao-rosa-gradiente',
   'o-homem-e-a-tecnica-oswald-spengler-com-traducao-de-israel-russo', 'ring-tee-valete-magic-feeling', 'garrafa-termica-mbl-xm96j',
   'jaqueta-ice-breaker', 'bone-mbl-crew-navy-blue', 'o-campo-de-batalha-universitario-charlie-kirk',
 ]);
@@ -49,6 +49,7 @@ const destaques = pegar([
       <a class="botao" href={u('/loja/')}>Ver a loja</a>
     </div>
     <Prateleira itens={destaques} />
+    <p class="miolo ressalva">Preços conferidos em {data(conferidoEm)}. Vale o que estiver na loja oficial.</p>
   </section>
 
   <section class="correio">
@@ -58,7 +59,7 @@ const destaques = pegar([
         <h2>Política que chega pelo correio.</h2>
         <p>{mailClubAberto
           ? `O Mail Club é um envelope por mês, com ${mailClub.itens}. Custa ${mailClub.preco}.`
-          : 'O Mail Club é um envelope por mês, com carta e papelaria do MBL Paraná. Ainda está em preparação, e a lista de interesse já está aberta.'}</p>
+          : 'A ideia do Mail Club é um envelope por mês, com carta e itens de papelaria do MBL Paraná. A lista de interesse já está aberta.'}</p>
         <a class="botao b" href={u('/mail-club/')}>Conhecer o Mail Club</a>
       </div>
     </div>
@@ -88,7 +89,7 @@ const destaques = pegar([
           </li>
         ))}
       </ul>
-      <a class="botao claro" href={u('/movimento/')}>Como entrar no movimento</a>
+      <a class="botao claro" href={u('/movimento/#entrar')}>Como entrar no movimento</a>
     </div>
   </section>
   <Historia />
@@ -128,6 +129,7 @@ const destaques = pegar([
   .loja { padding-block: 3.75rem 4rem; }
   .topo { display: grid; justify-items: start; gap: 0.9rem; margin-bottom: 2.25rem; }
   .topo h2 { max-width: 13ch; }
+  .ressalva { margin-top: 1.5rem; font-size: 0.9375rem; }
 
   /* ---------- mail club ---------- */
   .correio { background: var(--kraft); color: var(--rejunte); padding-block: 0 4.5rem; }

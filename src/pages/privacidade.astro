@@ -11,19 +11,19 @@ const instagram = `https://www.instagram.com/${contato.instagram}/`;
       : 'O site não usa cookies nem rastreadores e não recebe seus dados. O que você escreve aqui fica no seu aparelho até você mandar a mensagem.'}</p>
 
     <h2>Sua cidade</h2>
-    <p>A cidade que você escolhe no mapa fica guardada só neste navegador, para o site lembrar dela nas outras páginas. Para apagar, toque em Apagar na página inicial ou limpe os dados do navegador.</p>
+    <p>A cidade que você escolhe no mapa, na busca ou num formulário fica guardada só neste navegador, para o site lembrar dela nas outras páginas. Para apagar, toque em Apagar na página inicial ou limpe os dados do navegador.</p>
 
     <h2>Mensagens para o núcleo</h2>
     {contato.whatsapp
-      ? <p>Quando você toca em enviar, abrimos o WhatsApp com a mensagem pronta. Nada sai antes de você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
-      : <p>Os botões de participar, apoiar e entrar na lista montam um texto no seu aparelho, copiam e abrem o Instagram. Nada sai antes de você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
+      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e votar na estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
+      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e votar na estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
     <p>Dizer que apoia um movimento político revela opinião política, e a lei trata isso como dado sensível. Mande só o que quiser que o núcleo saiba.</p>
 
     {formularioAtivo && (
       <>
         <h2>Formulários</h2>
-        <p>Quem responde pelos dados é {contato.responsavel}. Guardamos nome, contato, cidade e o que você marcar, para falar com você sobre o assunto do formulário. A autorização é sua e pode ser retirada quando quiser, por {contato.contatoPrivacidade}.</p>
-        <p>Os cadastros ficam numa planilha do Google, vista só por quem organiza o núcleo, por até 12 meses ou até você pedir para sair. Você também pode pedir para ver, corrigir ou apagar seus dados pelo mesmo contato.</p>
+        <p>Nas páginas Apoie e Mail Club, o que você preencher é enviado a uma planilha do Google quando você toca no botão. Quem responde pelos dados é {contato.responsavel}. Guardamos nome, contato, cidade, o que você marcar ou escrever e a data, para falar com você sobre o assunto do formulário. A autorização é sua e pode ser retirada quando quiser, por {contato.contatoPrivacidade}.</p>
+        <p>A planilha é vista só por quem organiza o núcleo, e cada cadastro fica nela por até 12 meses ou até você pedir para sair. Você também pode pedir para ver, corrigir ou apagar seus dados pelo mesmo contato.</p>
       </>
     )}
 
@@ -38,7 +38,7 @@ const instagram = `https://www.instagram.com/${contato.instagram}/`;
     <p>O site fica no GitHub Pages. O GitHub registra o endereço IP de quem visita, por segurança, e nós não temos acesso a esse registro. As regras estão na <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaração de privacidade do GitHub</a>.</p>
 
     <h2>Links para fora</h2>
-    <p>A loja, a Academia, a Valete e o site nacional são outros sites, com regras próprias. Nos links para sites do MBL vai uma marca que diz que a visita veio daqui, sem nada sobre você.</p>
+    <p>A loja, a Academia, a Valete e o site nacional são outros sites, com regras próprias. Alguns links para sites do MBL levam uma marca que diz que a visita veio daqui e de qual parte do site, sem nada sobre você.</p>
 
     <h2>Fale com a gente</h2>
     <p>{formularioAtivo ? <>Dúvidas e pedidos sobre seus dados: {contato.contatoPrivacidade}.</> : <>Dúvidas sobre privacidade: <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a>.</>}</p>

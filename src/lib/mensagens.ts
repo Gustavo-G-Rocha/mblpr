@@ -15,7 +15,7 @@ export const interesseMailClub = ({ nome, cidade, faixa }: { nome?: string; cida
   juntar('Oi, MBL Paraná!', quem(nome, cidade), 'Quero entrar na lista de interesse do Mail Club.', limpar(faixa) && `Por mês, eu pagaria ${limpar(faixa)}.`);
 
 export const apoiar = ({ nome, cidade, formas, detalhe }: { nome?: string; cidade?: string; formas: string[]; detalhe?: string }) => {
-  const d = limpar(detalhe);
+  const d = limpar(detalhe).replace(/^\p{Ll}/u, (l) => l.toLocaleUpperCase('pt-BR'));
   return juntar('Oi, MBL Paraná!', quem(nome, cidade), 'Quero apoiar o núcleo.', formas.length ? `Posso ${lista.format(formas)}.` : '', d && (/[.!?]$/.test(d) ? d : `${d}.`));
 };
 

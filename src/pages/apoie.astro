@@ -5,7 +5,7 @@ import Contato from '../components/Contato.astro';
 import Icone from '../components/Icone.astro';
 import Pix from '../components/Pix.astro';
 import araucaria from '../arte/araucaria-clara.svg?raw';
-import { contato, formularioAtivo, pixAtivo } from '../config/site';
+import { canal, contato, formularioAtivo, pix, pixAtivo } from '../config/site';
 import { u } from '../lib/url';
 const formas = [
   ['Divulgar nas redes', 'divulgar nas redes'], ['Fazer arte ou vídeo', 'fazer arte ou vídeo'], ['Dar carona', 'dar carona'],
@@ -42,6 +42,7 @@ const formas = [
           </div>
         </div>
         <Contato id="apoie" assunto="formas de apoiar o núcleo" />
+        {!formularioAtivo && <p>O site monta a mensagem e você envia pelo {canal}.</p>}
         <button class="botao claro c">Avisar o núcleo</button>
         <noscript>Este formulário precisa de JavaScript. Se preferir, escreva para @{contato.instagram} no Instagram.</noscript>
       </form>
@@ -54,7 +55,7 @@ const formas = [
       {pixAtivo ? (
         <div class="doar">
           <h2 id="t-pix">Doe por Pix.</h2>
-          <p>O dinheiro vai direto para o núcleo do Paraná, sem intermediário.</p>
+          <p>O pagamento sai do app do seu banco para a conta de {pix.titular}.</p>
           <Pix />
         </div>
       ) : (
@@ -66,7 +67,7 @@ const formas = [
       )}
       <div class="nacional">
         <h2>Doar ao MBL nacional</h2>
-        <p>A doação é feita em mbl.org.br e vai para o movimento como um todo, não para o núcleo do Paraná em particular.</p>
+        <p>A doação é feita em mbl.org.br, por Pix, e não é para o núcleo do Paraná. Antes de confirmar, veja no app do banco o nome de quem recebe.</p>
         <a class="botao claro" href="https://mbl.org.br/#doar" target="_blank" rel="noopener">Abrir a doação nacional<Icone nome="fora" tamanho={20} /></a>
       </div>
     </div>

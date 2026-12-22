@@ -13,7 +13,7 @@ const { id, assunto } = Astro.props;
     </div>
     <label class="aceite">
       <input type="checkbox" name="aceite" value="sim" required />
-      <span>Tenho 18 anos ou mais e autorizo {contato.responsavel} a usar meu nome, meu contato e minha cidade para falar comigo sobre {assunto}. Sei que esse cadastro pode revelar minha opinião política, que é um dado sensível, e que posso cancelar quando quiser por {contato.contatoPrivacidade}. <a href={u('/privacidade/')}>Como os dados são usados</a>.</span>
+      <span>Tenho 18 anos ou mais e autorizo {contato.responsavel} a guardar o que preenchi neste formulário e a falar comigo sobre {assunto}. Sei que esse cadastro pode revelar minha opinião política, que é um dado sensível, e que posso cancelar quando quiser por {contato.contatoPrivacidade}. <a href={u('/privacidade/')}>Como os dados são usados</a>.</span>
     </label>
   </>
 )}

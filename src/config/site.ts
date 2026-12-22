@@ -5,9 +5,9 @@
 
 export const site = {
   nome: 'MBL Paraná',
-  descricao: 'O núcleo do Paraná do Movimento Brasil Livre. Veja a loja, entre na lista do Mail Club e apoie o núcleo.',
+  descricao: 'O núcleo do Paraná do Movimento Brasil Livre. Veja a loja, conheça o Mail Club e apoie o núcleo.',
   /**
-   * false = versão de teste: buscadores não mostram o site e o rodapé avisa que ainda não é canal oficial.
+   * false = versão de teste: buscadores não mostram o site, e o topo e o rodapé avisam que ainda não é canal oficial.
    * Mude para true quando a coordenação do Paraná aprovar o conteúdo.
    */
   aprovado: false,
@@ -20,7 +20,7 @@ export const contato = {
   whatsapp: '',
   /** URL do Google Apps Script (veja integracoes/google-apps-script.gs). Com ela, os formulários gravam em planilha. */
   formulario: '',
-  /** Quem responde pelos dados do formulário (nome ou razão social) e o contato para pedidos de exclusão. */
+  /** Quem mantém o site e responde pelos dados (nome ou razão social), e o contato para pedidos de exclusão. O nome aparece no rodapé. */
   responsavel: '',
   contatoPrivacidade: '',
 };
@@ -34,11 +34,13 @@ export const pix = {
 };
 
 export const mailClub = {
-  /** Quando estrear: preencha os quatro e a página troca a lista de interesse pela assinatura. */
+  /** Quando estrear: preencha os cinco e a página troca a lista de interesse pela assinatura. */
   preco: '',
   itens: '',
   estreia: '',
   linkAssinatura: '',
+  /** Quem vende e cobra, com nome e CNPJ. O Decreto 7.962/2013 manda mostrar isso na oferta. */
+  vendedor: '',
 };
 
 /**
@@ -51,6 +53,8 @@ export const pessoas = [
 ];
 
 export const pixAtivo = Boolean(pix.chave && pix.titular && pix.cnpj && pix.cidade);
-export const mailClubAberto = Boolean(mailClub.preco && mailClub.itens && mailClub.estreia && mailClub.linkAssinatura);
+export const mailClubAberto = Boolean(mailClub.preco && mailClub.itens && mailClub.estreia && mailClub.linkAssinatura && mailClub.vendedor);
 /** Formulário só liga com responsável declarado: dado de quem apoia movimento político é dado sensível na LGPD. */
 export const formularioAtivo = Boolean(contato.formulario && contato.responsavel && contato.contatoPrivacidade);
+/** Por onde saem as mensagens prontas. */
+export const canal = contato.whatsapp ? 'WhatsApp' : 'Instagram';

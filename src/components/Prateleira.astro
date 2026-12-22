@@ -28,13 +28,14 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
   }
   .prateleira::-webkit-scrollbar { display: none; }
   .prateleira::before {
-    content: ''; grid-area: 1 / 1 / 2 / -1; align-self: end; height: 1.25rem; margin-left: calc(-1 * var(--lado));
+    content: ''; grid-area: 1 / 1 / 2 / -1; z-index: 0; align-self: end; height: 1.25rem; margin-left: calc(-1 * var(--lado));
     background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;
     clip-path: polygon(0 4px, 7% 0, 16% 3px, 27% 1px, 39% 4px, 52% 0, 64% 3px, 77% 1px, 89% 4px, 100% 1px, 100% 100%, 0 100%);
   }
-  li { grid-area: 1 / var(--i) / 3 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
+  /* o fundo garante a mistura das fotos nos navegadores que isolam a área que rola */
+  li { background: var(--calcario); grid-area: 1 / var(--i) / 3 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
   a { grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; justify-items: start; text-decoration: none; }
-  img { width: var(--l); max-width: none; height: auto; align-self: end; margin-bottom: 0.7rem; mix-blend-mode: multiply; transition: transform 160ms var(--sai); }
+  img { z-index: 1; width: var(--l); max-width: none; height: auto; align-self: end; margin-bottom: 0.7rem; mix-blend-mode: multiply; transition: transform 160ms var(--sai); }
   .opaca { mix-blend-mode: normal; }
   a:active img { transform: scale(0.97); transform-origin: 50% 100%; }
   .texto { display: grid; align-content: start; gap: 0.15rem; padding-block: 0.9rem 0.25rem; max-width: 12rem; }

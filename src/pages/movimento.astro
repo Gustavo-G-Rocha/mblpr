@@ -63,7 +63,7 @@ import { externo } from '../lib/url';
     </div>
   </section>
 
-  <section class="gente" aria-labelledby="t-gente">
+  {pessoas.length > 0 && <section class="gente" aria-labelledby="t-gente">
     <div class="miolo">
       <h2 id="t-gente">Porta-vozes ligados ao Paraná</h2>
       <ul>
@@ -76,12 +76,12 @@ import { externo } from '../lib/url';
         ))}
       </ul>
     </div>
-  </section>
+  </section>}
 
   <section class="partido" aria-labelledby="t-partido">
     <div class="miolo">
-      <h2 id="t-partido">Movimento é uma coisa, partido é outra.</h2>
-      <p>O MBL é um movimento. O Partido Missão nasceu dele e foi registrado em novembro de 2025. São entidades diferentes, cada uma com site, filiação e doação próprios. Participar do MBL não filia você ao partido.</p>
+      <h2 id="t-partido">MBL e Partido Missão são entidades diferentes.</h2>
+      <p>Cada uma tem site, filiação e doação próprios. Participar do MBL não filia você ao partido.</p>
     </div>
   </section>
 </Base>

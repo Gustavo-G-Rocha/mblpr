@@ -87,7 +87,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   .parana { background: var(--ciano); color: var(--rejunte); padding-block: 3rem 3.5rem; --foco: var(--rejunte); }
   .parana p { margin-block: 0.9rem 1.5rem; max-width: 44ch; }
 
-  .oficial { padding-block: 3rem 1rem; }
+  .oficial { padding-block: 3rem 3.75rem; }
   .oficial .miolo { display: grid; gap: 1.25rem; justify-items: start; }
   .oficial p { max-width: 52ch; }
 
@@ -101,7 +101,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
     :global(html:has(.trilho)) { scroll-padding-top: 9.75rem; }
     .secao h2 { margin-bottom: 2rem; }
     .parana { padding-block: 5rem; }
-    .oficial { padding-block: 4rem 1rem; }
+    .oficial { padding-block: 4rem; }
     .oficial .miolo { grid-template-columns: 1fr auto; align-items: center; }
   }
   @media (hover: hover) and (pointer: fine) { .trilho a:not([aria-current]):hover { color: var(--ciano); } }

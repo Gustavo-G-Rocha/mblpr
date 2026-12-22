@@ -7,5 +7,5 @@ export const contato = {
   responsavel: 'Associação de Teste', contatoPrivacidade: 'privacidade@teste.invalid',
 };
 export const pix = { chave: '123e4567-e12b-12d1-a456-426655440000', titular: 'Associação de Teste do Paraná', cnpj: '00.000.000/0001-91', cidade: 'Curitiba' };
-export const mailClub = { preco: 'R$ 1 por mês', itens: 'carta, postal e adesivo', estreia: 'janeiro de 2099', linkAssinatura: 'https://assinatura.invalid/' };
-export const pixAtivo = true, mailClubAberto = true, formularioAtivo = true;
+export const mailClub = { preco: 'R$ 1 por mês', itens: 'carta, postal e adesivo', estreia: 'janeiro de 2099', linkAssinatura: 'https://assinatura.invalid/', vendedor: 'Associação de Teste, CNPJ 00.000.000/0001-91' };
+export const pixAtivo = true, mailClubAberto = true, formularioAtivo = true, canal = 'WhatsApp';

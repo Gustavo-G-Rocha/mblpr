@@ -61,6 +61,7 @@ const organizacao = {
     <Abas aqui={aqui} />
     <Conversa />
     <script>
+      document.addEventListener('touchstart', () => {}, { passive: true }); // sem um ouvinte de toque, o Safari do iPhone não mostra :active
       addEventListener('pageswap', (e) => {
         if (!e.viewTransition) return;
         for (const el of document.querySelectorAll<HTMLElement>('[data-morfa]')) {

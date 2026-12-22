@@ -6,25 +6,25 @@ import Contato from '../components/Contato.astro';
 import EnvelopeAberto from '../components/EnvelopeAberto.astro';
 import Franquia from '../components/Franquia.astro';
 import logo from '../marca/mbl-escuro.webp';
-import { contato, formularioAtivo, mailClub, mailClubAberto } from '../config/site';
+import { canal, contato, formularioAtivo, mailClub, mailClubAberto } from '../config/site';
 import { regioes } from '../data/regioes';
 import { u } from '../lib/url';
 
 const faixas = [['Até R$ 35', 'até R$ 35'], ['R$ 36 a R$ 50', 'de R$ 36 a R$ 50'], ['R$ 51 a R$ 70', 'de R$ 51 a R$ 70'], ['Mais de R$ 70', 'mais de R$ 70'], ['Ainda não sei', '']];
-const situacao = [['Preço por mês', mailClub.preco], ['O que vem no envelope', mailClub.itens], ['Primeiro envio', mailClub.estreia]];
+const situacao = [['Preço por mês', mailClub.preco], ['O que vem no envelope', mailClub.itens], ['Primeiro envio', mailClub.estreia], ...(mailClubAberto ? [['Quem vende', mailClub.vendedor]] : [])];
 const perguntas = [
   ['Já posso assinar?', mailClubAberto ? 'Sim. Use o botão de assinar no começo desta página.' : 'Ainda não. Por enquanto existe só a lista de interesse.'],
   ['Quanto vai custar?', mailClub.preco || 'O preço ainda não foi definido. Se quiser ajudar nessa conta, marque na lista quanto você pagaria.'],
-  ['O que vem no envelope?', mailClub.itens || 'A ideia é carta e papelaria do MBL Paraná. Os itens de cada mês ainda vão ser escolhidos.'],
+  ['O que vem no envelope?', mailClub.itens || 'A ideia é carta e itens de papelaria do MBL Paraná. O que vem em cada mês ainda vai ser escolhido.'],
   ...(mailClubAberto ? [] : [
     ['Entrar na lista me obriga a assinar?', 'Não. A lista é grátis e serve para o núcleo saber quem quer receber. Você decide quando a assinatura abrir.'],
     ['Por que não pedem meu endereço?', 'Porque ainda não há nada para enviar.'],
+    ['Como saio da lista de interesse?', formularioAtivo ? `Escreva para ${contato.contatoPrivacidade} e peça para sair.` : `Mande uma mensagem para @${contato.instagram} e peça para sair.`],
   ]),
   ['É a mesma coisa que a Revista Valete ou o Clube do Livro?', 'Não. Esses são do MBL nacional. O Mail Club é uma ideia do núcleo do Paraná.'],
-  ['Como saio da lista de interesse?', formularioAtivo ? `Escreva para ${contato.contatoPrivacidade} e peça para sair.` : `Mande uma mensagem para @${contato.instagram} e peça para sair.`],
 ];
 ---
-<Base titulo={mailClubAberto ? 'Mail Club' : 'Mail Club: lista de interesse'} descricao="Um envelope por mês com carta e papelaria do MBL Paraná. Entre na lista de interesse e saiba quando estrear.">
+<Base titulo={mailClubAberto ? 'Mail Club' : 'Mail Club: lista de interesse'} descricao={mailClubAberto ? 'Um envelope por mês do MBL Paraná. Veja o preço, o que vem e quando sai o primeiro.' : 'A ideia é um envelope por mês, com carta e itens de papelaria do MBL Paraná. Entre na lista de interesse e saiba quando estrear.'}>
   <section class="abre">
     <div class="miolo">
       <div class="texto">
@@ -36,7 +36,7 @@ const perguntas = [
           </>
         ) : (
           <>
-            <p>O Mail Club é um envelope mensal com carta e papelaria do MBL Paraná. Ainda não está à venda: preço, itens e data de estreia vão aparecer aqui.</p>
+            <p>A ideia do Mail Club é um envelope por mês, com carta e itens de papelaria do MBL Paraná. Ainda não está à venda: preço, itens e data de estreia vão aparecer aqui.</p>
             <a class="botao" href="#lista">Entrar na lista de interesse</a>
           </>
         )}
@@ -52,7 +52,7 @@ const perguntas = [
     <div class="miolo">
       <div class="chamada">
         <h2 id="t-lista">Preencha o envelope.</h2>
-        <p>É assim que você entra na lista de interesse. É grátis e não é compra nem reserva.</p>
+        <p>É assim que você entra na lista de interesse. É grátis e não é compra nem reserva.{!formularioAtivo && ` O site monta a mensagem e você envia pelo ${canal}.`}</p>
       </div>
       <form method="dialog" data-mail-club data-planilha={formularioAtivo ? contato.formulario : undefined}>
         <div class="envelope">
@@ -83,7 +83,7 @@ const perguntas = [
     <div class="miolo">
       <h2 id="t-como">{mailClubAberto ? 'O que você assina' : 'Como vai funcionar'}</h2>
       {!mailClubAberto && <ol class="passos">
-        <li><h3>Você entra na lista</h3><p>Basta o nome e a cidade.</p></li>
+        <li><h3>Você entra na lista</h3><p>{formularioAtivo ? 'Bastam o nome, a cidade e um contato.' : 'Você preenche o nome e a cidade e envia a mensagem pronta.'}</p></li>
         <li><h3>O núcleo avisa</h3><p>Quando o preço, os itens e a data estiverem definidos, você fica sabendo.</p></li>
         <li><h3>Você decide</h3><p>Se gostar, assina. Se não, nada acontece.</p></li>
       </ol>}

@@ -27,7 +27,7 @@ import { u } from '../lib/url';
       </ul>
     </div>
     <div class="nota">
-      <p>O MBL é um movimento. O Missão é um partido, com site, filiação e doação próprios. Este site trata só do movimento no Paraná e não faz campanha eleitoral.</p>
+      <p>O MBL é um movimento. O Missão é um partido, com site, filiação e doação próprios. Este site trata do movimento e não faz campanha eleitoral.{contato.responsavel && ` Quem mantém o site: ${contato.responsavel}.`}</p>
       {!site.aprovado && <p>Versão de teste. Os canais oficiais são <a href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener">@{contato.instagram}</a> e <a href="https://mbl.org.br/" target="_blank" rel="noopener">mbl.org.br</a>.</p>}
     </div>
   </div>

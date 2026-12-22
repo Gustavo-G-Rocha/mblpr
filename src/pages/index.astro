@@ -25,11 +25,10 @@ const destaques = pegar([
         <h1>Paranaense de onde?</h1>
         <p>Cada pedra é uma das 399 cidades do estado. Ache a sua e participe do MBL Paraná.</p>
         <CampoCidade id="cidade-inicio" rotulo="Sua cidade" />
-        <p class="mira" aria-hidden="true">Ou segure o dedo no mapa e deslize até a sua.</p>
       </div>
       <div class="chao-mapa"><Mapa /></div>
       <div class="resultado" data-resultado>
-        <p data-vazio tabindex="-1"><span class="so-mouse">Se preferir, clique direto numa pedra do mapa.</span></p>
+        <p data-vazio tabindex="-1"><span class="dedo">Ou segure o dedo no mapa e deslize até a sua.</span><span class="mouse">Se preferir, clique direto numa pedra do mapa.</span></p>
         <div data-cheio hidden>
           <p class="titulo"><span data-cidade></span> está no mapa.</p>
           <div class="acoes">
@@ -46,7 +45,7 @@ const destaques = pegar([
   <section class="loja">
     <div class="miolo topo">
       <h2>Roupa, livro e&nbsp;revista do MBL.</h2>
-      <p>Cada peça abre na loja oficial do MBL, que cuida do pagamento, da entrega e da troca.</p>
+      <p>Você escolhe aqui, e a loja oficial do movimento cobra, entrega e troca.</p>
       <a class="botao" href={u('/loja/')}>Ver a loja</a>
     </div>
     <Prateleira itens={destaques} />
@@ -123,18 +122,17 @@ const destaques = pegar([
   .abre .miolo { display: grid; }
   .abre .texto > p { margin-block: 0.9rem 1.4rem; max-width: 21.9em; }
   .chao-mapa { margin: 1.75rem calc(-1 * var(--lado) + max(0.35rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))) 0; } /* quase até a borda, sem entrar no recorte do iPhone */
-  .mira { display: none; }
-  @media (pointer: coarse) { /* a dica ocupa o vão que já existia entre o campo e o mapa */
-    .abre .texto > .mira { display: block; margin-block: 0.4rem 0; font-size: 0.9375rem; line-height: 1.35; text-wrap: balance; }
-    .so-mouse { display: none; }
-    .chao-mapa { margin-top: 0.1rem; }
-  }
   .resultado { margin-top: 1rem; }
+  .dedo { display: none; }
+  @media (pointer: coarse) {
+    .dedo { display: block; margin-top: -0.4rem; font-size: 0.9375rem; }
+    .mouse { display: none; }
+  }
   .resultado [data-vazio]:focus { outline: none; }
   .resultado [data-vazio]:focus-visible { outline: 3px solid var(--foco); }
   .resultado .titulo { font-size: 1.625rem; line-height: 1.1; }
   .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 1rem 0.75rem; }
-  .acoes .botao { flex: 1 1 9.5rem; padding-inline: 1rem; }
+  .acoes .botao { flex: 1 1 9.5rem; gap: 0.4rem; padding-inline: 0.5rem; }
   .nota { font-size: 0.9375rem; }
   .nota button { text-decoration: underline; text-underline-offset: 0.18em; font-weight: 700; padding: 0.6rem 0.4rem; margin: -0.6rem 0; }
 

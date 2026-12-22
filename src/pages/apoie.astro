@@ -18,9 +18,7 @@ const formas = [
       <div class="texto">
         <h1>Apoie o núcleo do Paraná.</h1>
         <p>Marque o que você pode fazer. Cada escolha faz a araucária crescer.</p>
-        {pixAtivo
-          ? <a class="botao ciano b" href="#pix">Prefiro doar por Pix</a>
-          : <p>Quer doar por Pix? <a href="#pix">Leia este aviso antes</a>.</p>}
+        {pixAtivo && <a class="botao ciano b" href="#pix">Prefiro doar por Pix</a>}
       </div>
       <div class="arvore" data-arvore aria-hidden="true">
         <Fragment set:html={araucaria} />
@@ -45,7 +43,7 @@ const formas = [
         </div>
         <Contato id="apoie" assunto="formas de apoiar o núcleo" />
         {!formularioAtivo && <p>O site monta a mensagem e você envia pelo {canal}.</p>}
-        <button class="botao ciano c">{formularioAtivo ? 'Avisar o núcleo' : 'Montar minha mensagem'}</button>
+        <button class="botao ciano c">Avisar o núcleo</button>
         <noscript>Este formulário precisa de JavaScript. Se preferir, escreva para @{contato.instagram} no Instagram.</noscript>
       </form>
     </div>
@@ -69,7 +67,7 @@ const formas = [
       )}
       <div class="nacional">
         <h2>Doar ao MBL nacional</h2>
-        <p>A doação é feita em mbl.org.br, por Pix, e não é para o núcleo do Paraná. Antes de confirmar, veja no app do banco o nome de quem recebe. Se tiver dúvida, não pague e pergunte a @{contato.instagram}.</p>
+        <p>A doação é feita em mbl.org.br, por Pix, e não é para o núcleo do Paraná. Antes de confirmar, veja no app do banco o nome de quem recebe. Na dúvida, não pague e pergunte a @{contato.instagram}.</p>
         <a class="botao claro" href="https://mbl.org.br/#doar" target="_blank" rel="noopener">Abrir a doação nacional<Icone nome="fora" tamanho={20} /></a>
       </div>
     </div>
@@ -157,7 +155,8 @@ const formas = [
     .texto { grid-area: 1 / 1; }
     .texto p { font-size: 1.25rem; }
     .arvore { grid-area: 1 / 2 / 3 / 3; width: min(100%, 31rem); align-self: start; position: sticky; top: 9rem; margin-block: 3rem 0; }
-    form { grid-area: 2 / 1; margin-top: 2rem; }
+    form { grid-area: 2 / 1; margin-block: 2rem 2.25rem; } /* o respiro fica aqui para a araucária descer junto até as pedras */
+    .desfaz { margin-top: 0; }
     .escolhas { grid-template-columns: repeat(3, 1fr); }
     .campos { grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
     .inteiro { grid-column: 1 / -1; }

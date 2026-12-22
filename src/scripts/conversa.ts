@@ -25,6 +25,6 @@ acao.addEventListener('click', async () => {
   if (acao.dataset.acao === 'whatsapp') return;
   const ok = await copiar(texto.value, texto);
   estado.textContent = ok
-    ? `Mensagem copiada. Agora cole na conversa com @${acao.dataset.conta} e envie. Se já enviou, pode fechar aqui.`
+    ? `Mensagem copiada. Agora cole na conversa com @${acao.dataset.conta} e envie.`
     : 'Não deu para copiar sozinho. Segure o dedo no texto acima, copie e cole na conversa.';
 });

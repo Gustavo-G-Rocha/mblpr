@@ -27,7 +27,7 @@ import { externo } from '../lib/url';
         <li class="agora">
           <h2><span>Hoje</span>Falta você</h2>
           <p>Se você mora em uma das 399 cidades do Paraná, escreva para o núcleo.</p>
-          <a class="botao" href="#entrar">Quero participar</a>
+          <a class="botao" href="#entrar" data-atalho>Quero participar</a>
         </li>
       </ol>
     </div>
@@ -54,7 +54,7 @@ import { externo } from '../lib/url';
           </p>
         </li>
         <li>
-          <h3>Assine a&nbsp;newsletter nacional</h3>
+          <h3>Assine a newsletter nacional</h3>
           <p>Análises e notícias do MBL no seu e-mail. É de graça.</p>
           <p class="links"><a class="botao claro" href="https://mbl.org.br/#newsletter" target="_blank" rel="noopener">Assinar em mbl.org.br<Icone nome="fora" tamanho={20} /></a></p>
         </li>
@@ -67,7 +67,7 @@ import { externo } from '../lib/url';
     </div>
   </section>
 
-  {pessoas.length > 0 && <section class="gente" id="porta-vozes" aria-labelledby="t-gente">
+  {pessoas.length > 0 && <section class="gente" aria-labelledby="t-gente">
     <div class="miolo">
       <h2 id="t-gente">Porta-vozes ligados ao Paraná</h2>
       <ul>
@@ -94,7 +94,10 @@ import { externo } from '../lib/url';
   import { aoMudarCidade, lerCidade } from '../scripts/cidade';
   import { abrirConversa } from '../scripts/conversa';
   aoMudarCidade((c) => { document.querySelector('[data-cidade]')!.textContent = c?.n ?? 'a sua cidade'; });
-  for (const b of document.querySelectorAll('[data-participar]')) b.addEventListener('click', () => abrirConversa(participar(lerCidade()?.n)));
+  const abrir = () => abrirConversa(participar(lerCidade()?.n));
+  document.querySelector('[data-participar]')!.addEventListener('click', abrir);
+  // quem já escolheu a cidade pula o campo: a mensagem abre direto
+  document.querySelector('[data-atalho]')!.addEventListener('click', (e) => { if (lerCidade()) { e.preventDefault(); abrir(); } });
 </script>
 <style>
   .abre { padding-block: 1.75rem 2.5rem; }
@@ -130,14 +133,14 @@ import { externo } from '../lib/url';
   .cidade { margin-top: 1.1rem; max-width: 26rem; }
 
   /* ---------- pessoas ---------- */
-  .gente { padding-block: 3.75rem; scroll-margin-top: -1rem; }
+  .gente { padding-block: 3.75rem; }
   .gente ul { list-style: none; padding: 0; display: grid; gap: 2rem; margin-top: 1.75rem; }
   .gente h3 { font-size: 1.625rem; }
   .gente p { margin-top: 0.4rem; max-width: 25.7em; }
   .gente a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 
   .partido { background: var(--kraft-claro); color: var(--rejunte); padding-block: 3.5rem; --foco: var(--rejunte); }
-  .partido h2 { font-size: clamp(1.625rem, 6.6vw, 2.75rem); }
+  .partido h2 { font-size: clamp(1.5rem, 6.6vw, 2.75rem); }
   .partido p { margin-top: 1rem; max-width: 37.3em; }
 
   @media (min-width: 62rem) {

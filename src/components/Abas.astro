@@ -19,9 +19,8 @@ const noMais = ['/movimento/', '/privacidade/'].includes(aqui);
   <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
   <h2 id="mais-titulo">Mais do MBL Paraná</h2>
   <ul class="lista">
-    <li><a href={u('/movimento/#entrar')} data-fecha><Icone nome="casa" />Como entrar no movimento</a></li>
-    {pessoas.length > 0 && <li><a href={u('/movimento/#porta-vozes')} data-fecha><Icone nome="megafone" />Porta-vozes ligados ao Paraná</a></li>}
-    <li><a href={u('/movimento/')} aria-current={aqui === '/movimento/' ? 'page' : undefined}><Icone nome="relogio" />A história do MBL</a></li>
+    <li><a href={u('/movimento/#entrar')} data-fecha><Icone nome="megafone" />Como entrar no movimento</a></li>
+    <li><a href={u('/movimento/')} aria-current={aqui === '/movimento/' ? 'page' : undefined}><Icone nome="relogio" />{pessoas.length > 0 ? 'História e porta-vozes do MBL' : 'A história do MBL'}</a></li>
     <li><a href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener"><Icone nome="instagram" />Instagram do núcleo</a></li>
     <li><a href="https://mbl.org.br/noticias" target="_blank" rel="noopener"><Icone nome="fora" />Notícias no site nacional</a></li>
     <li><a href="https://mbl.org.br/eventos" target="_blank" rel="noopener"><Icone nome="fora" />Eventos no site nacional</a></li>
@@ -59,6 +58,7 @@ const noMais = ['/movimento/', '/privacidade/'].includes(aqui);
   /* com o teclado aberto, as abas saem da frente */
   @media (pointer: coarse) {
     :global(body:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus)) .abas { translate: 0 130%; }
+    :global(html:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus)) { scroll-padding-bottom: 1rem; } /* e a página não reserva mais lugar para elas */
   }
   @media (orientation: landscape) and (max-height: 30rem) {
     .abas > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 0.35rem; font-size: 0.8125rem; }

@@ -65,7 +65,7 @@ class CampoCidade extends HTMLElement {
       const achadas = cidades ? filtrarCidades(cidades, termo, 6) : [], mais = achadas.length > 5;
       opcoes = achadas.slice(0, 5);
       const falta = cidades ? 'Nenhuma cidade do Paraná com esse nome. Confira a grafia.' : 'A lista de cidades não carregou. Confira a internet e digite de novo.';
-      lista.replaceChildren(...(opcoes.length ? opcoes.map(opcao) : [semOpcao(falta)]), ...(mais ? [semOpcao('Há mais cidades. Continue digitando.')] : []));
+      lista.replaceChildren(...(opcoes.length ? opcoes.map(opcao) : [semOpcao(falta)]), ...(mais ? [semOpcao('Há mais. Continue digitando.')] : []));
       const abriu = lista.hidden;
       lista.hidden = false;
       if (abriu) lista.scrollIntoView({ block: 'nearest' }); // perto do fim da tela, a lista abriria fora de vista

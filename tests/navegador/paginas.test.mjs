@@ -76,7 +76,7 @@ const MEXIDAS = [
   ['/', buscar('santa')], ['/mail-club/', buscar('xyz')],
   ['/', (p) => p.locator('.abas button').click(), 390],
   ['/movimento/', (p) => p.locator('[data-participar]').first().click()],
-  ['/apoie/', async (p) => { await p.getByRole('button', { name: 'Montar minha mensagem' }).click(); }],
+  ['/apoie/', async (p) => { await p.getByRole('button', { name: 'Avisar o núcleo' }).click(); }],
   ['/apoie/', async (p) => { await p.getByText('Dar carona').click(); await p.getByText('Ajudar em evento').click(); }],
 ];
 

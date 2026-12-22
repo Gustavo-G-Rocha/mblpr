@@ -85,9 +85,10 @@ const cores = [
   .peca { --tecido: #fffdf8; position: relative; width: min(100%, 24rem); justify-self: center; }
   .peca svg { width: 100%; height: auto; filter: drop-shadow(0 1.25rem 1.25rem rgb(7 28 64 / 0.28)); }
   .tecido { fill: var(--tecido); transition: fill 260ms; }
-  .sombra { fill: color-mix(in oklab, var(--tecido) 80%, var(--rejunte)); } /* o avesso da gola */
+  .sombra { fill: color-mix(in oklab, var(--tecido) 80%, var(--rejunte)); transition: fill 260ms; } /* o avesso da gola */
   .gola, .dobra { fill: none; stroke: rgb(7 28 64 / 0.2); stroke-width: 3; stroke-linecap: round; }
   .dobra { stroke-width: 7; stroke: rgb(7 28 64 / 0.06); }
+  .peca[data-escura] .sombra { fill: color-mix(in oklab, var(--tecido) 70%, #000); }
   .peca[data-escura] .gola { stroke: rgb(255 253 248 / 0.28); }
   .peca[data-escura] .dobra { stroke: rgb(255 253 248 / 0.07); }
   .peca img { position: absolute; left: 50%; top: 27%; width: 42%; height: 39%; object-fit: contain; translate: -50% 0; }

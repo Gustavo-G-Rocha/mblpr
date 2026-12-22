@@ -23,7 +23,7 @@ test('escolher a cidade pelo teclado e levar a escolha para as outras páginas',
   await p.keyboard.press('Tab');
   assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Pular para o conteúdo');
   await p.locator('#cidade-inicio').fill('mar');
-  await p.getByText('Há mais cidades. Continue digitando.').waitFor();
+  await p.getByText('Há mais. Continue digitando.').waitFor();
   assert.match(await p.getByRole('option').first().innerText(), /^Maringá/);
   await p.locator('#cidade-inicio').fill('');
   await p.locator('#cidade-inicio').pressSequentially('sao jose');
@@ -179,6 +179,14 @@ test('em O movimento a mensagem leva a cidade, e no celular o primeiro toque for
   await p.locator('#conversa').waitFor({ state: 'hidden' });
   await escrever.click();
   assert.equal(await mensagem(p), 'Sou de Guarapuava e posso ajudar no sábado.');
+  await p.locator('#conversa [data-fecha]').click();
+  await p.getByRole('link', { name: 'Quero participar' }).click();
+  assert.ok(await p.locator('#conversa').isVisible(), 'quem já escolheu a cidade vai direto para a mensagem');
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
+  await p.getByRole('link', { name: 'Quero participar' }).click();
+  await alcancavel(p, '#cidade-movimento');
+  assert.ok(await p.locator('#conversa').isHidden(), 'quem não escolheu vai para o campo');
   assert.deepEqual(p.erros, []);
   await p.fechar();
 });

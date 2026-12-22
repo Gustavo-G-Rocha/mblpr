@@ -13,9 +13,9 @@ for (const arquivo of ['dist/index.html', 'dist/404.html', 'dist/.nojekyll']) {
   if (!existsSync(arquivo)) { console.error(`Falta ${arquivo}. Rode npm run build antes.`); process.exit(1); }
 }
 // com domínio próprio o GitHub serve o site na raiz, e um site montado para /mblpr abriria lá sem links nem imagens
-const dominio = existsSync('dist/CNAME') && readFileSync('dist/CNAME', 'utf8').trim();
+const dominio = existsSync('dist/CNAME') && readFileSync('dist/CNAME', 'utf8').trim().toLowerCase();
 if (dominio && !readFileSync('dist/index.html', 'utf8').includes(`"https://${dominio}/`)) {
-  console.error(`O site foi montado para outro endereço. Rode de novo com SITE_URL=https://${dominio}`);
+  console.error(`O site foi montado para outro endereço. Rode de novo com SITE_URL=https://${dominio} (no PowerShell: $env:SITE_URL='https://${dominio}'; npm run publicar).`);
   process.exit(1);
 }
 

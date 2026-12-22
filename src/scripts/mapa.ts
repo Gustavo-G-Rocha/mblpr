@@ -85,6 +85,10 @@ addEventListener('scroll', () => { rolou = performance.now(); }, { passive: true
 mapa.addEventListener('touchmove', (e) => {
   if (e.cancelable && e.touches.length === 1 && segurou()) e.preventDefault(); // quem está mirando não rola a página
 }, { passive: false });
+// só o primeiro dedo conta: o segundo é pinça
+for (const tipo of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave'] as const) {
+  mapa.addEventListener(tipo, (e) => { if (!e.isPrimary) e.stopImmediatePropagation(); });
+}
 mapa.addEventListener('pointerdown', (e) => {
   parado = true;
   mirou = false;

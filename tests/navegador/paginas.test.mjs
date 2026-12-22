@@ -104,6 +104,20 @@ test('as animações de rolagem funcionam no site publicado e terminam no fim da
   });
 });
 
+test('na troca de página, o envelope passa por baixo da barra que fica presa na tela', async () => {
+  await emLotes([[390, 'abas', '.abas'], [1366, 'cabecalho', 'header nav']], async ([largura, barra, menu]) => {
+    const p = await t.abrir('/', { largura, movimento: 'no-preference' });
+    await p.addInitScript(() => addEventListener('pagereveal', (e) => e.viewTransition?.ready.then(() => {
+      const altura = (peca) => Number(getComputedStyle(document.documentElement, `::view-transition-group(${peca})`).zIndex) || 0;
+      window.camadas = { abas: altura('abas'), cabecalho: altura('cabecalho'), envelope: altura('envelope') };
+    })));
+    await p.locator(menu).getByText('Mail Club', { exact: true }).click();
+    const camadas = await (await p.waitForFunction(() => window.camadas)).jsonValue();
+    assert.ok(camadas[barra] > camadas.envelope, `${barra}: ${JSON.stringify(camadas)}`);
+    await p.fechar();
+  });
+});
+
 test('quem pede menos movimento recebe a página pronta e parada', async () => {
   const p = await t.abrir('/', { movimento: 'reduce' });
   await p.waitForTimeout(2200); // o convite do mapa começaria em 1,7 s

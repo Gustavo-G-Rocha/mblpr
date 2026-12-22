@@ -106,9 +106,8 @@ const destaques = pegar([
     cheio.hidden = !cidade;
     area.querySelector('[data-cidade]')!.textContent = cidade?.n ?? '';
   });
-  // em tela baixa a resposta nasce atrás das abas: traz os botões para a vista, depois que o teclado do celular descer
-  const teclado = () => matchMedia('(pointer: coarse)').matches && document.activeElement?.matches('input');
-  aoEscolherCidade(() => setTimeout(() => cheio.scrollIntoView({ block: 'nearest' }), teclado() ? 400 : 0));
+  // em tela baixa a resposta nasce atrás das abas: traz os botões para a vista. No celular, só depois de a pedra pousar e o teclado descer
+  aoEscolherCidade(() => setTimeout(() => cheio.scrollIntoView({ block: 'nearest' }), matchMedia('(pointer: coarse)').matches ? 400 : 0));
   area.querySelector('[data-participar]')!.addEventListener('click', () => abrirConversa(participar(lerCidade()?.n)));
   area.querySelector('[data-apagar]')!.addEventListener('click', () => {
     guardarCidade(null);
@@ -122,7 +121,7 @@ const destaques = pegar([
   .friso { margin-top: 2.75rem; }
   .abre .miolo { display: grid; }
   .abre .texto > p { margin-block: 0.9rem 1.4rem; max-width: 34ch; }
-  .chao-mapa { margin: 1.75rem calc(-1 * var(--respiro) + 0.35rem) 0; }
+  .chao-mapa { margin: 1.75rem calc(-1 * var(--lado) + max(0.35rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))) 0; } /* quase até a borda, sem entrar no recorte do iPhone */
   .resultado { margin-top: 1rem; }
   .resultado [data-vazio]:focus { outline: none; }
   .resultado [data-vazio]:focus-visible { outline: 3px solid var(--foco); }

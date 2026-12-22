@@ -20,7 +20,7 @@ import Icone from './Icone.astro';
   const folha = document.querySelector<HTMLDialogElement>('#historia')!;
   const previa = folha.querySelector<HTMLImageElement>('[data-previa]')!, estado = folha.querySelector('[data-estado]')!;
   const enviar = folha.querySelector<HTMLButtonElement>('[data-enviar]')!, baixar = folha.querySelector<HTMLAnchorElement>('[data-baixar]')!;
-  // o navegador de dentro do Instagram no Android não compartilha nem baixa arquivo, e não há recurso que diga isso antes de falhar
+  // o navegador de dentro do Instagram e do Facebook no Android não compartilha nem baixa arquivo, e não há recurso que diga isso antes de falhar
   const PRESO = /Instagram|; wv\)/.test(navigator.userAgent), APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
   let arquivo: File | undefined;
 
@@ -40,7 +40,7 @@ import Icone from './Icone.astro';
       enviar.hidden = !navigator.canShare?.({ files: [arquivo] });
       previa.hidden = baixar.hidden = false;
       estado.textContent = enviar.hidden && PRESO
-        ? 'Dentro do Instagram a imagem pode não baixar. Toque nos três pontos, escolha abrir no navegador e faça de lá.'
+        ? 'Aqui dentro do aplicativo a imagem pode não baixar. Toque nos três pontos, escolha abrir no navegador e faça de lá.'
         : 'Se o botão não responder, segure o dedo na imagem e escolha salvar.';
     } catch {
       previa.hidden = enviar.hidden = baixar.hidden = true;
@@ -50,7 +50,7 @@ import Icone from './Icone.astro';
     folha.showModal();
   });
   enviar.addEventListener('click', async () => {
-    // no iPhone, o texto junto pode fazer a imagem se perder no caminho (WebKit 244408 e 251500): lá vai só a imagem
+    // no iPhone, o texto junto pode fazer a imagem se perder no caminho (WebKit 251500): lá vai só a imagem
     const texto = APPLE ? {} : { text: `Paranaense de ${lerCidade()?.n}. E você, é de onde? ${location.origin}${u('/')}` };
     try {
       await navigator.share({ files: [arquivo!], ...texto });

@@ -24,9 +24,8 @@
   --titulo: 'Special Gothic Expanded One', 'Titulo Reserva', sans-serif;
   --texto: 'Figtree', 'Texto Reserva', system-ui, sans-serif;
 
-  --respiro: clamp(1.25rem, 5vw, 4.5rem);
-  /* com o celular deitado, o recorte da câmera pode ser maior que o respiro */
-  --lado: max(var(--respiro), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  /* margem lateral; com o celular deitado, o recorte da câmera pode ser maior que ela */
+  --lado: max(clamp(1.25rem, 5vw, 4.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --largura: 80rem;
   --abas: 4.25rem;
   --base-segura: env(safe-area-inset-bottom, 0px);
@@ -205,6 +204,11 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 /* peças que atravessam de uma página para outra: a pedra acesa das abas, o envelope e a araucária */
 ::view-transition-group(aba-ativa), ::view-transition-group(envelope), ::view-transition-group(araucaria) { animation-duration: 420ms; animation-timing-function: var(--sai); }
 ::view-transition-old(aba-ativa), ::view-transition-new(aba-ativa) { animation-duration: 160ms; height: 100%; }
+/* sem par do outro lado, a peça some ou aparece no tempo da página */
+::view-transition-old(envelope):only-child, ::view-transition-new(envelope):only-child, ::view-transition-old(araucaria):only-child, ::view-transition-new(araucaria):only-child { animation-duration: 180ms; }
+/* o que atravessa passa por baixo das barras fixas, como na página */
+::view-transition-group(abas), ::view-transition-group(cabecalho) { z-index: 1; }
+::view-transition-group(aba-ativa) { z-index: 2; }
 
 @media (min-width: 62rem) {
   .folha { inset: 0; margin: auto; height: fit-content; padding-bottom: 1.75rem; translate: 0 2rem; opacity: 0; clip-path: polygon(0 6px, 40% 0, 100% 8px, calc(100% - 5px) 100%, 55% calc(100% - 5px), 6px 100%); transition-property: translate, opacity, overlay, display; }

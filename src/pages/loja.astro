@@ -68,7 +68,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
 </script>
 <style>
   .topo { padding-block: 1.25rem 1.5rem; }
-  .topo p { margin-top: 0.75rem; max-width: 44ch; }
+  .topo p { margin-top: 0.75rem; max-width: 28.3em; }
 
   .trilho { position: sticky; top: 0; z-index: 10; background: var(--rejunte); color: var(--calcario); padding-top: env(safe-area-inset-top, 0px); }
   .trilho ul { position: relative; display: flex; gap: 0.25rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; margin-inline: 0; width: auto; padding: 0.5rem calc(var(--lado) - 0.9rem); overscroll-behavior-x: contain; }
@@ -85,11 +85,11 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   .secao h2 { margin-bottom: 1.25rem; }
 
   .parana { background: var(--ciano); color: var(--rejunte); padding-block: 3rem 3.5rem; --foco: var(--rejunte); }
-  .parana p { margin-block: 0.9rem 1.5rem; max-width: 44ch; }
+  .parana p { margin-block: 0.9rem 1.5rem; max-width: 28.3em; }
 
   .oficial { padding-block: 3rem 3.75rem; }
   .oficial .miolo { display: grid; gap: 1.25rem; justify-items: start; }
-  .oficial p { max-width: 52ch; }
+  .oficial p { max-width: 33.4em; }
 
   /* tela muito baixa (celular deitado, zoom alto): o trilho rola junto e sobra lugar para as peças */
   @media (max-height: 30rem) {

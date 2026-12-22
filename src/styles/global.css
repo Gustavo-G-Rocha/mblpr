@@ -2,9 +2,9 @@
 /* ---------- fontes livres (SIL OFL), hospedadas aqui; licenças em public/licencas ---------- */
 @font-face { font-family: 'Special Gothic Expanded One'; src: url('../fontes/special-gothic-expanded-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Figtree'; src: url('../fontes/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
-/* Reservas com a mesma largura e altura, para o texto não pular quando a fonte chega. */
+/* Reservas com a mesma largura e altura, para o texto não pular quando a fonte chega. Pelo mesmo motivo, a largura dos textos é em em: 1ch muda com a fonte. */
 @font-face { font-family: 'Titulo Reserva'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'); size-adjust: 120.7%; ascent-override: 83.7%; descent-override: 24.9%; line-gap-override: 0%; }
-@font-face { font-family: 'Texto Reserva'; src: local('Arial'), local('ArialMT'), local('Roboto'); size-adjust: 99.2%; ascent-override: 95.7%; descent-override: 25.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Texto Reserva'; src: local('Arial'), local('ArialMT'), local('Roboto'); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
 
 /* ---------- cores: as quatro primeiras vêm da marca do MBL ---------- */
 :root {

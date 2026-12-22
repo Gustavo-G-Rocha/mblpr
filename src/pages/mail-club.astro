@@ -138,13 +138,13 @@ const perguntas = [
   /* ---------- abertura ---------- */
   .abre { background: var(--kraft); color: var(--rejunte); overflow: clip; --foco: var(--rejunte); }
   .abre .miolo { display: grid; padding-top: 1.75rem; }
-  .texto p { margin-block: 1rem 1.5rem; max-width: 42ch; }
+  .texto p { margin-block: 1rem 1.5rem; max-width: 27em; }
   figure { position: relative; margin-top: 2.5rem; margin-bottom: -2.5rem; }
   figcaption { position: absolute; right: 0; top: -1.6rem; font-size: 0.8125rem; }
 
   /* ---------- lista: o formulário é o envelope ---------- */
   .lista { position: relative; padding-block: 3.5rem 4rem; scroll-margin-top: -1rem; }
-  .chamada p { margin-top: 0.8rem; max-width: 38ch; }
+  .chamada p { margin-top: 0.8rem; max-width: 24.4em; }
   form { display: grid; gap: 1.75rem; margin-top: 1.75rem; justify-items: start; }
   .envelope { position: relative; z-index: 1; /* a lista de cidades passa por cima das pedras */ width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
   .papel { position: relative; background: var(--papel); color: var(--marinho); padding: 1rem 1rem 1.5rem; --foco: var(--gralha); }
@@ -168,7 +168,7 @@ const perguntas = [
   .passos li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; font: 400 1.5rem/1 var(--titulo); color: var(--calcario); background: var(--marinho); clip-path: var(--corte-a); }
   .passos li:nth-child(2)::before { clip-path: var(--corte-b); }
   .passos li:nth-child(3)::before { clip-path: var(--corte-c); background: var(--ciano); color: var(--rejunte); }
-  .passos p { margin-top: 0.25rem; max-width: 40ch; }
+  .passos p { margin-top: 0.25rem; max-width: 25.7em; }
   .situacao { margin-top: 2.75rem; border-top: 2px solid var(--marinho); }
   .situacao div { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 0.9rem; border-bottom: 1px solid rgb(11 42 92 / 0.25); }
   .situacao dt { font-weight: 700; }
@@ -193,7 +193,7 @@ const perguntas = [
   /* cruz que vira traço */
   summary::after { content: ''; flex: none; width: 1.125rem; height: 1.125rem; background: linear-gradient(currentColor 0 0) 50% 50% / 100% 3px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 3px 100% no-repeat; transition: background-size 180ms; }
   details[open] summary::after { background-size: 100% 3px, 3px 0; }
-  details p { padding-bottom: 1.25rem; max-width: 58ch; }
+  details p { padding-bottom: 1.25rem; max-width: 37.3em; }
   details::details-content { height: 0; overflow: clip; transition: height 220ms var(--sai), content-visibility 220ms allow-discrete; }
   details[open]::details-content { height: auto; }
 

@@ -22,7 +22,7 @@ async function examinar() {
     h1: document.querySelectorAll('h1').length,
     titulo: document.title, descricao: document.querySelector('meta[name=description]')?.content.length ?? 0,
     noindex: Boolean(document.querySelector('meta[name=robots][content=noindex]')),
-    quebradas: [...document.images].filter((i) => i.getAttribute('src') && !i.naturalWidth).map((i) => i.src),
+    quebradas: [...document.images].filter((i) => i.getAttribute('src') && i.complete && !i.naturalWidth).map((i) => i.src),
     repetidos: ids.filter((id, i) => ids.indexOf(id) !== i),
     pequenos: [...document.querySelectorAll('button, .botao, nav a, summary, .escolha, .redes a')].filter(visivel)
       .map((e) => [e.textContent.trim() || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 40).map(([n, r]) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`),

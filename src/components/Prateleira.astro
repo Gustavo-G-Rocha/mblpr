@@ -22,7 +22,7 @@ const itens = destaques(catalogo);
   olho.observe(lista);
 </script>
 <style is:global>
-  .prateleira {
+  ul.prateleira { /* o ul ganha do ul[class] geral, que zera a margem */
     --margem: max(var(--lado), (100% - var(--largura)) / 2); /* começa alinhada ao título também em tela larga */
     display: grid; grid-template-columns: repeat(var(--n), max-content) var(--lado); grid-template-rows: auto auto; column-gap: 1.75rem;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--marinho) transparent;
@@ -30,7 +30,7 @@ const itens = destaques(catalogo);
   }
   /* no toque a barra some; com o mouse, ela é o único jeito de ver que há mais peças ao lado */
   @media (pointer: coarse) {
-    .prateleira { scrollbar-width: none; }
+    ul.prateleira { scrollbar-width: none; }
     .prateleira::-webkit-scrollbar { display: none; }
   }
   .prateleira::before {
@@ -40,12 +40,12 @@ const itens = destaques(catalogo);
   }
   .prateleira li { grid-area: 1 / var(--i) / 3 / auto; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
   .prateleira a { grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; justify-items: start; text-decoration: none; }
-  .prateleira .peca { z-index: 1; object-fit: cover; width: var(--l); aspect-ratio: 1; background: var(--cor); align-self: end; margin-bottom: 1rem; transition: transform 160ms var(--sai); }
+  .prateleira .peca { z-index: 1; object-fit: cover; width: var(--l); height: auto; aspect-ratio: 1; background: var(--cor); align-self: end; margin-bottom: 1rem; transition: transform 160ms var(--sai); }
   .prateleira a:active .peca { transform: scale(0.97); transform-origin: 50% 100%; }
   .prateleira .texto { display: grid; align-content: start; gap: 0.15rem; padding-block: 0.9rem 0.25rem; max-width: 12rem; }
   .prateleira .nome { font-weight: 700; line-height: 1.25; }
   @media (min-width: 62rem) {
-    .prateleira { column-gap: 2.75rem; }
+    ul.prateleira { column-gap: 2.75rem; }
     .prateleira .peca { width: calc(var(--l) * 1.35); }
   }
   @media (hover: hover) and (pointer: fine) {

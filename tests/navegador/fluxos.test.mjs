@@ -128,6 +128,7 @@ test('no mapa, rolar a página não escolhe cidade; segurar, mirar e soltar esco
   const antes = await p.evaluate(() => scrollY), [x, y] = await centro('Guarapuava');
   await dedo('touchStart', [x, y]);
   for (let i = 1; i <= 8; i++) await dedo('touchMove', [x, y - 15 * i]);
+  await p.waitForTimeout(250); // o dedo para antes de sair: sem isso a página segue por inércia e o próximo toque só freia
   await dedo('touchEnd');
   assert.ok((await p.evaluate(() => scrollY)) > antes + 40, 'a página rola com o dedo sobre o mapa');
   assert.equal(await guardada(p), null);
@@ -322,6 +323,16 @@ test('loja: escolher tamanho, somar no carrinho, ver o frete e mandar o pedido',
   assert.deepEqual(p.fora, [], 'nada sai do aparelho');
   assert.deepEqual(p.erros, []);
   await p.fechar();
+});
+
+test('a prateleira do início começa alinhada ao título, com as fotos quadradas', async () => {
+  for (const largura of [390, 1366]) {
+    const p = await t.abrir('/', { largura });
+    const r = await p.evaluate(() => { const c = (s) => document.querySelector(s).getBoundingClientRect(), f = c('.prateleira .peca'); return { peca: f.x, titulo: c('[data-prateleira]').x + parseFloat(getComputedStyle(document.querySelector('.miolo')).marginLeft), l: f.width, a: f.height }; });
+    assert.ok(r.peca > 10 && Math.abs(r.peca - r.titulo) < 2, `${largura}: peça em ${r.peca}, título em ${r.titulo}`);
+    assert.ok(Math.abs(r.l - r.a) < 1, `${largura}: foto de ${r.l}x${r.a}`);
+    await p.fechar();
+  }
 });
 
 test('o destaque do início abre a peça na loja, e a estampa vira mensagem', async () => {

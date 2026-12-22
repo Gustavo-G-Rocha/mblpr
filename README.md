@@ -12,7 +12,7 @@ Tudo fica em [`src/config/site.ts`](src/config/site.ts). O que está vazio não 
 
 | O quê | Campos | Enquanto está vazio |
 | --- | --- | --- |
-| Aprovação da coordenação | `site.aprovado` | Buscadores não mostram o site e o rodapé diz que é versão de teste |
+| Aprovação da coordenação | `site.aprovado` | Buscadores não mostram o site; o topo e o rodapé dizem que é versão de teste |
 | Pix | `pix.chave`, `titular`, `cnpj`, `cidade` | A página Apoie diz que o Pix ainda não está ativo |
 | WhatsApp | `contato.whatsapp` | As mensagens saem pelo Instagram |
 | Formulários em planilha | `contato.formulario`, `responsavel`, `contatoPrivacidade` | Nada é gravado: a pessoa recebe a mensagem pronta e envia ela mesma |

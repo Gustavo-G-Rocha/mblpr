@@ -1,7 +1,8 @@
 // O que a pessoa faz no site, do jeito que ele está hoje: sem Pix, sem WhatsApp e sem planilha.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { preparar } from './apoio.mjs';
+import { emLotes, preparar } from './apoio.mjs';
 
 const t = preparar();
 const CASCAVEL = { c: 4104808, n: 'Cascavel', r: 45 };
@@ -36,6 +37,35 @@ test('escolher a cidade pelo teclado e levar a escolha para as outras páginas',
   assert.equal(await p.locator('[data-volta]').first().textContent(), nome.toLocaleUpperCase('pt-BR'));
   assert.deepEqual(p.erros, []);
   await p.fechar();
+});
+
+test('a lista de cidades abre inteira à vista e por cima de tudo', async () => {
+  await emLotes([360, 1024].flatMap((largura) => ['/', '/mail-club/', '/apoie/'].map((rota) => [rota, largura])), async ([rota, largura]) => {
+    const p = await t.abrir(rota, { largura, altura: 740 });
+    await p.locator('campo-cidade input').fill('Santa');
+    await p.getByRole('option').nth(4).waitFor();
+    await p.waitForFunction(() => [...document.querySelectorAll('[role="option"]')].every((li) => {
+      const r = li.getBoundingClientRect();
+      return li.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    })).catch(() => assert.fail(`${rota} em ${largura}px: há cidade coberta ou fora da tela`));
+    await p.fechar();
+  }, 3);
+});
+
+test('nenhum dos 399 nomes de cidade sai cortado no envelope do Mail Club', async () => {
+  const cidades = JSON.parse(await readFile(new URL('../../src/data/cidades.json', import.meta.url), 'utf8')).map(([c, n, r]) => ({ c, n, r }));
+  await emLotes([320, 360, 1024, 1366], async (largura) => {
+    const p = await t.abrir('/mail-club/', { largura });
+    const cortados = await p.evaluate((cidades) => {
+      const campo = document.querySelector('#cidade-lista');
+      return cidades.filter((detail) => {
+        document.dispatchEvent(new CustomEvent('mblpr:cidade', { detail }));
+        return campo.value !== detail.n || campo.scrollWidth > campo.clientWidth;
+      }).map((c) => c.n);
+    }, cidades);
+    assert.deepEqual(cortados, [], `em ${largura}px`);
+    await p.fechar();
+  });
 });
 
 test('tocar numa pedra do mapa em tela baixa deixa os botões à vista', async () => {

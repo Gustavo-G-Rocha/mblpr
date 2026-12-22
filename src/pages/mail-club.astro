@@ -145,16 +145,19 @@ const perguntas = [
   .lista { position: relative; padding-block: 3.5rem 4rem; scroll-margin-top: -1rem; }
   .chamada p { margin-top: 0.8rem; max-width: 38ch; }
   form { display: grid; gap: 1.75rem; margin-top: 1.75rem; justify-items: start; }
-  .envelope { width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
+  .envelope { position: relative; z-index: 1; /* a lista de cidades passa por cima das pedras */ width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
   .papel { position: relative; background: var(--papel); color: var(--marinho); padding: 1rem 1rem 1.5rem; --foco: var(--gralha); }
   .remetente { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9375rem; }
   .canto { width: 5.5rem; margin: -1.4rem 0 0.75rem auto; }
-  .campos { display: grid; gap: 1rem; }
+  .campos { display: grid; gap: 1rem; container-type: inline-size; }
   /* linhas de endereço no lugar das caixas */
   .campos :global(input) { background: transparent !important; border-width: 0 0 2px !important; border-color: var(--marinho) !important; border-radius: 0 !important; font: 400 1.25rem/1.2 var(--titulo) !important; letter-spacing: -0.01em; }
   .campos .campo > input { padding-inline: 0.25rem; }
   .campos :global(.lupa) { display: none !important; }
-  .campos :global(.caixa input) { padding-left: 0.25rem !important; font-size: clamp(1rem, calc((100vw - 9rem) / (var(--n, 1) * 0.66)), 1.25rem) !important; }
+  /* o nome da cidade usa a linha inteira: o botão de limpar sobe para a altura do rótulo */
+  .campos :global(.caixa input) { padding-inline: 0.25rem !important; font-size: clamp(1rem, calc((100cqw - 0.75rem) / (var(--n, 1) * 0.66)), var(--maior, 1.25rem)) !important; }
+  .campos :global(input.justo) { font-family: var(--texto) !important; font-weight: 700 !important; letter-spacing: -0.025em; }
+  .campos :global(.limpar) { top: 0; translate: 0 -100%; }
   .campos :global(input:focus-visible) { outline: none; border-color: var(--gralha) !important; box-shadow: 0 3px 0 var(--ciano); }
 
   /* ---------- como funciona ---------- */
@@ -208,9 +211,8 @@ const perguntas = [
     .envelope { grid-area: 1 / 1 / -1 / 2; align-self: start; margin-top: 0; padding: 1.1rem; }
     .papel { padding: 1.75rem 2rem 2.75rem; display: grid; }
     .canto { width: 9rem; margin: -2.4rem 0 0; justify-self: end; }
-    .campos { margin-top: -2.5rem; margin-left: 14%; width: 62%; }
+    .campos { margin-top: -2.5rem; margin-left: clamp(0rem, 24vw - 15.5rem, 5rem); max-width: 22rem; --maior: 1.5rem; }
     .campos :global(input) { font-size: 1.5rem !important; }
-    .campos :global(.caixa input) { font-size: clamp(1rem, calc(18.5rem / (var(--n, 1) * 0.66)), 1.5rem) !important; }
     .como, .selos, .duvidas { padding-block: 6rem; }
     .passos { grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 3rem; }
     .passos li { padding: 5rem 0 0; }

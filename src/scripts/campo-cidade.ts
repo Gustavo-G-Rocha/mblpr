@@ -12,7 +12,14 @@ class CampoCidade extends HTMLElement {
     let opcoes: CidadeNoMapa[] = [];
     let ativa = -1;
 
-    const medir = () => campo.style.setProperty('--n', String(campo.value.length || 1)); // o envelope do Mail Club ajusta a letra ao tamanho do nome
+    // o envelope do Mail Club ajusta a letra ao tamanho do nome; se nem assim couber, troca pela letra mais estreita
+    const medir = () => {
+      campo.style.setProperty('--n', String(campo.value.length || 1));
+      campo.classList.remove('justo');
+      campo.classList.toggle('justo', campo.scrollWidth > campo.clientWidth);
+    };
+    void document.fonts.ready.then(medir);
+    addEventListener('resize', medir);
 
     const marcar = (i: number) => {
       ativa = i;
@@ -52,7 +59,9 @@ class CampoCidade extends HTMLElement {
         li.append(nome, onde);
         return li;
       }) : [Object.assign(document.createElement('li'), { className: 'nada', textContent: 'Nenhuma cidade do Paraná com esse nome. Confira a grafia.' })]));
+      const abriu = lista.hidden;
       lista.hidden = false;
+      if (abriu) lista.scrollIntoView({ block: 'nearest' }); // perto do fim da tela, a lista abriria fora de vista
       campo.setAttribute('aria-expanded', String(opcoes.length > 0));
       marcar(opcoes.length ? 0 : -1);
       aviso.textContent = opcoes.length ? `${opcoes.length} ${opcoes.length === 1 ? 'cidade encontrada' : 'cidades encontradas'}.` : 'Nenhuma cidade encontrada.';
@@ -68,7 +77,7 @@ class CampoCidade extends HTMLElement {
       void carregarCidades();
       if (campo.value) campo.select();
       // com o teclado aberto sobra pouca tela: leva o campo para o topo
-      if (matchMedia('(pointer: coarse)').matches) setTimeout(() => this.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
+      if (matchMedia('(pointer: coarse)').matches) setTimeout(() => this.scrollIntoView({ block: 'start' }), 120);
     });
     campo.addEventListener('input', () => void buscar());
     campo.addEventListener('blur', () => {

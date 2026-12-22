@@ -58,5 +58,9 @@ const noMais = ['/movimento/', '/privacidade/'].includes(aqui);
   @media (pointer: coarse) {
     :global(body:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus)) .abas { translate: 0 130%; }
   }
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .abas > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 0.35rem; font-size: 0.8125rem; }
+    .abas > * > span { width: 2.75rem; height: 1.875rem; }
+  }
   @media (min-width: 62rem) { .abas { display: none; } }
 </style>

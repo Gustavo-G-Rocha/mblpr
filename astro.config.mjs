@@ -12,7 +12,7 @@ export default defineConfig({
   base: endereco.pathname,
   trailingSlash: 'always',
   integrations: [sitemap({ filter: (pagina) => !pagina.includes('/404') })],
-  build: { inlineStylesheets: 'auto' },
+  build: { inlineStylesheets: 'always' }, // o CSS vai dentro da página: uma espera a menos antes de aparecer algo no 4G
   devToolbar: { enabled: false },
   // Sem este alvo, o minificador põe animation-timeline dentro de animation. Nenhum navegador aceita, e as animações de rolagem somem do site publicado.
   vite: {

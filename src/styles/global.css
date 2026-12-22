@@ -39,6 +39,9 @@
   color-scheme: light;
 }
 
+/* celular deitado: abas mais baixas, com o nome ao lado do ícone */
+@media (orientation: landscape) and (max-height: 30rem) { :root { --abas: 3.25rem; } }
+
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 
@@ -59,7 +62,7 @@ body {
 }
 
 h1, h2, h3, .titulo { font-family: var(--titulo); font-weight: 400; font-synthesis: none; letter-spacing: -0.02em; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 11.4vw, 5.25rem); line-height: 0.98; }
+h1 { font-size: clamp(2.5rem, min(11.4vw, 17vh), 5.25rem); line-height: 0.98; }
 h2 { font-size: clamp(1.875rem, 8vw, 3.5rem); line-height: 1.02; }
 h3 { font-size: 1.1875rem; line-height: 1.16; letter-spacing: -0.01em; }
 p, li { text-wrap: pretty; }
@@ -210,6 +213,6 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition: none !important; scroll-behavior: auto !important; }
   @view-transition { navigation: none; }
 }

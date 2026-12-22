@@ -61,17 +61,17 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
       const a = links.get(e.target.id)!;
       if (!e.isIntersecting) { a.removeAttribute('aria-current'); continue; }
       a.setAttribute('aria-current', 'true');
-      trilho.scrollTo({ left: a.offsetLeft - trilho.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+      trilho.scrollTo({ left: a.offsetLeft - trilho.clientWidth / 2 + a.offsetWidth / 2 });
     }
   }, { rootMargin: '-30% 0px -69% 0px' });
   for (const id of links.keys()) olho.observe(document.getElementById(id)!);
 </script>
 <style>
   .topo { padding-block: 1.25rem 1.5rem; }
-  .topo p { margin-top: 0.75rem; max-width: 34ch; }
+  .topo p { margin-top: 0.75rem; max-width: 44ch; }
 
   .trilho { position: sticky; top: 0; z-index: 10; background: var(--rejunte); color: var(--calcario); padding-top: env(safe-area-inset-top, 0px); }
-  .trilho ul { position: relative; display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; margin-inline: 0; width: auto; padding: 0.5rem calc(var(--lado) - 0.9rem); overscroll-behavior-x: contain; }
+  .trilho ul { position: relative; display: flex; gap: 0.25rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; margin-inline: 0; width: auto; padding: 0.5rem calc(var(--lado) - 0.9rem); overscroll-behavior-x: contain; }
   .trilho ul::-webkit-scrollbar { display: none; }
   .trilho a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
   .trilho a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ciano); clip-path: var(--corte-b); opacity: 0; transform: scale(0.9); transition: opacity 160ms, transform 160ms var(--sai); }

@@ -1,7 +1,7 @@
 // Textos adaptados de mbl.org.br, conferidos em 21/12/2026. Fatos do Paraná trazem a fonte.
 
 export const redesNacionais = [
-  { nome: 'YouTube', icone: 'youtube', link: 'https://www.youtube.com/@MBLiveTV/' },
+  { nome: 'YouTube', icone: 'youtube', link: 'https://www.youtube.com/@mblivre' },
   { nome: 'Instagram', icone: 'instagram', link: 'https://www.instagram.com/mblivre/' },
   { nome: 'X', icone: 'x', link: 'https://x.com/MBLivre' },
   { nome: 'Facebook', icone: 'facebook', link: 'https://www.facebook.com/mblivre' },

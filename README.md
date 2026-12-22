@@ -45,7 +45,7 @@ npm run dev
 | `npm run dev` | Abre o site em desenvolvimento |
 | `npm run build` | Monta a versão final em `dist/` |
 | `npm test` | Testa Pix, busca de cidade, mensagens, vitrine e planilha |
-| `npm run test:site` | Testa o site montado no Chrome: telas, acessibilidade, formulários, Pix e animações |
+| `npm run test:site` | Testa o site montado no Chrome: telas, acessibilidade, formulários, Pix e animações. Se houver Firefox instalado, compara os dois |
 | `npm run typecheck` | Confere os tipos |
 | `npm run loja` | Atualiza produtos, preços e fotos a partir da loja oficial |
 | `npm run arte` | Redesenha as ilustrações e o mapa |

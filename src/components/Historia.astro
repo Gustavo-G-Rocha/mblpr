@@ -1,0 +1,57 @@
+---
+import Icone from './Icone.astro';
+---
+<dialog class="folha" id="historia" aria-labelledby="historia-titulo">
+  <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+  <h2 id="historia-titulo">Sua pedra no story</h2>
+  <img data-previa alt="" width="1080" height="1920" />
+  <div class="acoes">
+    <button type="button" class="botao ciano" data-enviar hidden><Icone nome="enviar" />Compartilhar</button>
+    <a class="botao b" data-baixar><Icone nome="baixar" />Baixar</a>
+  </div>
+  <p class="estado" role="status" data-estado></p>
+</dialog>
+<script>
+  import { u } from '../lib/url';
+  import { lerCidade } from '../scripts/cidade';
+  import '../scripts/folhas';
+
+  const folha = document.querySelector<HTMLDialogElement>('#historia')!;
+  const previa = folha.querySelector<HTMLImageElement>('[data-previa]')!, estado = folha.querySelector('[data-estado]')!;
+  const enviar = folha.querySelector<HTMLButtonElement>('[data-enviar]')!, baixar = folha.querySelector<HTMLAnchorElement>('[data-baixar]')!;
+  let arquivo: File | undefined;
+
+  document.addEventListener('click', async (e) => {
+    const botao = (e.target as Element).closest<HTMLButtonElement>('[data-compartilhar]');
+    const cidade = lerCidade();
+    if (!botao || !cidade) return;
+    botao.disabled = true;
+    try {
+      const { desenharHistoria } = await import('../scripts/historia');
+      const imagem = await desenharHistoria(cidade, document.querySelector<SVGSVGElement>('[data-mapa] svg')!);
+      const nome = `mbl-parana-${cidade.n.normalize('NFD').replace(/[^a-zA-Z ]/g, '').trim().replace(/ +/g, '-').toLowerCase()}.jpg`;
+      arquivo = new File([imagem], nome, { type: imagem.type });
+      if (previa.src) URL.revokeObjectURL(previa.src);
+      previa.src = baixar.href = URL.createObjectURL(imagem);
+      previa.alt = `Imagem para story com o texto Paranaense de ${cidade.n} e a cidade acesa no mapa do Paraná.`;
+      baixar.download = nome;
+      enviar.hidden = !navigator.canShare?.({ files: [arquivo] });
+      estado.textContent = 'Se o botão não responder, segure o dedo na imagem e escolha salvar.';
+      folha.showModal();
+    } finally {
+      botao.disabled = false;
+    }
+  });
+  enviar.addEventListener('click', async () => {
+    try {
+      await navigator.share({ files: [arquivo!], text: `Paranaense de ${lerCidade()?.n}. E você, é de onde? ${location.origin}${u('/')}` });
+    } catch (erro) {
+      if ((erro as Error).name !== 'AbortError') estado.textContent = 'O compartilhamento não abriu. Baixe a imagem e poste pelo Instagram.';
+    }
+  });
+</script>
+<style>
+  img { width: auto; height: min(52dvh, 26rem); margin: 0 auto 1.1rem; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .acoes .botao { flex: 1 1 9rem; padding-inline: 1rem; }
+</style>

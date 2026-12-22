@@ -1,0 +1,62 @@
+---
+// Navegação do celular: fixa embaixo, ao alcance do polegar. No computador some e vale o menu do topo.
+import Icone, { type NomeIcone } from './Icone.astro';
+import { contato } from '../config/site';
+import { u } from '../lib/url';
+interface Props { aqui: string }
+const { aqui } = Astro.props;
+const abas: [string, string, NomeIcone][] = [['/', 'Início', 'mapa'], ['/loja/', 'Loja', 'loja'], ['/mail-club/', 'Mail Club', 'carta'], ['/apoie/', 'Apoie', 'apoie']];
+const noMais = ['/movimento/', '/privacidade/'].includes(aqui);
+---
+<nav class="abas escuro" aria-label="Abas">
+  {abas.map(([href, nome, icone]) => (
+    <a href={u(href)} aria-current={aqui === href ? 'page' : undefined}><span><Icone nome={icone} /></span>{nome}</a>
+  ))}
+  <button type="button" data-abre="#mais" aria-haspopup="dialog" class:list={{ dentro: noMais }}><span><Icone nome="mais" /></span>Mais</button>
+</nav>
+
+<dialog class="folha" id="mais" aria-labelledby="mais-titulo">
+  <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+  <h2 id="mais-titulo">Mais do MBL Paraná</h2>
+  <ul class="lista">
+    <li><a href={u('/movimento/')} aria-current={aqui === '/movimento/' ? 'page' : undefined}><Icone nome="megafone" />O movimento e como entrar</a></li>
+    <li><a href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener"><Icone nome="instagram" />Instagram do núcleo</a></li>
+    <li><a href="https://mbl.org.br/noticias" target="_blank" rel="noopener"><Icone nome="fora" />Notícias no site nacional</a></li>
+    <li><a href="https://mbl.org.br/eventos" target="_blank" rel="noopener"><Icone nome="fora" />Eventos no site nacional</a></li>
+    <li><a href={u('/privacidade/')} aria-current={aqui === '/privacidade/' ? 'page' : undefined}><Icone nome="certo" />Privacidade</a></li>
+  </ul>
+</dialog>
+<script>import '../scripts/folhas';</script>
+<style>
+  .abas {
+    position: fixed; inset: auto 0 0; z-index: 30; view-transition-name: abas;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 0 max(0.25rem, env(safe-area-inset-right, 0px)) var(--base-segura) max(0.25rem, env(safe-area-inset-left, 0px));
+    background: var(--rejunte); color: var(--calcario);
+    transition: translate 200ms var(--sai);
+  }
+  /* borda de cima lascada, como pedra cortada */
+  .abas::before {
+    content: ''; position: absolute; inset: -6px 0 auto; height: 7px; background: var(--rejunte);
+    clip-path: polygon(0 60%, 9% 10%, 21% 45%, 34% 0, 47% 55%, 61% 15%, 74% 50%, 88% 5%, 100% 45%, 100% 100%, 0 100%);
+  }
+  .abas > * {
+    display: grid; justify-items: center; align-content: center; gap: 0.2rem; height: var(--abas);
+    font-size: 0.75rem; font-weight: 700; line-height: 1; text-decoration: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+  }
+  .abas > * > span { display: grid; place-items: center; width: 3.25rem; height: 2rem; transition: transform 140ms var(--sai); }
+  .abas > *:active > span { transform: scale(0.88); }
+  .abas > *:nth-child(even) > span { clip-path: var(--corte-b); }
+  .abas > *:nth-child(odd) > span { clip-path: var(--corte-a); }
+  .abas [aria-current] > span, .abas .dentro > span { background: var(--ciano); color: var(--rejunte); view-transition-name: aba-ativa; }
+
+  .lista li + li { border-top: 1px solid var(--areia); }
+  .lista a { display: flex; align-items: center; gap: 0.9rem; min-height: 3.5rem; font-weight: 700; text-decoration: none; }
+  .lista a[aria-current] { color: var(--gralha); }
+
+  /* com o teclado aberto, as abas saem da frente */
+  @media (pointer: coarse) {
+    :global(body:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus)) .abas { translate: 0 130%; }
+  }
+  @media (min-width: 62rem) { .abas { display: none; } }
+</style>

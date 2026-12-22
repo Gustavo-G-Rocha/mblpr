@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import pedra from '../arte/pedra-solta.svg?raw';
+import { u } from '../lib/url';
+---
+<Base titulo="Página não encontrada" indexar={false}>
+  <section class="calcada escuro">
+    <div class="miolo">
+      <div>
+        <h1>Você pisou numa&nbsp;pedra solta.</h1>
+        <p>Esta página não existe ou mudou de lugar. O resto da calçada está firme:</p>
+        <p class="saidas">
+          <a class="botao ciano" href={u('/')}>Ir para o início</a>
+          <a class="botao claro b" href={u('/loja/')}>Ver a loja</a>
+        </p>
+      </div>
+      <button type="button" class="cena" aria-label="Pisar na pedra solta de novo" set:html={pedra} />
+    </div>
+  </section>
+</Base>
+<script>
+  const cena = document.querySelector<HTMLElement>('.cena')!;
+  cena.addEventListener('click', () => { cena.classList.remove('pisou'); void cena.offsetWidth; cena.classList.add('pisou'); });
+</script>
+<style>
+  section { padding-block: 2rem 2.5rem; }
+  .miolo { display: grid; gap: 2rem; }
+  p { margin-top: 1rem; max-width: 40ch; }
+  .saidas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .cena { display: block; width: 100%; }
+  .cena :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .cena :global([data-solta]) { transform-box: fill-box; transform-origin: 50% 100%; animation: balancar 760ms 500ms var(--sai) both; }
+  .cena :global([data-agua]) { transform-box: fill-box; transform-origin: 50% 100%; animation: espirrar 760ms 560ms var(--sai) both; }
+  .pisou :global([data-solta]) { animation-name: balancar-2; animation-delay: 0ms; }
+  .pisou :global([data-agua]) { animation-name: espirrar-2; animation-delay: 60ms; }
+  @keyframes balancar { 0% { transform: translateY(16px) rotate(14deg); } 40% { transform: translateY(-8px) rotate(-7deg); } 70% { transform: translateY(3px) rotate(4deg); } }
+  @keyframes balancar-2 { 0% { transform: translateY(16px) rotate(14deg); } 40% { transform: translateY(-8px) rotate(-7deg); } 70% { transform: translateY(3px) rotate(4deg); } }
+  @keyframes espirrar { 0% { opacity: 0; transform: translateY(60px) scale(0.3); } 55% { opacity: 1; transform: translateY(-14px) scale(1.08); } }
+  @keyframes espirrar-2 { 0% { opacity: 0; transform: translateY(60px) scale(0.3); } 55% { opacity: 1; transform: translateY(-14px) scale(1.08); } }
+  @media (min-width: 62rem) {
+    section { padding-block: 5rem; }
+    .miolo { grid-template-columns: 1fr 1.1fr; align-items: center; gap: 4rem; }
+    p { font-size: 1.25rem; }
+  }
+</style>

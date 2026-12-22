@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import Icone from './Icone.astro';
+import logo from '../marca/mbl-claro.webp';
+import { contato } from '../config/site';
+import { u } from '../lib/url';
+interface Props { aqui: string }
+const { aqui } = Astro.props;
+const itens = [['/loja/', 'Loja'], ['/mail-club/', 'Mail Club'], ['/movimento/', 'O movimento']];
+---
+<header class="cabecalho escuro">
+  <div class="miolo">
+    <a class="marca" href={u('/')} aria-label="MBL Paraná, página inicial" aria-current={aqui === '/' ? 'page' : undefined}>
+      <Image src={logo} alt="" width={84} densities={[1, 2, 3]} loading="eager" />
+      <span class="titulo">Paraná</span>
+    </a>
+    <nav aria-label="Principal">
+      {itens.map(([href, nome]) => <a href={u(href)} aria-current={aqui === href ? 'page' : undefined}>{nome}</a>)}
+      <a class="botao ciano b" href={u('/apoie/')} aria-current={aqui === '/apoie/' ? 'page' : undefined}>Apoie o núcleo</a>
+    </nav>
+    <a class="ig" href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener" aria-label={`Instagram @${contato.instagram}`}>
+      <Icone nome="instagram" tamanho={26} />
+    </a>
+  </div>
+</header>
+<style>
+  .cabecalho { background: var(--marinho); color: var(--calcario); padding-top: env(safe-area-inset-top, 0px); }
+  .miolo { display: flex; align-items: center; height: 4rem; gap: 1rem; }
+  .marca { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; text-decoration: none; margin-right: auto; }
+  .marca .titulo { font-size: 1.25rem; line-height: 1; translate: 0 0.06em; }
+  nav { display: none; }
+  .ig { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; margin-right: -0.55rem; }
+
+  @media (min-width: 62rem) {
+    .cabecalho { position: sticky; top: 0; z-index: 20; }
+    .miolo { height: 5rem; }
+    nav { display: flex; align-items: center; gap: clamp(1.25rem, 2.4vw, 2.25rem); }
+    nav a { font-weight: 700; text-align: center; text-decoration: none; padding-block: 0.6rem; min-width: 2.75rem; }
+    nav a:not(.botao)[aria-current] { box-shadow: 0 3px 0 var(--ciano); }
+    nav .botao { min-height: 2.875rem; padding-inline: 1.35rem; }
+  }
+  @media (min-width: 62rem) and (hover: hover) and (pointer: fine) {
+    nav a:not(.botao):hover { color: var(--ciano); }
+  }
+</style>

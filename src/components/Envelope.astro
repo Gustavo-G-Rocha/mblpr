@@ -1,0 +1,48 @@
+---
+// Envelope endereçado à cidade escolhida, com o selo da região dela.
+import { Image } from 'astro:assets';
+import Franquia from './Franquia.astro';
+import logo from '../marca/mbl-escuro.webp';
+import { u } from '../lib/url';
+interface Props { gralha?: boolean }
+const { gralha = false } = Astro.props;
+---
+<div class="cena" aria-hidden="true">
+  {gralha && <img class="gralha" src={u('/arte/gralha-carta.svg')} alt="" width="560" height="486" />}
+  <div class="envelope" data-morfa="envelope">
+    <div class="papel">
+      <p class="remetente"><Image src={logo} alt="" width={64} densities={[1, 2]} />Paraná</p>
+      <div class="canto"><Franquia id="capa" /></div>
+      <p class="destino">Para você, em<b data-destino>qualquer cidade</b>Paraná</p>
+    </div>
+  </div>
+</div>
+<script>
+  import { aoMudarCidade } from '../scripts/cidade';
+  aoMudarCidade((cidade) => {
+    for (const d of document.querySelectorAll('[data-destino]')) d.textContent = cidade?.n ?? 'qualquer cidade';
+  });
+</script>
+<style>
+  .cena { position: relative; }
+  .envelope {
+    aspect-ratio: 1.5; padding: clamp(0.7rem, 3vw, 1.1rem); rotate: -2.5deg;
+    background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem;
+    box-shadow: 0 1.5rem 2.5rem -1.25rem rgb(60 34 8 / 0.6);
+  }
+  .papel { position: relative; height: 100%; background: var(--papel); padding: clamp(0.8rem, 3.4vw, 1.5rem); }
+  .remetente { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9375rem; }
+  .canto { position: absolute; top: clamp(0.6rem, 2.6vw, 1.1rem); right: clamp(0.6rem, 2.6vw, 1.1rem); width: 27%; }
+  .destino { position: absolute; left: 34%; right: 5%; bottom: 7%; font-size: clamp(0.9375rem, 3.9vw, 1.1875rem); line-height: 1.35; }
+  .destino b { display: block; font: 400 clamp(1.125rem, 5.2vw, 1.75rem) / 1.08 var(--titulo); letter-spacing: -0.02em; text-wrap: balance; margin-block: 0.15em 0.2em; }
+  /* a gralha pousa no canto: o remetente desvia da cauda dela */
+  .gralha { position: absolute; z-index: 1; width: 56%; pointer-events: none; left: -1%; bottom: calc(100% - 12.5% * 0.86); height: auto; }
+  .gralha + .envelope .remetente { margin-left: 17%; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .cena { view-timeline: --cena block; }
+      .gralha { animation: pousar-ave linear both; animation-timeline: --cena; animation-range: entry 15% cover 42%; transform-origin: 40% 100%; }
+      @keyframes pousar-ave { from { transform: translate(-9rem, -8rem) rotate(-24deg); } 72% { transform: translate(0, 0) rotate(5deg); } 86% { transform: rotate(-2deg); } to { transform: none; } }
+    }
+  }
+</style>

@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
+import { contato, pessoas } from '../config/site';
+import { historia } from '../data/movimento';
+import { externo } from '../lib/url';
+---
+<Base titulo="O movimento e como entrar" descricao="A história do MBL desde 2014 e quatro caminhos para participar no Paraná, três deles de graça.">
+  <section class="abre calcada escuro">
+    <div class="miolo">
+      <h1>Do MASP até <span data-cidade>a sua cidade</span>.</h1>
+      <p>O Movimento Brasil Livre nasceu em 2014. Este é o caminho que ele fez até aqui.</p>
+    </div>
+  </section>
+
+  <section class="historia" aria-label="Linha do tempo">
+    <div class="miolo">
+      <ol class="trilha">
+        {historia.map((h) => (
+          <li class:list={{ parana: h.parana }}>
+            <h2><span>{h.ano}</span>{h.titulo}</h2>
+            <p>{h.texto}</p>
+            {h.fonte && <p class="fonte">Fonte: <a href={h.fonte.link} target="_blank" rel="noopener">{h.fonte.nome}</a></p>}
+          </li>
+        ))}
+        <li class="agora">
+          <h2><span>Hoje</span>Falta você</h2>
+          <p>Se você mora em uma das 399 cidades do Paraná, escreva para o núcleo.</p>
+          <button type="button" class="botao" data-participar>Quero participar</button>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="entrar calcada escuro" id="entrar" aria-labelledby="t-entrar">
+    <div class="miolo">
+      <h2 id="t-entrar">Quatro jeitos de entrar.</h2>
+      <ul>
+        <li>
+          <h3>Fale com o núcleo</h3>
+          <p>Mande uma mensagem {contato.whatsapp ? 'no WhatsApp' : `para @${contato.instagram}`} e diga de que cidade você é. É de graça.</p>
+          <p class="links"><button type="button" class="botao ciano" data-participar>Escrever para o núcleo</button></p>
+        </li>
+        <li>
+          <h3>Baixe o app do MBL</h3>
+          <p>Tem MBL TV, chat e canais. É de graça, pede uma conta MBL e é para maiores de 16 anos.</p>
+          <p class="links">
+            <a class="botao claro b" href="https://apps.apple.com/br/app/mbl-movimento-brasil-livre/id6824123371" target="_blank" rel="noopener">iPhone</a>
+            <a class="botao claro c" href="https://play.google.com/store/apps/details?id=br.org.mbl.app" target="_blank" rel="noopener">Android</a>
+          </p>
+        </li>
+        <li>
+          <h3>Assine a newsletter nacional</h3>
+          <p>Análises e notícias do MBL no seu e-mail. É de graça.</p>
+          <p class="links"><a class="botao claro" href="https://mbl.org.br/#newsletter" target="_blank" rel="noopener">Assinar em mbl.org.br<Icone nome="fora" tamanho={20} /></a></p>
+        </li>
+        <li>
+          <h3>Estude na Academia MBL</h3>
+          <p>Formação política com aulas no aplicativo e atividades presenciais por região. É paga, e o preço está no site dela.</p>
+          <p class="links"><a class="botao claro b" href={externo('https://academia.mbl.org.br/', 'movimento')} target="_blank" rel="noopener">Ver a Academia<Icone nome="fora" tamanho={20} /></a></p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="gente" aria-labelledby="t-gente">
+    <div class="miolo">
+      <h2 id="t-gente">Porta-vozes ligados ao Paraná</h2>
+      <ul>
+        {pessoas.map((p) => (
+          <li>
+            <h3>{p.nome}</h3>
+            <p>{p.papel}</p>
+            <a href={externo(p.link, 'porta-vozes')} target="_blank" rel="noopener">Perfil no site nacional</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="partido" aria-labelledby="t-partido">
+    <div class="miolo">
+      <h2 id="t-partido">Movimento é uma coisa, partido é outra.</h2>
+      <p>O MBL é um movimento. O Partido Missão nasceu dele e foi registrado em novembro de 2025. São entidades diferentes, cada uma com site, filiação e doação próprios. Participar do MBL não filia você ao partido.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { participar } from '../lib/mensagens';
+  import { aoMudarCidade, lerCidade } from '../scripts/cidade';
+  import { abrirConversa } from '../scripts/conversa';
+  aoMudarCidade((c) => { document.querySelector('[data-cidade]')!.textContent = c?.n ?? 'a sua cidade'; });
+  for (const b of document.querySelectorAll('[data-participar]')) b.addEventListener('click', () => abrirConversa(participar(lerCidade()?.n)));
+</script>
+<style>
+  .abre { padding-block: 1.75rem 2.5rem; }
+  .abre p { margin-top: 1rem; max-width: 38ch; }
+
+  /* ---------- a trilha: pedras marinho que ficam ciano conforme a pessoa desce ---------- */
+  .historia { padding-block: 3rem 4rem; }
+  .trilha { --faixa: 1.75rem; position: relative; display: grid; gap: 3rem; padding: 0.5rem 0 0.5rem calc(var(--faixa) + 1.5rem); list-style: none; }
+  .trilha::before, .trilha::after { content: ''; position: absolute; left: 0; top: -3rem; bottom: 0; width: var(--faixa); clip-path: polygon(0 0, 100% 0, 88% 8%, 100% 19%, 90% 31%, 100% 44%, 86% 57%, 100% 70%, 92% 83%, 100% 100%, 0 100%, 11% 88%, 0 74%, 12% 62%, 0 49%, 9% 36%, 0 23%, 13% 11%); }
+  .trilha::before { background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem; }
+  .trilha::after { background: var(--ciano) url('../arte/trilha.svg') 0 0 / 6rem; display: none; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .trilha { view-timeline: --trilha block; }
+    .trilha::after { display: block; mask: linear-gradient(#000 0 0) 0 0 / 100% 0 no-repeat; animation: pintar linear both; animation-timeline: --trilha; animation-range: cover 18% cover 82%; }
+    @keyframes pintar { to { mask-size: 100% 100%; } }
+  } }
+  .trilha h2 { font-size: 1.5rem; line-height: 1.12; }
+  .trilha h2 span { display: block; font-size: clamp(3.25rem, 17vw, 7rem); line-height: 0.95; letter-spacing: -0.03em; }
+  .trilha p { margin-top: 0.7rem; max-width: 46ch; }
+  .trilha .fonte { font-size: 0.9375rem; margin-top: 0.4rem; }
+  .parana h2 { color: var(--pinhao); }
+  .agora h2 span { line-height: 1.16; margin-top: -0.12em; }
+  .agora .botao { margin-top: 1.25rem; }
+
+  /* ---------- como entrar ---------- */
+  .entrar { padding-block: 3.75rem; scroll-margin-top: -1rem; }
+  .entrar ul { list-style: none; padding: 0; margin-top: 1.75rem; }
+  .entrar li { padding-block: 1.6rem; border-top: 2px solid rgb(247 245 240 / 0.22); }
+  .entrar h3 { font-size: 1.5rem; }
+  .entrar p { margin-top: 0.5rem; max-width: 46ch; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem !important; }
+
+  /* ---------- pessoas ---------- */
+  .gente { padding-block: 3.75rem; }
+  .gente ul { list-style: none; padding: 0; display: grid; gap: 2rem; margin-top: 1.75rem; }
+  .gente h3 { font-size: 1.625rem; }
+  .gente p { margin-top: 0.4rem; max-width: 40ch; }
+  .gente a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+
+  .partido { background: var(--kraft-claro); color: var(--rejunte); padding-block: 3.5rem; --foco: var(--rejunte); }
+  .partido h2 { font-size: clamp(1.625rem, 6.6vw, 2.75rem); }
+  .partido p { margin-top: 1rem; max-width: 58ch; }
+
+  @media (min-width: 62rem) {
+    .abre { padding-block: 3.5rem 4.5rem; }
+    .abre h1 { max-width: 14ch; }
+    .abre p { font-size: 1.25rem; }
+    .historia { padding-block: 5rem 6rem; }
+    .trilha { --faixa: 3.5rem; gap: 5rem; padding-left: calc(var(--faixa) + 4rem); }
+    .trilha::before, .trilha::after { top: -5rem; }
+    .trilha li { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 4rem; align-items: end; }
+    .trilha li h2 { grid-row: 1 / 4; }
+    .trilha li > :not(h2) { grid-column: 2; justify-self: start; }
+    .trilha h2 { font-size: 1.875rem; }
+    .entrar { padding-block: 6rem; }
+    .entrar ul { margin-top: 3rem; }
+    .entrar li { display: grid; grid-template-columns: 1fr 1.15fr 17rem; gap: 3rem; align-items: center; padding-block: 1.75rem; }
+    .entrar li p { margin-top: 0 !important; }
+    .links { justify-content: end; }
+    .gente { padding-block: 6rem; }
+    .gente ul { grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 2.5rem; }
+    .gente h3 { font-size: 2.25rem; }
+    .partido { padding-block: 5rem; }
+    .partido .miolo { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: start; }
+    .partido p { margin: 0; }
+  }
+</style>

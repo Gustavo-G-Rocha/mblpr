@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import CampoCidade from '../components/CampoCidade.astro';
+import Contato from '../components/Contato.astro';
+import Icone from '../components/Icone.astro';
+import Pix from '../components/Pix.astro';
+import araucaria from '../arte/araucaria-clara.svg?raw';
+import { contato, formularioAtivo, pixAtivo } from '../config/site';
+import { u } from '../lib/url';
+const formas = [
+  ['Divulgar nas redes', 'divulgar nas redes'], ['Fazer arte ou vídeo', 'fazer arte ou vídeo'], ['Dar carona', 'dar carona'],
+  ['Ceder um espaço', 'ceder um espaço'], ['Ajudar em evento', 'ajudar em evento'], ['Escrever e revisar', 'escrever e revisar textos'],
+];
+---
+<Base titulo="Apoie o núcleo do Paraná" descricao="Carona, arte, espaço, divulgação: escolha como ajudar o núcleo do MBL no Paraná e avise em um minuto.">
+  <section class="abre escuro">
+    <div class="miolo">
+      <div class="texto">
+        <h1>Apoie o núcleo do Paraná.</h1>
+        <p>Marque o que você pode fazer. Cada escolha faz a araucária crescer.</p>
+        {pixAtivo && <a class="botao ciano b" href="#pix">Prefiro doar por Pix</a>}
+      </div>
+      <div class="arvore" data-arvore aria-hidden="true">
+        <Fragment set:html={araucaria} />
+        <img src={u('/arte/adesivo-gralha.svg')} alt="" width="510" height="510" />
+      </div>
+      <form method="dialog" data-apoiar data-planilha={formularioAtivo ? contato.formulario : undefined}>
+        <fieldset class="escolhas">
+          <legend>O que você pode fazer?</legend>
+          {formas.map(([rotulo, valor]) => <label class="escolha"><input type="checkbox" name="formas" value={valor} />{rotulo}</label>)}
+        </fieldset>
+        <p class="erro" role="alert" data-erro></p>
+        <div class="campos">
+          <div class="campo">
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" />
+          </div>
+          <CampoCidade id="cidade-apoie" rotulo="Sua cidade" />
+          <div class="campo inteiro">
+            <label for="detalhe">Quer contar mais? (opcional)</label>
+            <textarea id="detalhe" name="detalhe" rows="2" maxlength="400" placeholder="Ex.: tenho uma sala para 20 pessoas"></textarea>
+          </div>
+        </div>
+        <Contato id="apoie" assunto="formas de apoiar o núcleo" />
+        <button class="botao claro c">Avisar o núcleo</button>
+        <noscript>Este formulário precisa de JavaScript. Se preferir, escreva para @{contato.instagram} no Instagram.</noscript>
+      </form>
+    </div>
+    <div class="desfaz sobe" aria-hidden="true"></div>
+  </section>
+
+  <section class="dinheiro calcada escuro" id="pix" aria-labelledby="t-pix">
+    <div class="miolo">
+      {pixAtivo ? (
+        <div class="doar">
+          <h2 id="t-pix">Doe por Pix.</h2>
+          <p>O dinheiro vai direto para o núcleo do Paraná, sem intermediário.</p>
+          <Pix />
+        </div>
+      ) : (
+        <div class="falta">
+          <h2 id="t-pix">Aqui falta uma pedra: o Pix do núcleo.</h2>
+          <p>Ele ainda não está ativo neste site. Quando estiver, a chave e o nome de quem recebe vão aparecer aqui.</p>
+          <p><b>Se alguém pedir Pix em nome do núcleo antes disso, desconfie.</b></p>
+        </div>
+      )}
+      <div class="nacional">
+        <h2>Doar ao MBL nacional</h2>
+        <p>A doação é feita em mbl.org.br e vai para o movimento como um todo, não para o núcleo do Paraná em particular.</p>
+        <a class="botao claro" href="https://mbl.org.br/#doar" target="_blank" rel="noopener">Abrir a doação nacional<Icone nome="fora" tamanho={20} /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { apoiar } from '../lib/mensagens';
+  import { concluir } from '../scripts/enviar';
+
+  const form = document.querySelector<HTMLFormElement>('[data-apoiar]')!, erro = form.querySelector('[data-erro]')!;
+  const arvore = document.querySelector<HTMLElement>('[data-arvore]')!;
+  const pedras = [...arvore.querySelectorAll<SVGPathElement>('[data-nivel]')];
+  const escolhidas = () => [...form.querySelectorAll<HTMLInputElement>('[name="formas"]:checked')].map((c) => c.value);
+
+  // cada nível da copa tem alguns tons; eles brotam um depois do outro
+  const ordem = new Map<string, number>();
+  for (const p of pedras) {
+    const n = p.dataset.nivel!, i = ordem.get(n) ?? 0;
+    p.style.setProperty('--i', String(i));
+    ordem.set(n, i + 1);
+  }
+  const crescer = () => {
+    const n = escolhidas().length;
+    for (const p of pedras) p.classList.toggle('viva', Number(p.dataset.nivel) <= n);
+    arvore.toggleAttribute('data-cheia', n === 6); // com as seis, a gralha pousa
+    if (n) erro.textContent = '';
+  };
+  form.addEventListener('change', crescer);
+  form.addEventListener('reset', () => setTimeout(crescer));
+  addEventListener('pageshow', crescer); // o navegador pode devolver as caixas marcadas
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const formas = escolhidas();
+    if (!formas.length) {
+      erro.textContent = 'Marque pelo menos uma forma de ajudar.';
+      return form.querySelector<HTMLInputElement>('[name="formas"]')!.focus();
+    }
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    void concluir(form, 'apoio', { ...d, formas: formas.join(', ') }, apoiar({ ...d, formas }));
+  });
+</script>
+<style>
+  .abre { background: var(--pinhao); color: var(--calcario); overflow: clip; }
+  .abre .miolo { display: grid; padding-top: 1.75rem; }
+  h1 { font-size: clamp(2rem, 10.3vw, 4.5rem); }
+  .texto p { margin-top: 0.9rem; max-width: 34ch; }
+  .texto .botao { margin-top: 1.25rem; }
+
+  /* ---------- a araucária que cresce ---------- */
+  .arvore { view-transition-name: araucaria; position: relative; width: min(72%, 17rem); justify-self: center; margin-block: 2rem 1.25rem; }
+  .arvore :global(svg) { width: 100%; height: auto; }
+  .arvore :global(path) { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0.16; transition: opacity 200ms; }
+  .arvore :global([data-nivel='0']), .arvore :global(.viva) { opacity: 1; }
+  .arvore :global(.viva:not([data-nivel='0'])) { animation: brotar 520ms calc(var(--i) * 70ms) var(--sai) backwards; }
+  @keyframes brotar { from { opacity: 0; transform: scale(0.72) translateY(14px); } 60% { opacity: 1; transform: scale(1.04); } }
+  .arvore img { position: absolute; width: 30%; height: auto; left: 66%; bottom: 84%; opacity: 0; translate: 5rem -4rem; rotate: 14deg; transition: opacity 160ms, translate 620ms var(--sai), rotate 620ms var(--sai); }
+  .arvore[data-cheia] img { opacity: 1; translate: 0 0; rotate: 0deg; }
+
+  form { display: grid; gap: 1.5rem; justify-items: start; }
+  .escolhas { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .escolhas legend { font-size: 1.125rem; }
+  .erro { font-weight: 700; background: var(--papel); color: #8f1d12; padding: 0.6rem 1rem; }
+  .erro:empty { display: none; }
+  .campos { display: grid; gap: 1.1rem; width: 100%; }
+  .campos textarea { color: var(--marinho); resize: vertical; }
+  .campos input { color: var(--marinho); }
+  .desfaz { margin-top: 0.75rem; }
+
+  /* ---------- dinheiro ---------- */
+  .dinheiro { padding-block: 2.5rem 1.5rem; scroll-margin-top: -1rem; }
+  .dinheiro .miolo { display: grid; gap: 3rem; }
+  .dinheiro h2 { font-size: clamp(1.625rem, 6.6vw, 2.5rem); }
+  .dinheiro p { margin-top: 0.9rem; max-width: 46ch; }
+  .dinheiro .botao { margin-top: 1.5rem; }
+  .doar .cartao, .doar :global(form) { margin-top: 1.5rem; }
+  /* o buraco onde falta a pedra, com a terra à mostra */
+  .falta {
+    margin-inline: calc(-0.6 * var(--lado)); padding: 2.5rem calc(0.6 * var(--lado) + 0.25rem) 2.75rem; background: var(--pinhao);
+    box-shadow: inset 0 14px 22px -8px rgb(30 8 2 / 0.7), inset 0 0 0 3px rgb(30 8 2 / 0.35);
+    clip-path: polygon(3% 9%, 17% 2%, 33% 6%, 49% 0, 66% 5%, 83% 1%, 97% 8%, 100% 27%, 96% 46%, 100% 66%, 97% 88%, 84% 97%, 67% 94%, 51% 100%, 35% 95%, 18% 99%, 3% 91%, 0 70%, 4% 50%, 0 29%);
+  }
+
+  @media (min-width: 62rem) {
+    .abre .miolo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 5rem; padding-top: 4rem; }
+    .texto { grid-area: 1 / 1; }
+    .texto p { font-size: 1.25rem; }
+    .arvore { grid-area: 1 / 2 / 3 / 3; width: min(100%, 31rem); align-self: start; position: sticky; top: 9rem; margin-block: 3rem 0; }
+    form { grid-area: 2 / 1; margin-top: 2rem; }
+    .escolhas { grid-template-columns: repeat(3, 1fr); }
+    .campos { grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
+    .inteiro { grid-column: 1 / -1; }
+    .desfaz { margin-top: 0; }
+    .dinheiro { padding-block: 5rem 3rem; }
+    .dinheiro .miolo { grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: center; }
+    .falta { margin: 0; padding: 4rem; }
+  }
+</style>

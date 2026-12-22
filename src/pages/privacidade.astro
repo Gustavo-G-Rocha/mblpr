@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { contato, formularioAtivo, pixAtivo, site } from '../config/site';
+const instagram = `https://www.instagram.com/${contato.instagram}/`;
+---
+<Base titulo="Privacidade" descricao="O que este site guarda, o que ele não guarda e para onde vão as mensagens que você manda.">
+  <article class="miolo">
+    <h1>Privacidade</h1>
+    <p class="resumo">{formularioAtivo
+      ? 'O site não usa cookies nem rastreadores. Ele só recebe o que você escrever nos formulários e autorizar.'
+      : 'O site não usa cookies nem rastreadores e não recebe seus dados. O que você escreve aqui fica no seu aparelho até você mandar a mensagem.'}</p>
+
+    <h2>Sua cidade</h2>
+    <p>A cidade que você escolhe no mapa fica guardada só neste navegador, para o site lembrar dela nas outras páginas. Para apagar, toque em Apagar na página inicial ou limpe os dados do navegador.</p>
+
+    <h2>Mensagens para o núcleo</h2>
+    {contato.whatsapp
+      ? <p>Quando você toca em enviar, abrimos o WhatsApp com a mensagem pronta. Nada sai antes de você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
+      : <p>Os botões de participar, apoiar e entrar na lista montam um texto no seu aparelho, copiam e abrem o Instagram. Nada sai antes de você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
+    <p>Dizer que apoia um movimento político revela opinião política, e a lei trata isso como dado sensível. Mande só o que quiser que o núcleo saiba.</p>
+
+    {formularioAtivo && (
+      <>
+        <h2>Formulários</h2>
+        <p>Quem responde pelos dados é {contato.responsavel}. Guardamos nome, contato, cidade e o que você marcar, para falar com você sobre o assunto do formulário. A autorização é sua e pode ser retirada quando quiser, por {contato.contatoPrivacidade}.</p>
+        <p>Os cadastros ficam numa planilha do Google, vista só por quem organiza o núcleo, por até 12 meses ou até você pedir para sair. Você também pode pedir para ver, corrigir ou apagar seus dados pelo mesmo contato.</p>
+      </>
+    )}
+
+    {pixAtivo && (
+      <>
+        <h2>Pix</h2>
+        <p>O código é montado no seu aparelho e o pagamento acontece no app do seu banco. Quem recebe vê o seu nome e parte do seu CPF.</p>
+      </>
+    )}
+
+    <h2>Hospedagem</h2>
+    <p>O site fica no GitHub Pages. O GitHub registra o endereço IP de quem visita, por segurança, e nós não temos acesso a esse registro. As regras estão na <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaração de privacidade do GitHub</a>.</p>
+
+    <h2>Links para fora</h2>
+    <p>A loja, a Academia, a Valete e o site nacional são outros sites, com regras próprias. Nos links para sites do MBL vai uma marca que diz que a visita veio daqui, sem nada sobre você.</p>
+
+    <h2>Fale com a gente</h2>
+    <p>{formularioAtivo ? <>Dúvidas e pedidos sobre seus dados: {contato.contatoPrivacidade}.</> : <>Dúvidas sobre privacidade: <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a>.</>}</p>
+    <p class="data">Texto de 21 de dezembro de 2026.{!site.aprovado && ' Versão de teste.'}</p>
+  </article>
+</Base>
+<style>
+  article { padding-block: 2rem 4.5rem; }
+  .resumo { font-size: 1.25rem; line-height: 1.45; margin-top: 1.1rem; max-width: 44ch; }
+  h2 { font-size: 1.4375rem; margin-top: 2.5rem; }
+  h2 + p { margin-top: 0.6rem; }
+  p { max-width: 62ch; }
+  p + p { margin-top: 0.8rem; }
+  .data { margin-top: 2.5rem !important; font-size: 0.9375rem; }
+  @media (min-width: 62rem) {
+    article { padding-block: 4rem 7rem; }
+    .resumo { font-size: 1.5rem; }
+    h2 { font-size: 1.75rem; margin-top: 3.25rem; }
+  }
+</style>

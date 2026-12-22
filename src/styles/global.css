@@ -1,0 +1,215 @@
+
+/* ---------- fontes livres (SIL OFL), hospedadas aqui; licenças em public/licencas ---------- */
+@font-face { font-family: 'Special Gothic Expanded One'; src: url('../fontes/special-gothic-expanded-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('../fontes/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+/* Reservas com a mesma largura e altura, para o texto não pular quando a fonte chega. */
+@font-face { font-family: 'Titulo Reserva'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'); size-adjust: 120.7%; ascent-override: 83.7%; descent-override: 24.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Texto Reserva'; src: local('Arial'), local('ArialMT'), local('Roboto'); size-adjust: 99.2%; ascent-override: 95.7%; descent-override: 25.2%; line-gap-override: 0%; }
+
+/* ---------- cores: as cinco primeiras vêm da marca do MBL ---------- */
+:root {
+  --marinho: #0b2a5c;
+  --azul: #133a7a;
+  --calcario: #f7f5f0;
+  --kraft: #cc9966;
+  --ciano: #22ccdd;
+  /* tons de apoio */
+  --rejunte: #071c40;
+  --areia: #ebe7de;
+  --papel: #fffdf8;
+  --kraft-claro: #e3c5a0;
+  /* cores do Paraná: azul da gralha, vermelho do pinhão e da terra roxa */
+  --gralha: #1e62c8;
+  --pinhao: #7a2b16;
+
+  --titulo: 'Special Gothic Expanded One', 'Titulo Reserva', sans-serif;
+  --texto: 'Figtree', 'Texto Reserva', system-ui, sans-serif;
+
+  --lado: clamp(1.25rem, 5vw, 4.5rem);
+  --largura: 80rem;
+  --abas: 4.25rem;
+  --base-segura: env(safe-area-inset-bottom, 0px);
+  --sai: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* pedras cortadas: cada botão usa um corte */
+  --corte-a: polygon(4px 5px, calc(100% - 9px) 0, 100% calc(100% - 8px), calc(100% - 5px) 100%, 7px calc(100% - 2px), 0 62%);
+  --corte-b: polygon(0 3px, 62% 0, calc(100% - 3px) 5px, 100% 58%, calc(100% - 8px) 100%, 4px calc(100% - 4px));
+  --corte-c: polygon(7px 0, calc(100% - 4px) 3px, 100% 44%, calc(100% - 6px) calc(100% - 3px), 36% 100%, 0 calc(100% - 7px), 2px 38%);
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-block: 1rem calc(var(--abas) + var(--base-segura) + 1rem); /* o que recebe foco nunca fica atrás das abas */
+  background: var(--marinho);
+}
+
+body {
+  font: 500 1.0625rem/1.5 var(--texto);
+  color: var(--marinho);
+  background: var(--calcario);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, .titulo { font-family: var(--titulo); font-weight: 400; font-synthesis: none; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 11.4vw, 5.25rem); line-height: 0.98; }
+h2 { font-size: clamp(1.875rem, 8vw, 3.5rem); line-height: 1.02; }
+h3 { font-size: 1.1875rem; line-height: 1.16; letter-spacing: -0.01em; }
+p, li { text-wrap: pretty; }
+
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.09em; }
+img, svg { display: block; max-width: 100%; }
+ul[class], ol[class] { list-style: none; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { font-size: max(1rem, 16px); }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+button, a, summary, label { touch-action: manipulation; }
+button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+
+::selection { background: var(--ciano); color: var(--rejunte); }
+:focus-visible { outline: 3px solid var(--foco, var(--gralha)); outline-offset: 3px; border-radius: 2px; }
+.escuro { --foco: var(--ciano); }
+
+/* ---------- estrutura ---------- */
+
+.miolo { width: min(100% - 2 * var(--lado), var(--largura)); margin-inline: auto; }
+.pular {
+  position: absolute; left: 0.75rem; top: -4rem; z-index: 50;
+  background: var(--ciano); color: var(--rejunte); padding: 0.75rem 1.25rem; font-weight: 700;
+}
+.pular:focus { top: 0.75rem; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Chão de petit-pavé */
+.calcada { background: var(--marinho) url('../arte/chao.svg') 0 0 / 22.5rem; color: var(--calcario); }
+
+/* ---------- botões ---------- */
+
+.botao {
+  --fundo: var(--marinho); --tinta: var(--calcario);
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 3.25rem; padding: 0.7rem 1.6rem;
+  color: var(--tinta); font-weight: 700; line-height: 1.15; text-decoration: none; text-align: center;
+  transition: transform 140ms var(--sai);
+}
+.botao::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--fundo); clip-path: var(--corte, var(--corte-a));
+  transition: background-color 140ms;
+}
+.botao:active { transform: scale(0.97); }
+.botao.b { --corte: var(--corte-b); }
+.botao.c { --corte: var(--corte-c); }
+.botao.ciano { --fundo: var(--ciano); --tinta: var(--rejunte); }
+.botao.claro { --fundo: var(--calcario); --tinta: var(--marinho); }
+.botao.papel { --fundo: var(--papel); --tinta: var(--marinho); }
+.botao.largo { width: 100%; }
+.botao[disabled], .botao[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+
+@media (hover: hover) and (pointer: fine) {
+  .botao:hover { --fundo: var(--gralha); --tinta: #fff; }
+  .botao.ciano:hover { --fundo: var(--calcario); --tinta: var(--marinho); }
+  .botao.claro:hover, .botao.papel:hover { --fundo: var(--ciano); --tinta: var(--rejunte); }
+  a:not(.botao):hover { text-decoration-color: var(--ciano); }
+}
+
+/* ---------- formulários ---------- */
+
+.campo { display: grid; gap: 0.4rem; }
+.campo > label, .campo > .rotulo { font-weight: 700; }
+.campo input:not([type='checkbox'], [type='radio']), .campo select, .campo textarea {
+  width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem;
+  background: var(--papel); border: 2px solid color-mix(in oklab, var(--marinho) 55%, transparent); border-radius: 4px;
+}
+.campo ::placeholder { color: color-mix(in oklab, var(--marinho) 68%, var(--papel)); opacity: 1; }
+.campo :is(input, select, textarea):focus-visible { outline-offset: 0; border-color: var(--gralha); }
+.campo .erro { color: #8f1d12; font-weight: 700; font-size: 0.9375rem; }
+.campo:has(.erro:not(:empty)) :is(input, select) { border-color: #8f1d12; }
+.aceite { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.75rem; align-items: start; font-size: 0.9375rem; line-height: 1.45; }
+.aceite input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--marinho); }
+
+/* pedras de marcar: rádio ou caixa de seleção */
+.escolhas { display: flex; flex-wrap: wrap; gap: 0.6rem; border: 0; padding: 0; min-width: 0; }
+.escolhas legend { font-weight: 700; padding: 0; margin-bottom: 0.6rem; }
+.escolha {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.125rem; padding: 0.6rem 1.15rem;
+  font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; color: var(--marinho); transition: transform 140ms var(--sai);
+}
+.escolha::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--papel); clip-path: var(--corte-a); transition: background-color 140ms; }
+.escolha:nth-of-type(3n + 2)::before { clip-path: var(--corte-b); }
+.escolha:nth-of-type(3n)::before { clip-path: var(--corte-c); }
+.escolha input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.escolha:has(:checked) { color: var(--rejunte); }
+.escolha:has(:checked)::before { background: var(--ciano); }
+.escolha:has(:focus-visible) { outline: 3px solid var(--foco, var(--gralha)); outline-offset: 3px; }
+.escolha:active { transform: scale(0.96); }
+
+/* ---------- folha que sobe de baixo (<dialog>) ---------- */
+
+.folha {
+  position: fixed; inset: auto 0 0; width: min(100%, 34rem); max-width: none; max-height: min(88dvh, 44rem);
+  margin: 0 auto; padding: 1.75rem var(--lado) calc(1.5rem + var(--base-segura)); border: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--papel); color: var(--marinho);
+  clip-path: polygon(0 9px, 14% 0, 31% 7px, 52% 1px, 73% 8px, 89% 2px, 100% 7px, 100% 100%, 0 100%);
+  translate: 0 100%; transition: translate 240ms var(--sai), overlay 240ms allow-discrete, display 240ms allow-discrete;
+}
+.folha::backdrop { background: rgb(7 28 64 / 0); transition: background-color 240ms, overlay 240ms allow-discrete, display 240ms allow-discrete; }
+.folha[open] { translate: 0 0; }
+.folha[open]::backdrop { background: rgb(7 28 64 / 0.62); }
+@starting-style {
+  .folha[open] { translate: 0 100%; }
+  .folha[open]::backdrop { background: rgb(7 28 64 / 0); }
+}
+.folha h2 { font-size: 1.625rem; padding-right: 3rem; margin-bottom: 0.75rem; }
+.folha .fechar { position: absolute; top: 1.1rem; right: calc(var(--lado) - 0.6rem); width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
+.folha .campo { margin-block: 1rem; }
+.folha .estado { margin-top: 0.75rem; font-size: 0.9375rem; }
+:root:has(.folha[open]) { overflow: hidden; }
+
+/* ---------- faixa de pedras que se desfaz entre o escuro e o claro ---------- */
+
+.desfaz { position: relative; z-index: 1; height: 9.43rem; margin-top: -3rem; background: url('../arte/borda.svg') 50% 0 / 45rem auto repeat-x; pointer-events: none; }
+.desfaz.sobe { margin-block: 0 -3rem; transform: scaleY(-1); }
+
+/* friso de pinhas, como nas calçadas paranistas; vai sempre sobre a calçada escura */
+.friso { height: 6rem; overflow: clip; }
+.friso::before { content: ''; display: block; height: 100%; width: calc(100% + 18rem); background: url('../arte/friso.svg') 0 0 / 18rem 6rem repeat-x; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @supports (animation-timeline: scroll()) {
+    .friso::before { animation: correr linear both; animation-timeline: scroll(root); }
+    @keyframes correr { to { transform: translateX(-18rem); } }
+  }
+}
+
+/* ---------- transição entre páginas (nativa) ---------- */
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+/* peças que atravessam de uma página para outra: a pedra acesa das abas, o envelope e a araucária */
+::view-transition-group(aba-ativa), ::view-transition-group(envelope), ::view-transition-group(araucaria) { animation-duration: 420ms; animation-timing-function: var(--sai); }
+::view-transition-old(aba-ativa), ::view-transition-new(aba-ativa) { animation-duration: 160ms; height: 100%; }
+
+@media (min-width: 62rem) {
+  .folha { inset: 0; margin: auto; height: fit-content; padding-bottom: 1.75rem; translate: 0 2rem; opacity: 0; clip-path: polygon(0 6px, 40% 0, 100% 8px, calc(100% - 5px) 100%, 55% calc(100% - 5px), 6px 100%); transition-property: translate, opacity, overlay, display; }
+  .folha[open] { opacity: 1; }
+  @starting-style { .folha[open] { translate: 0 2rem; opacity: 0; } }
+  html { scroll-padding-block: 6rem 1rem; }
+  body { font-size: 1.125rem; }
+  h3 { font-size: 1.375rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  @view-transition { navigation: none; }
+}

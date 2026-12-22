@@ -1,0 +1,26 @@
+---
+// Folha única por onde sai toda mensagem ao núcleo. O texto fica no aparelho até a pessoa enviar.
+import Icone from './Icone.astro';
+import { contato } from '../config/site';
+const zap = contato.whatsapp.replace(/\D/g, '');
+---
+<dialog class="folha" id="conversa" aria-labelledby="conversa-titulo">
+  <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>
+  <h2 id="conversa-titulo">Falta só enviar</h2>
+  <p>Esta mensagem vai para o núcleo do Paraná. Mude o que quiser.</p>
+  <div class="campo">
+    <label for="conversa-texto">Sua mensagem</label>
+    <textarea id="conversa-texto" rows="4"></textarea>
+  </div>
+  {zap
+    ? <a class="botao ciano largo" data-acao="whatsapp" data-numero={zap} href={`https://wa.me/${zap}`} target="_blank" rel="noopener"><Icone nome="whatsapp" />Enviar pelo WhatsApp</a>
+    : <a class="botao ciano largo" data-acao="instagram" data-conta={contato.instagram} href={`https://ig.me/m/${contato.instagram}`} target="_blank" rel="noopener"><Icone nome="instagram" />Copiar e abrir o Instagram</a>}
+  <p class="estado" role="status" data-estado>{zap
+    ? 'A conversa abre com o texto pronto. Você ainda aperta enviar.'
+    : `O texto é copiado e a conversa com @${contato.instagram} abre. É só colar e enviar.`}</p>
+  {!zap && <p class="estado">A conversa não abriu? <a href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener">Vá ao perfil @{contato.instagram}</a> e toque em Mensagem.</p>}
+</dialog>
+<script>
+  import '../scripts/conversa';
+  import '../scripts/folhas';
+</script>

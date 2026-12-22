@@ -1,0 +1,37 @@
+{
+  "name": "mblpr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Site do MBL Paraná, núcleo estadual do Movimento Brasil Livre",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "loja": "node scripts/atualizar-loja.mjs",
+    "arte": "node scripts/arte/gerar.mjs",
+    "imagens": "node scripts/arte/imagens.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:site": "astro build && node --test \"tests/navegador/*.test.mjs\"",
+    "publicar": "npm test && astro build && node scripts/publicar.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "qrcode-generator": "^2.0.4",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "axe-core": "^4.14.1",
+    "d3-delaunay": "^6.0.6",
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.66.1",
+    "polygon-clipping": "^0.15.7",
+    "typescript": "^6.0.3"
+  }
+}

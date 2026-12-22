@@ -1,0 +1,47 @@
+---
+// Selo da região e carimbo com o nome da cidade escolhida. Usado no envelope da página inicial e no formulário do Mail Club.
+import { u } from '../lib/url';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="franquia" data-franquia aria-hidden="true">
+  <img src={u('/arte/selo-41.svg')} alt="" width="340" height="420" data-selo />
+  <svg class="carimbo" viewBox="0 0 260 120">
+    <defs><path id={`roda-${id}`} d="M60 98a38 38 0 1 1 .01 0" /></defs>
+    <g fill="none" stroke="currentColor" stroke-width="3">
+      <circle cx="60" cy="60" r="52" /><circle cx="60" cy="60" r="29" />
+      <path d="M118 34c18-9 32 9 50 0s32 9 50 0 24 5 34 2M122 52c18-9 30 9 48 0s32 9 50 0 22 5 32 2M122 70c18-9 30 9 48 0s32 9 50 0 22 5 32 2M118 88c18-9 32 9 50 0s32 9 50 0 24 5 34 2" />
+    </g>
+    <text class="volta" text-anchor="middle"><textPath href={`#roda-${id}`} startOffset="50%" data-volta>MBL PARANÁ</textPath></text>
+    <text class="n" x="60" y="68" text-anchor="middle">399</text>
+  </svg>
+</div>
+<script>
+  import { aoMudarCidade } from '../scripts/cidade';
+  import { u } from '../lib/url';
+  let primeira = true;
+  aoMudarCidade((cidade) => {
+    for (const f of document.querySelectorAll<HTMLElement>('[data-franquia]')) {
+      const selo = f.querySelector<HTMLImageElement>('[data-selo]')!, volta = f.querySelector<SVGTextPathElement>('[data-volta]')!;
+      const novo = u(`/arte/selo-${cidade?.r ?? 41}.svg`), nome = cidade ? cidade.n.toLocaleUpperCase('pt-BR') : 'MBL PARANÁ';
+      if (selo.getAttribute('src') !== novo) selo.src = novo;
+      volta.textContent = nome;
+      // a volta do carimbo tem 238 unidades: nome comprido entra em letra menor
+      volta.parentElement!.style.fontSize = `${Math.min(15.5, 215 / (nome.length * 0.78))}px`;
+      if (!primeira && cidade) { f.classList.remove('bateu'); void f.offsetWidth; f.classList.add('bateu'); }
+    }
+    primeira = false;
+  });
+</script>
+<style>
+  .franquia { position: relative; }
+  img { width: 100%; height: auto; filter: drop-shadow(0 1px 2px rgb(7 28 64 / 0.35)); }
+  .carimbo { position: absolute; width: 160%; max-width: none; right: 48%; top: 20%; rotate: -9deg; color: var(--marinho); opacity: 0.82; mix-blend-mode: multiply; pointer-events: none; }
+  text { fill: currentColor; }
+  .volta { font: 700 15.5px var(--texto); letter-spacing: 0.1em; }
+  .n { font: 400 22px var(--titulo); }
+  .bateu img { animation: colar 360ms var(--sai); }
+  .bateu .carimbo { animation: bater 420ms 160ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+  @keyframes colar { from { opacity: 0; transform: translateY(-12px) rotate(5deg); } }
+  @keyframes bater { from { opacity: 0; transform: scale(1.7) rotate(6deg); } 55% { opacity: 0.95; transform: scale(0.95); } }
+</style>

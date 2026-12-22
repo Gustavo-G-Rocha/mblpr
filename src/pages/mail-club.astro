@@ -1,0 +1,224 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CampoCidade from '../components/CampoCidade.astro';
+import Contato from '../components/Contato.astro';
+import EnvelopeAberto from '../components/EnvelopeAberto.astro';
+import Franquia from '../components/Franquia.astro';
+import logo from '../marca/mbl-escuro.webp';
+import { contato, formularioAtivo, mailClub, mailClubAberto } from '../config/site';
+import { regioes } from '../data/regioes';
+import { u } from '../lib/url';
+
+const faixas = [['Até R$ 35', 'até R$ 35'], ['R$ 36 a R$ 50', 'de R$ 36 a R$ 50'], ['R$ 51 a R$ 70', 'de R$ 51 a R$ 70'], ['Mais de R$ 70', 'mais de R$ 70'], ['Ainda não sei', '']];
+const situacao = [['Preço por mês', mailClub.preco], ['O que vem no envelope', mailClub.itens], ['Primeiro envio', mailClub.estreia]];
+const perguntas = [
+  ['Já posso assinar?', mailClubAberto ? 'Sim. Use o botão de assinar no começo desta página.' : 'Ainda não. Por enquanto existe só a lista de interesse.'],
+  ['Quanto vai custar?', mailClub.preco || 'O preço ainda não foi definido. Se quiser ajudar nessa conta, marque na lista quanto você pagaria.'],
+  ['O que vem no envelope?', mailClub.itens || 'A ideia é carta e papelaria do MBL Paraná. Os itens de cada mês ainda vão ser escolhidos.'],
+  ...(mailClubAberto ? [] : [
+    ['Entrar na lista me obriga a assinar?', 'Não. A lista é grátis e serve para o núcleo saber quem quer receber. Você decide quando a assinatura abrir.'],
+    ['Por que não pedem meu endereço?', 'Porque ainda não há nada para enviar.'],
+  ]),
+  ['É a mesma coisa que a Revista Valete ou o Clube do Livro?', 'Não. Esses são do MBL nacional. O Mail Club é uma ideia do núcleo do Paraná.'],
+  ['Como saio da lista de interesse?', formularioAtivo ? `Escreva para ${contato.contatoPrivacidade} e peça para sair.` : `Mande uma mensagem para @${contato.instagram} e peça para sair.`],
+];
+---
+<Base titulo={mailClubAberto ? 'Mail Club' : 'Mail Club: lista de interesse'} descricao="Um envelope por mês com carta e papelaria do MBL Paraná. Entre na lista de interesse e saiba quando estrear.">
+  <section class="abre">
+    <div class="miolo">
+      <div class="texto">
+        <h1>Todo mês, uma carta do Paraná.</h1>
+        {mailClubAberto ? (
+          <>
+            <p>O Mail Club é um envelope mensal com {mailClub.itens}. Custa {mailClub.preco} e o primeiro envio é em {mailClub.estreia}.</p>
+            <a class="botao" href={mailClub.linkAssinatura} target="_blank" rel="noopener">Assinar o Mail Club</a>
+          </>
+        ) : (
+          <>
+            <p>O Mail Club é um envelope mensal com carta e papelaria do MBL Paraná. Ainda não está à venda: preço, itens e data de estreia vão aparecer aqui.</p>
+            <a class="botao" href="#lista">Entrar na lista de interesse</a>
+          </>
+        )}
+      </div>
+      <figure>
+        <EnvelopeAberto />
+        <figcaption>Imagem ilustrativa.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {!mailClubAberto && <section class="lista calcada escuro" id="lista" aria-labelledby="t-lista">
+    <div class="miolo">
+      <div class="chamada">
+        <h2 id="t-lista">Preencha o envelope.</h2>
+        <p>É assim que você entra na lista de interesse. É grátis e não é compra nem reserva.</p>
+      </div>
+      <form method="dialog" data-mail-club data-planilha={formularioAtivo ? contato.formulario : undefined}>
+        <div class="envelope">
+          <div class="papel">
+            <p class="remetente" aria-hidden="true"><Image src={logo} alt="" width={64} densities={[1, 2]} />Paraná</p>
+            <div class="canto"><Franquia id="lista" /></div>
+            <div class="campos">
+              <div class="campo">
+                <label for="nome">Para</label>
+                <input id="nome" name="nome" type="text" placeholder="Seu nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required />
+              </div>
+              <CampoCidade id="cidade-lista" rotulo="Cidade" />
+            </div>
+          </div>
+        </div>
+        <fieldset class="escolhas">
+          <legend>Quanto você pagaria por mês? (opcional)</legend>
+          {faixas.map(([rotulo, valor]) => <label class="escolha"><input type="radio" name="faixa" value={valor} />{rotulo}</label>)}
+        </fieldset>
+        <Contato id="lista" assunto="o Mail Club" />
+        <button class="botao ciano">Entrar na lista de interesse</button>
+        <noscript>Este formulário precisa de JavaScript. Se preferir, escreva para @{contato.instagram} no Instagram.</noscript>
+      </form>
+    </div>
+  </section>}
+
+  <section class="como" aria-labelledby="t-como">
+    <div class="miolo">
+      <h2 id="t-como">{mailClubAberto ? 'O que você assina' : 'Como vai funcionar'}</h2>
+      {!mailClubAberto && <ol class="passos">
+        <li><h3>Você entra na lista</h3><p>Basta o nome e a cidade.</p></li>
+        <li><h3>O núcleo avisa</h3><p>Quando o preço, os itens e a data estiverem definidos, você fica sabendo.</p></li>
+        <li><h3>Você decide</h3><p>Se gostar, assina. Se não, nada acontece.</p></li>
+      </ol>}
+      <dl class="situacao">
+        {situacao.map(([nome, valor]) => <div><dt>{nome}</dt><dd>{valor || 'A definir'}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="selos" aria-labelledby="t-selos">
+    <div class="miolo">
+      <h2 id="t-selos">Um selo para cada canto do estado.</h2>
+      <ul class="folha-selos">
+        {regioes.map((r) => (
+          <li data-regiao={r.id}>
+            <img src={u(`/arte/selo-${r.id}.svg`)} alt={r.alt} width="340" height="420" loading="lazy" />
+            <p><b>{r.selo}</b>{r.nome}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="nota">São desenhos deste site e não valem como selo postal.</p>
+    </div>
+  </section>
+
+  <section class="duvidas" aria-labelledby="t-duvidas">
+    <div class="miolo">
+      <h2 id="t-duvidas">Dúvidas</h2>
+      <div class="perguntas">
+        {perguntas.map(([p, r]) => <details name="duvidas"><summary>{p}</summary><p>{r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { interesseMailClub } from '../lib/mensagens';
+  import { aoMudarCidade } from '../scripts/cidade';
+  import { concluir } from '../scripts/enviar';
+
+  const form = document.querySelector<HTMLFormElement>('[data-mail-club]'); // some quando a assinatura abre
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    void concluir(form, 'mail-club', d, interesseMailClub(d));
+  });
+  // o selo da região de quem visita fica em destaque na folha
+  aoMudarCidade((cidade) => {
+    for (const li of document.querySelectorAll<HTMLElement>('[data-regiao]')) li.toggleAttribute('data-minha', Number(li.dataset.regiao) === cidade?.r);
+  });
+</script>
+<style>
+  /* ---------- abertura ---------- */
+  .abre { background: var(--kraft); color: var(--rejunte); overflow: clip; --foco: var(--rejunte); }
+  .abre .miolo { display: grid; padding-top: 1.75rem; }
+  .texto p { margin-block: 1rem 1.5rem; max-width: 42ch; }
+  figure { position: relative; margin-top: 2.5rem; margin-bottom: -2.5rem; }
+  figcaption { position: absolute; right: 0; top: -1.6rem; font-size: 0.8125rem; }
+
+  /* ---------- lista: o formulário é o envelope ---------- */
+  .lista { position: relative; padding-block: 3.5rem 4rem; scroll-margin-top: -1rem; }
+  .chamada p { margin-top: 0.8rem; max-width: 38ch; }
+  form { display: grid; gap: 1.75rem; margin-top: 1.75rem; justify-items: start; }
+  .envelope { width: 100%; padding: 0.75rem; rotate: -1.2deg; background: var(--marinho) url('../arte/correio.svg') 0 0 / 11rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(4 14 34 / 0.75); }
+  .papel { position: relative; background: var(--papel); color: var(--marinho); padding: 1rem 1rem 1.5rem; --foco: var(--gralha); }
+  .remetente { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9375rem; }
+  .canto { width: 5.5rem; margin: -1.4rem 0 0.75rem auto; }
+  .campos { display: grid; gap: 1rem; }
+  /* linhas de endereço no lugar das caixas */
+  .campos :global(input) { background: transparent !important; border-width: 0 0 2px !important; border-color: var(--marinho) !important; border-radius: 0 !important; font: 400 1.25rem/1.2 var(--titulo) !important; letter-spacing: -0.01em; }
+  .campos .campo > input { padding-inline: 0.25rem; }
+  .campos :global(.lupa) { display: none !important; }
+  .campos :global(.caixa input) { padding-left: 0.25rem !important; font-size: clamp(1rem, calc((100vw - 9rem) / (var(--n, 1) * 0.66)), 1.25rem) !important; }
+  .campos :global(input:focus-visible) { outline: none; border-color: var(--gralha) !important; box-shadow: 0 3px 0 var(--ciano); }
+
+  /* ---------- como funciona ---------- */
+  .como { padding-block: 3.75rem; }
+  .passos { counter-reset: passo; display: grid; gap: 1.75rem; margin-top: 2rem; }
+  .passos li { counter-increment: passo; position: relative; padding-left: 4.75rem; min-height: 3.5rem; }
+  .passos li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; font: 400 1.5rem/1 var(--titulo); color: var(--calcario); background: var(--marinho); clip-path: var(--corte-a); }
+  .passos li:nth-child(2)::before { clip-path: var(--corte-b); }
+  .passos li:nth-child(3)::before { clip-path: var(--corte-c); background: var(--ciano); color: var(--rejunte); }
+  .passos p { margin-top: 0.25rem; max-width: 40ch; }
+  .situacao { margin-top: 2.75rem; border-top: 2px solid var(--marinho); }
+  .situacao div { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 0.9rem; border-bottom: 1px solid rgb(11 42 92 / 0.25); }
+  .situacao dt { font-weight: 700; }
+  .situacao dd { text-align: right; }
+
+  /* ---------- folha de selos ---------- */
+  .selos { background: var(--kraft-claro); color: var(--rejunte); padding-block: 3.75rem; }
+  .folha-selos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.75rem; margin-top: 2rem; }
+  .folha-selos img { width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgb(60 34 8 / 0.3)); transition: transform 260ms var(--sai); }
+  .folha-selos p { margin-top: 0.6rem; font-size: 0.8125rem; line-height: 1.3; }
+  .folha-selos b { display: block; margin-bottom: 0.15rem; }
+  .folha-selos [data-minha] img { transform: scale(1.07) rotate(-3deg); }
+  .folha-selos [data-minha] b { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--pinhao); text-underline-offset: 0.2em; }
+  .nota { margin-top: 1.75rem; font-size: 0.9375rem; }
+
+  /* ---------- dúvidas ---------- */
+  .duvidas { padding-block: 3.75rem 4.5rem; }
+  .perguntas { margin-top: 1.5rem; }
+  details { border-bottom: 1px solid rgb(11 42 92 / 0.25); interpolate-size: allow-keywords; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding-block: 0.75rem; font-weight: 700; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  /* cruz que vira traço */
+  summary::after { content: ''; flex: none; width: 1.125rem; height: 1.125rem; background: linear-gradient(currentColor 0 0) 50% 50% / 100% 3px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 3px 100% no-repeat; transition: background-size 180ms; }
+  details[open] summary::after { background-size: 100% 3px, 3px 0; }
+  details p { padding-bottom: 1.25rem; max-width: 58ch; }
+  details::details-content { height: 0; overflow: clip; transition: height 220ms var(--sai), content-visibility 220ms allow-discrete; }
+  details[open]::details-content { height: auto; }
+
+  @media (min-width: 62rem) {
+    .abre .miolo { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 4rem; padding-top: 0; }
+    .texto { padding-block: 4rem; }
+    .texto p { font-size: 1.25rem; }
+    figure { margin-top: 3rem; margin-bottom: -4rem; }
+    .lista { padding-block: 6rem; }
+    /* envelope à esquerda; à direita, na mesma coluna, chamada, faixas de preço e botão */
+    .lista .miolo { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: repeat(6, auto) 1fr; column-gap: 4.5rem; justify-items: start; }
+    .chamada { grid-area: 1 / 2; padding-top: 1.5rem; }
+    .chamada p { font-size: 1.25rem; }
+    form { display: contents; }
+    form > :global(*) { grid-column: 2; margin-top: 2rem; }
+    .envelope { grid-area: 1 / 1 / -1 / 2; align-self: start; margin-top: 0; padding: 1.1rem; }
+    .papel { padding: 1.75rem 2rem 2.75rem; display: grid; }
+    .canto { width: 9rem; margin: -2.4rem 0 0; justify-self: end; }
+    .campos { margin-top: -2.5rem; margin-left: 14%; width: 62%; }
+    .campos :global(input) { font-size: 1.5rem !important; }
+    .campos :global(.caixa input) { font-size: clamp(1rem, calc(18.5rem / (var(--n, 1) * 0.66)), 1.5rem) !important; }
+    .como, .selos, .duvidas { padding-block: 6rem; }
+    .passos { grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 3rem; }
+    .passos li { padding: 5rem 0 0; }
+    .situacao { margin-top: 4rem; }
+    .situacao dd { text-align: left; width: 50%; }
+    .folha-selos { grid-template-columns: repeat(6, 1fr); gap: 1.5rem; margin-top: 3rem; }
+    .folha-selos p { font-size: 0.9375rem; }
+    .duvidas .miolo { display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; }
+    .perguntas { margin-top: 0; }
+  }
+</style>

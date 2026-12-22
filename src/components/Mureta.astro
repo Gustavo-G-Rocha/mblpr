@@ -1,0 +1,83 @@
+---
+// Produtos em pé sobre muretas de pedra, uma por fileira.
+import { linkProduto, reais, type Produto } from '../data/loja';
+import { externo, u } from '../lib/url';
+interface Props { itens: Produto[]; secao: string }
+const { itens, secao } = Astro.props;
+---
+<ul class="mureta" data-recolhida={itens.length > 8 ? '' : undefined} id={`pecas-${secao}`}>
+  {itens.map((p) => (
+    <li>
+      <a href={externo(linkProduto(p), `loja-${secao}`)} target="_blank" rel="noopener">
+        <img src={u(`/loja/${p.slug}.webp`)} alt="" width="560" height="700" loading="lazy" decoding="async" />
+        <span class="texto">
+          <span class="nome">{p.nome}</span>
+          {p.detalhe && <span class="detalhe">{p.detalhe}</span>}
+          <span class="preco">{reais(p.preco)}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+<button type="button" class="botao b" data-mais aria-controls={`pecas-${secao}`} hidden></button>
+<script>
+  // "Mostrar mais" só aparece quando há peça escondida; o foco vai para a primeira que surgiu.
+  for (const botao of document.querySelectorAll<HTMLButtonElement>('[data-mais]')) {
+    const lista = document.getElementById(botao.getAttribute('aria-controls')!)!;
+    const escondidas = () => [...lista.children].filter((li) => getComputedStyle(li).display === 'none');
+    const rotular = () => {
+      const n = escondidas().length;
+      botao.hidden = !n;
+      botao.textContent = n === 1 ? 'Mostrar mais 1' : `Mostrar mais ${n}`;
+    };
+    rotular();
+    matchMedia('(min-width: 62rem)').addEventListener('change', rotular);
+    botao.addEventListener('click', () => {
+      const primeira = escondidas()[0];
+      delete lista.dataset.recolhida;
+      botao.hidden = true;
+      primeira?.querySelector('a')?.focus();
+    });
+  }
+</script>
+<style>
+  .mureta { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1.75rem; }
+  li { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; padding-inline: 0.5rem; min-width: 0; }
+  /* a pedra de cada fileira atravessa a tela inteira; a página corta a sobra */
+  li::before {
+    content: ''; grid-area: 1 / 1; align-self: end; height: 1.125rem; margin-inline: -100vw;
+    background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;
+    clip-path: polygon(0 4px, 4% 0, 11% 3px, 19% 1px, 27% 4px, 34% 0, 41% 3px, 48% 1px, 55% 4px, 63% 1px, 71% 3px, 79% 0, 88% 4px, 95% 1px, 100% 3px, 100% 100%, 0 100%);
+  }
+  a { grid-area: 1 / 1 / 3 / 2; display: grid; grid-template-rows: subgrid; text-decoration: none; min-width: 0; }
+  img { z-index: 1; align-self: end; justify-self: center; width: min(100%, 15rem); height: auto; margin-bottom: 0.6rem; mix-blend-mode: multiply; transform-origin: 50% 100%; transition: transform 160ms var(--sai); }
+  .texto { display: grid; align-content: start; gap: 0.15rem; padding-top: 0.75rem; }
+  .nome { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .detalhe { font-size: 0.9375rem; line-height: 1.3; }
+  a:active img { transform: scale(0.96); }
+  [data-mais] { margin-top: 2rem; }
+  @media (scripting: enabled) {
+    [data-recolhida] > li:nth-child(n + 7) { display: none; }
+  }
+  /* cada peça assenta na mureta quando a fileira entra na tela */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      li { view-timeline: --peca block; }
+      img { animation: assentar-peca linear both; animation-timeline: --peca; animation-range: entry 10% entry 85%; }
+      @keyframes assentar-peca { from { translate: 0 -2.25rem; rotate: -2deg; } 70% { translate: 0 0; rotate: 0.6deg; } to { translate: 0 0; rotate: 0deg; } }
+    }
+  }
+  @media (min-width: 40rem) { .mureta { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 62rem) {
+    .mureta { grid-template-columns: repeat(4, 1fr); row-gap: 3rem; margin-inline: -0.75rem; }
+    li { padding-inline: 0.75rem; }
+    @media (scripting: enabled) {
+      [data-recolhida] > li:nth-child(n + 7) { display: grid; }
+      [data-recolhida] > li:nth-child(n + 9) { display: none; }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover img { transform: translateY(-8px); }
+    a:hover .nome { text-decoration: underline; text-decoration-color: var(--ciano); }
+  }
+</style>

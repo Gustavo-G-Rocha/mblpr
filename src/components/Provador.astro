@@ -1,0 +1,120 @@
+---
+// Ideias de estampa do Paraná numa camiseta desenhada. Nada aqui está à venda: a pessoa diz ao núcleo qual usaria.
+import { u } from '../lib/url';
+const estampas = [
+  { id: 'gralha', nome: 'Gralha-azul', texto: 'da gralha-azul', arte: '/arte/adesivo-gralha.svg' },
+  { id: 'araucaria', nome: 'Araucária', texto: 'da araucária', arte: '/arte/adesivo-araucaria.svg' },
+  { id: 'rosacea', nome: 'Rosácea', texto: 'da rosácea de pinhão', arte: '/arte/rosacea.svg' },
+  { id: 'selo', nome: 'Cataratas', texto: 'do selo das Cataratas', arte: '/arte/selo-45.svg' },
+];
+const cores = [
+  { id: 'branca', nome: 'Branca', tom: '#fffdf8' },
+  { id: 'marinho', nome: 'Azul-marinho', tom: '#0b2a5c' },
+  { id: 'terra', nome: 'Terra roxa', tom: '#8a3319' },
+];
+---
+<form method="dialog" class="provador" data-provador>
+  <div class="peca" aria-hidden="true">
+    <svg viewBox="0 0 600 640">
+      <path class="tecido" d="M210 58C240 92 360 92 390 58L468 84C500 96 520 116 535 146L590 262L500 308L470 254C465 330 467 500 474 598C380 615 220 615 126 598C133 500 135 330 130 254L100 308L10 262L65 146C80 116 100 96 132 84Z" />
+      <path class="sombra" d="M210 58C240 92 360 92 390 58C360 74 240 74 210 58Z" />
+      <path class="gola" d="M203 60C238 112 362 112 397 60M132 90C150 140 148 208 130 254M468 90C450 140 452 208 470 254M128 582C222 598 378 598 472 582M22 250L108 292M578 250L492 292" />
+      <path class="dobra" d="M168 300C176 392 170 470 156 560M432 330C424 410 430 480 446 556M250 130C230 150 206 160 176 160M352 130C372 150 396 160 426 160" />
+    </svg>
+    <img src={u(estampas[0].arte)} alt="" width="340" height="340" data-arte />
+  </div>
+  <div class="opcoes">
+    <fieldset>
+      <legend>Estampa</legend>
+      <div class="lista">
+        {estampas.map((e, i) => (
+          <label><input type="radio" name="estampa" value={e.id} checked={!i} data-arte-src={u(e.arte)} data-texto={e.texto} /><span class="mini"><img src={u(e.arte)} alt="" width="64" height="64" loading="lazy" /></span><span data-nome>{e.nome}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Cor da camiseta</legend>
+      <div class="lista cores">
+        {cores.map((c, i) => (
+          <label><input type="radio" name="cor" value={c.id} checked={!i} data-tom={c.tom} data-texto={c.nome.toLowerCase()} /><span class="mini" style={`background:${c.tom}`}></span><span>{c.nome}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <button class="botao">Eu usaria essa</button>
+  </div>
+</form>
+<script>
+  import { regiao } from '../data/regioes';
+  import { votarEstampa } from '../lib/mensagens';
+  import { u } from '../lib/url';
+  import { aoMudarCidade } from '../scripts/cidade';
+  import { abrirConversa } from '../scripts/conversa';
+
+  const form = document.querySelector<HTMLFormElement>('[data-provador]')!;
+  const peca = form.querySelector<HTMLElement>('.peca')!, arte = form.querySelector<HTMLImageElement>('[data-arte]')!;
+  const marcado = (nome: string) => form.querySelector<HTMLInputElement>(`input[name="${nome}"]:checked`)!;
+  const vestir = (anima = true) => {
+    const estampa = marcado('estampa');
+    peca.style.setProperty('--tecido', marcado('cor').dataset.tom!);
+    peca.toggleAttribute('data-escura', marcado('cor').value !== 'branca');
+    if (arte.getAttribute('src') !== estampa.dataset.arteSrc) {
+      arte.src = estampa.dataset.arteSrc!;
+      if (anima) { arte.classList.remove('carimba'); void arte.offsetWidth; arte.classList.add('carimba'); }
+    }
+  };
+  // quem já escolheu a cidade vê o selo da própria região na última opção
+  aoMudarCidade((cidade) => {
+    const r = regiao(cidade?.r ?? 45);
+    const opcao = form.querySelector<HTMLInputElement>('input[value="selo"]')!;
+    if (!r) return;
+    const caminho = u(`/arte/selo-${r.id}.svg`);
+    opcao.dataset.arteSrc = caminho;
+    opcao.dataset.texto = `do selo ${r.selo}`;
+    opcao.parentElement!.querySelector('img')!.src = caminho;
+    opcao.parentElement!.querySelector('[data-nome]')!.textContent = r.id === 45 ? 'Cataratas' : 'Selo da região';
+    vestir(false);
+  });
+  form.addEventListener('change', () => vestir());
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    abrirConversa(votarEstampa(marcado('estampa').dataset.texto!, marcado('cor').dataset.texto!));
+  });
+</script>
+<style>
+  .provador { display: grid; gap: 1.5rem; }
+  .peca { --tecido: #fffdf8; position: relative; width: min(100%, 24rem); justify-self: center; }
+  .peca svg { width: 100%; height: auto; filter: drop-shadow(0 1.25rem 1.25rem rgb(7 28 64 / 0.28)); }
+  .tecido { fill: var(--tecido); transition: fill 260ms; }
+  .sombra { fill: rgb(7 28 64 / 0.32); }
+  .gola, .dobra { fill: none; stroke: rgb(7 28 64 / 0.2); stroke-width: 3; stroke-linecap: round; }
+  .dobra { stroke-width: 7; stroke: rgb(7 28 64 / 0.06); }
+  .peca[data-escura] .gola { stroke: rgb(255 253 248 / 0.28); }
+  .peca[data-escura] .dobra { stroke: rgb(255 253 248 / 0.07); }
+  .peca img { position: absolute; left: 50%; top: 27%; width: 42%; height: 39%; object-fit: contain; translate: -50% 0; }
+  .carimba { animation: carimba 320ms var(--sai); }
+  @keyframes carimba { from { opacity: 0; transform: scale(1.22) rotate(-3deg); } 60% { opacity: 1; transform: scale(0.97); } }
+
+  .opcoes { display: grid; gap: 1.25rem; justify-items: start; }
+  fieldset { border: 0; padding: 0; min-width: 0; width: 100%; }
+  legend { font-weight: 800; padding: 0; margin-bottom: 0.5rem; }
+  .lista { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+  .cores { grid-template-columns: repeat(3, 1fr); }
+  label { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.35rem; font-size: 0.875rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+  input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .mini { display: grid; place-items: center; width: 100%; height: 4.25rem; padding: 0.4rem; background: rgb(255 253 248 / 0.6); clip-path: var(--corte-a); transition: background-color 140ms, transform 140ms var(--sai); }
+  label:nth-child(even) .mini { clip-path: var(--corte-b); }
+  .mini img { width: 100%; height: 100%; object-fit: contain; }
+  .cores .mini { height: 2.75rem; }
+  /* a opção marcada ganha moldura marinho por fora da pedra */
+  input:checked + .mini { background-color: #fffdf8; }
+  label:has(:checked) { font-weight: 800; }
+  label:has(:checked)::after { content: ''; order: 3; width: 1.75rem; height: 4px; background: var(--rejunte); clip-path: polygon(0 1px, 60% 0, 100% 1px, 97% 100%, 3px 100%); }
+  label:has(:focus-visible) { outline: 3px solid var(--rejunte); outline-offset: 4px; }
+  label:active .mini { transform: scale(0.94); }
+  @media (min-width: 62rem) {
+    .provador { grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }
+    .peca { width: min(100%, 30rem); }
+    .opcoes { gap: 2rem; max-width: 30rem; }
+    .mini { height: 5.5rem; }
+  }
+</style>

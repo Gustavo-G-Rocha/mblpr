@@ -1,0 +1,377 @@
+{
+ "conferidoEm": "2026-12-21",
+ "secoes": [
+  {
+   "id": "vestir",
+   "nome": "Vestir"
+  },
+  {
+   "id": "acessorios",
+   "nome": "Acessórios"
+  },
+  {
+   "id": "livros",
+   "nome": "Livros"
+  },
+  {
+   "id": "revistas",
+   "nome": "Revista Valete"
+  }
+ ],
+ "produtos": [
+  {
+   "slug": "mbl-all-blue-oversized-1mh7w",
+   "nome": "Moletom MBL All Blue",
+   "preco": 349.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-mbl-all-blue-frente-e-commerce-11deaa6be1fbaed6b717846801701385-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "jaqueta-ice-breaker",
+   "nome": "Jaqueta Ice Breaker",
+   "preco": 599.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/casaco-de-inverno-azul-com-padrao-geomatrico-27d7b10030189f0fd217955689123940-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "moletom-black-hole-mbl-crewneck",
+   "nome": "Moletom Black Hole MBL Crewneck",
+   "preco": 229.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/moletom-crew-neck-black-hole-mockup-frente-4217d964e73a33b4c017954723765739-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "camiseta-mbl-crew",
+   "nome": "Camiseta MBL Crew",
+   "preco": 129.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/t-shirt-mbl-crew-2290bb60b1825fee4b17945891994183-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "moletom-supernova-mbl-crewneck",
+   "nome": "Moletom Supernova MBL Crewneck",
+   "preco": 249.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-moletom-supernova-mbl-frente-a0c0ad6ea762a3c6a717903873131299-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "limao-rosa-chao-pintado-de-rubi-jqgqj",
+   "nome": "Limão Rosa Chão Pintado de Rubi",
+   "preco": 89.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-frente-limao-rosa-chao-pintado-de-rubi-704fae240959eeea4317843404985457-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "camiseta-oversized-morte-ao-rei-lr",
+   "nome": "Oversized Limão Rosa Morte ao Rei",
+   "preco": 129.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-frente-limao-rosa-6073c91da48fc0651b17842294678481-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "camiseta-verde-e-amarela-mbl-penta",
+   "nome": "Camiseta Verde e Amarela MBL Penta",
+   "preco": 129.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/selecao-amarela-frente-48775ef99a2d6fca0b17811861701408-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "camiseta-esportiva-mbl-penta",
+   "nome": "Camiseta Esportiva MBL Penta",
+   "preco": 149.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/selecao-azul-frente-dad8ae96b81da0833d17811863615873-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "camisa-oversized-natus-vincere",
+   "nome": "Camiseta Oversized Natus Vincere",
+   "preco": 129.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/natus-capa-2b2bb05e2bd896d9fd17811101533407-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "ring-tee-valete-magic-feeling",
+   "nome": "Ring Tee Valete Magic Feeling",
+   "preco": 129.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/magic-feeling-ring-tee-valete-mockup-53d626e429ce1b282d17945885959816-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "tie-dye-limao-rosa",
+   "nome": "Tie Dye Limão Rosa",
+   "preco": 129.9,
+   "secao": "vestir",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/tie-dye-limao-rosa-mockup-frente-c2b2b31b988fae083a17954741750068-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "bone-full-print-onca-mbl",
+   "nome": "Boné Full Print Onça MBL",
+   "preco": 119.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/bona-onaa-mbl-full-print-frente-1b389ea6b949e439b717945958270848-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "chaveiro-magico-limao-rosa-v4w2v",
+   "nome": "Chaveiro Mágico Limão Rosa",
+   "preco": 30,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/limao-rosa-1-1d209a1f8e22bd726117811361933024-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "bone-banda-limao-rosa-v4ggo",
+   "nome": "Boné Banda Limão Rosa",
+   "preco": 89.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/bone-limao-rosa-frente-103c7c42a48006d43617811855828816-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "caneca-mbl-nacional1",
+   "nome": "Caneca MBL Nacional",
+   "preco": 59.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/caneca-mbl-1-c835fa975276914c1717811894505504-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "pin-mbl-bflfz",
+   "nome": "Pin MBL",
+   "preco": 9.99,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/design-sem-nome-7-030e39b93a9b4b52e517651635440250-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "garrafa-termica-mbl-xm96j",
+   "nome": "Garrafa Térmica MBL",
+   "preco": 69.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/terminca-1-b83cc5c4b946f76dbc17811354181537-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "dog-tag-mbl",
+   "nome": "Dog Tag MBL",
+   "preco": 50,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/dogtag-ae5d4f6834aa6dcb1017811850065645-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "bone-nao-perturbe-a-onca",
+   "nome": "Boné Não Perturbe a Onça",
+   "preco": 99.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/bona-nao-perturbe-a-onaa-mockup-frente-2-32bb3483132c72aed917938239695091-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "cordao-mbl-natus-vincere-ad-astra",
+   "nome": "Cordão MBL Natus Vincere Ad Astra",
+   "preco": 24.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/cordao-natus-vincere-ad-astra-mbl-2026-frente-d5b51085d1f0404fff17825835940187-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "meia-pattern-black-jaguar",
+   "nome": "Meia Onça Negra",
+   "preco": 39.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/meia-pattern-black-jaguar-mockup-de-lado-84b45db9a457bda35417938214893826-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "pin-segundo-festival-mbl",
+   "nome": "Pin Segundo Festival MBL",
+   "preco": 59.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/pin-de-esmalte-segundo-festival-mbl-9d8a26d51e2954410517946073162529-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "pin-limao-rosa",
+   "nome": "Pin Limão Rosa",
+   "preco": 59.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/pin-de-esmalte-limao-rosa-1-f9440cd1793e153b2917946070437771-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "pin-mbl-flag",
+   "nome": "Pin MBL Flag",
+   "preco": 59.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-pin-mbl-flag-frente-856c4c8c50540adf3317946040508875-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "bone-limao-rosa-gradiente",
+   "nome": "Boné Limão Rosa Gradiente",
+   "preco": 99.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-frente-bona-limao-rosa-gta-vi-b0626bbdac99f6774e17945962521869-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "meia-onca-parda",
+   "nome": "Meia Onça Parda",
+   "preco": 39.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/meia-onaa-parda-mockup-visao-lateral-836bb401dbb473603317943452090630-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "bone-mbl-crew-navy-blue",
+   "nome": "Boné MBL Crew Navy Blue",
+   "preco": 119.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mockup-bona-mbl-crew-bordado-frente-31454b261041ba139417938182865029-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "pingente-valete-naipes",
+   "nome": "Pingente Valete Naipes",
+   "preco": 59.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/pingente-valete-naipes-mockup-frente-b55cdccae833a013f617950107180544-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "pingente-limao-rosa",
+   "nome": "Pingente Limão Rosa",
+   "preco": 59.9,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/pingente-limao-rosa-mockup-praximo-672fda7e5d03fe007717950104002222-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "colar-resinado-valete",
+   "nome": "Colar Resinado Valete",
+   "preco": 50,
+   "secao": "acessorios",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/colar-valete-preto-png-dc4ac936e91440ad4017643061223581-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "o-campo-de-batalha-universitario-charlie-kirk",
+   "nome": "O Campo de Batalha Universitário",
+   "preco": 59,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/livro-charlie-kirk-mockup-3d-frente-99d992c6120680beff17779089143410-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "teologia-e-imaginacao-moral-na-trilogia-cosmica-de-c-s-lewis-paulo-cruz",
+   "nome": "Teologia e Imaginação Moral na Trilogia Cósmica de C. S. Lewis",
+   "detalhe": "Paulo Cruz",
+   "preco": 49.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/teologia-e-imaginacao-moral-6a3bd617bbba62875717886372838859-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "machado-de-assis-escravidao-e-politica-thomas-giulliano-tly4j",
+   "nome": "Machado de Assis: Escravidão e Política",
+   "detalhe": "Thomas Giulliano",
+   "preco": 69.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/livro-1-aebb1dfae6e8b6584b17623750818525-1024-1024.webp",
+   "recortada": true
+  },
+  {
+   "slug": "entre-a-toga-e-a-tribuna-como-o-stf-interveio-no-processo-legislativo-desde-a-constituicao-de-1988-kim-kataguiri-0bm92",
+   "nome": "Entre a Toga e a Tribuna",
+   "detalhe": "Kim Kataguiri",
+   "preco": 39.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/tmp_b64_0329004a-17b3-4705-aa25-e4e001750011_1810855_1876135-c863ee3a3ee79215b017652927136292-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "o-homem-e-a-tecnica-oswald-spengler-com-traducao-de-israel-russo",
+   "nome": "O Homem e a Técnica",
+   "detalhe": "Oswald Spengler",
+   "preco": 29.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/1000166006-1-2c28406c9dcddfb53617647060108515-480-0.webp",
+   "recortada": true
+  },
+  {
+   "slug": "ravier-com-j-segunda-edicao-arthur-do-val",
+   "nome": "Ravier com J",
+   "detalhe": "Segunda Edição (Arthur do Val)",
+   "preco": 49.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/ravier-com-j-b3e4c801bcecffbffb17886372141747-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "livro-como-um-grupo-de-desajustados-derrubou-a-presidente-mbl-a-origem",
+   "nome": "Como um grupo de desajustados derrubou a presidente",
+   "detalhe": "MBL: a origem",
+   "preco": 39.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/chatgpt-image-28_11_2025-02_42_24-92e864755a85a013d017643091726099-1024-1024.webp",
+   "recortada": true
+  },
+  {
+   "slug": "mbl-10-anos",
+   "nome": "MBL 10 Anos",
+   "preco": 89.9,
+   "secao": "livros",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/mbl-10-anos-7398e214414df803c517886373522077-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "revista-valete-45-reels-da-silva",
+   "nome": "Valete 45",
+   "detalhe": "Reels da Silva",
+   "preco": 100,
+   "secao": "revistas",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/revista_valete_45_capa_otimizada-d8f026ba95e10def5817963271145939-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "revista-valete-44-geracoes-1yk32",
+   "nome": "Valete 44",
+   "detalhe": "Gerações",
+   "preco": 100,
+   "secao": "revistas",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/capa-revista-secessionismo-geracional-ed-44-271b8941521afe3b9217944072701723-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "revista-valete-43-pais_sem_futuro",
+   "nome": "Valete 43",
+   "detalhe": "País Sem Futuro",
+   "preco": 100,
+   "secao": "revistas",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/valete-43-mockup-ate-19mb-be6cc3a2825d8a510d17919282033205-480-0.webp",
+   "recortada": false
+  },
+  {
+   "slug": "revista-valete-42-o-tempo-dos-corajosos",
+   "nome": "Valete 42",
+   "detalhe": "O Tempo dos Corajosos",
+   "preco": 100,
+   "secao": "revistas",
+   "foto": "https://acdn-us.mitiendanube.com/stores/001/810/855/products/valete42-50355b2da6e73c455a17889597103434-480-0.webp",
+   "recortada": false
+  }
+ ]
+}

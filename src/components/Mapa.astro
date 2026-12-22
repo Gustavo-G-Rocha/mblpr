@@ -1,0 +1,53 @@
+---
+// As 399 cidades como pedras claras no chão escuro. O caminho acessível é o campo de busca; o mapa é o atalho do dedo e do mouse.
+import mapa from '../data/mapa.json';
+const FATIAS = 16;
+const fatias: typeof mapa.cidades[] = Array.from({ length: FATIAS }, () => []);
+for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - c.x) / mapa.w) * FATIAS))].push(c); // do litoral para o oeste
+---
+<div class="mapa" data-mapa aria-hidden="true">
+  <svg viewBox={`0 0 ${mapa.w} ${mapa.h}`}>
+    <defs>
+      <radialGradient id="clarao"><stop offset="0" stop-color="#22ccdd" stop-opacity=".85" /><stop offset=".45" stop-color="#22ccdd" stop-opacity=".35" /><stop offset="1" stop-color="#22ccdd" stop-opacity="0" /></radialGradient>
+      <clipPath id="estado"><path d={mapa.contorno} /></clipPath>
+    </defs>
+    <g class="pedras">
+      {fatias.map((cidades, i) => <g style={`--i:${i}`}>{cidades.map((c) => <path data-c={c.c} d={c.d} />)}</g>)}
+    </g>
+    <g clip-path="url(#estado)"><circle class="clarao" r="95" fill="url(#clarao)" /></g>
+    <path class="acesa" />
+  </svg>
+  <p class="etiqueta" hidden></p>
+</div>
+<script>import '../scripts/mapa';</script>
+<style>
+  .mapa { position: relative; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .pedras path { fill: #f7f5f0; }
+  .pedras path:nth-child(3n) { fill: #ebe7de; }
+  .pedras path:nth-child(7n) { fill: #ded8ca; }
+  .pedras path:nth-child(11n) { fill: #fffdf8; }
+  /* o assentamento da calçada: uma vez, do litoral para o oeste */
+  .pedras > g { animation: assentar 460ms var(--sai) backwards; animation-delay: calc(var(--i) * 46ms); }
+  @keyframes assentar { from { opacity: 0; transform: translateY(-22px); } }
+
+  .clarao, .acesa { opacity: 0; pointer-events: none; }
+  .acesa { fill: var(--ciano); stroke: var(--rejunte); stroke-width: 2.4; paint-order: stroke; transform-box: fill-box; transform-origin: center; }
+  .mapa[data-estado='previa'] .acesa { opacity: 1; fill: #7fe3ec; }
+  .mapa[data-estado='acesa'] .acesa { opacity: 1; animation: pousar 420ms var(--sai); }
+  .mapa[data-estado='acesa'] .clarao { opacity: 1; animation: clarear 900ms var(--sai); }
+  @keyframes pousar { from { opacity: 0; transform: translateY(-34px) scale(1.7); } }
+  @keyframes clarear { from { opacity: 0; transform: scale(0.3); } }
+  .clarao { transform-box: fill-box; transform-origin: center; }
+
+  .etiqueta {
+    --x: 0.5;
+    position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); z-index: 2;
+    translate: calc(var(--x) * -100%) calc(-100% - 1.05rem);
+    padding: 0.35rem 0.75rem 0.4rem; background: var(--ciano); color: var(--rejunte);
+    font-weight: 800; font-size: 1.0625rem; line-height: 1.2; white-space: nowrap; pointer-events: none;
+  }
+  .etiqueta::after { content: ''; position: absolute; top: calc(100% - 1px); left: clamp(6px, calc(var(--x) * 100%), calc(100% - 6px)); translate: -50% 0; border: 7px solid transparent; border-top-color: var(--ciano); border-bottom: 0; }
+  .etiqueta.embaixo { translate: calc(var(--x) * -100%) 1.05rem; }
+  .etiqueta.embaixo::after { top: auto; bottom: calc(100% - 1px); border: 7px solid transparent; border-bottom-color: var(--ciano); border-top: 0; }
+</style>

@@ -1,0 +1,56 @@
+/**
+ * TUDO O QUE O NÚCLEO PRECISA PREENCHER ESTÁ NESTE ARQUIVO.
+ * O que ficar vazio não aparece no site. Nenhuma chave, telefone ou preço é inventado no lugar.
+ */
+
+export const site = {
+  nome: 'MBL Paraná',
+  descricao: 'O núcleo do Paraná do Movimento Brasil Livre. Veja a loja, entre na lista do Mail Club e apoie o núcleo.',
+  /**
+   * false = versão de teste: buscadores não mostram o site e o rodapé avisa que ainda não é canal oficial.
+   * Mude para true quando a coordenação do Paraná aprovar o conteúdo.
+   */
+  aprovado: false,
+};
+
+export const contato = {
+  /** Conta do núcleo no Instagram, sem @. É o canal que recebe as mensagens enquanto não houver WhatsApp nem planilha. */
+  instagram: 'mblparana',
+  /** WhatsApp do núcleo, só números, com 55 e DDD. Ex.: '5541999999999'. */
+  whatsapp: '',
+  /** URL do Google Apps Script (veja integracoes/google-apps-script.gs). Com ela, os formulários gravam em planilha. */
+  formulario: '',
+  /** Quem responde pelos dados do formulário (nome ou razão social) e o contato para pedidos de exclusão. */
+  responsavel: '',
+  contatoPrivacidade: '',
+};
+
+/** O bloco do Pix só aparece com os quatro campos preenchidos. Nunca use aqui a chave do MBL nacional nem a de partido. */
+export const pix = {
+  chave: '',
+  titular: '',
+  cnpj: '',
+  cidade: '',
+};
+
+export const mailClub = {
+  /** Quando estrear: preencha os quatro e a página troca a lista de interesse pela assinatura. */
+  preco: '',
+  itens: '',
+  estreia: '',
+  linkAssinatura: '',
+};
+
+/**
+ * Porta-vozes ligados ao Paraná que têm ficha no site nacional.
+ * Para incluir mais alguém, confirme o cargo com a coordenação e copie o formato.
+ */
+export const pessoas = [
+  { nome: 'Pedro Deyrot', papel: 'Coordenador nacional do MBL e um dos fundadores. Foi criado em Curitiba.', link: 'https://mbl.org.br/porta-vozes/pedro-deyrot' },
+  { nome: 'Gustavo Camillo', papel: 'Coordenador do MBL em Curitiba.', link: 'https://mbl.org.br/porta-vozes/gustavo-camillo' },
+];
+
+export const pixAtivo = Boolean(pix.chave && pix.titular && pix.cnpj && pix.cidade);
+export const mailClubAberto = Boolean(mailClub.preco && mailClub.itens && mailClub.estreia && mailClub.linkAssinatura);
+/** Formulário só liga com responsável declarado: dado de quem apoia movimento político é dado sensível na LGPD. */
+export const formularioAtivo = Boolean(contato.formulario && contato.responsavel && contato.contatoPrivacidade);

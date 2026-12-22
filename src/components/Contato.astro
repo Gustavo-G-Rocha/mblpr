@@ -1,0 +1,25 @@
+---
+// Contato e autorização. Só aparece quando a planilha e o responsável estão preenchidos em src/config/site.ts.
+import { contato, formularioAtivo } from '../config/site';
+import { u } from '../lib/url';
+interface Props { id: string; assunto: string }
+const { id, assunto } = Astro.props;
+---
+{formularioAtivo && (
+  <>
+    <div class="campo">
+      <label for={`${id}-contato`}>WhatsApp ou e-mail</label>
+      <input id={`${id}-contato`} name="contato" type="text" required maxlength="120" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+    </div>
+    <label class="aceite">
+      <input type="checkbox" name="aceite" value="sim" required />
+      <span>Tenho 18 anos ou mais e autorizo {contato.responsavel} a usar meu nome, meu contato e minha cidade para falar comigo sobre {assunto}. Sei que esse cadastro pode revelar minha opinião política, que é um dado sensível, e que posso cancelar quando quiser por {contato.contatoPrivacidade}. <a href={u('/privacidade/')}>Como os dados são usados</a>.</span>
+    </label>
+  </>
+)}
+<p class="aviso" role="status" data-aviso></p>
+<style>
+  .campo { width: 100%; max-width: 28rem; }
+  .aviso:empty { display: none; }
+  .aviso { font-weight: 700; }
+</style>

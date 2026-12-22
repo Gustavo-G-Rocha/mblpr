@@ -1,0 +1,89 @@
+---
+// Bloco do Pix do núcleo. O código é montado no aparelho da pessoa, sem intermediário.
+import Icone from './Icone.astro';
+import { pix } from '../config/site';
+const valores = [20, 50, 100];
+---
+<form method="dialog" class="cartao" data-pix data-chave={pix.chave} data-titular={pix.titular} data-cidade={pix.cidade}>
+  <fieldset class="escolhas">
+    <legend>Quanto? (se preferir, digite no app do banco)</legend>
+    {valores.map((v) => <label class="escolha"><input type="radio" name="valor" value={v} />R$ {v}</label>)}
+    <label class="escolha"><input type="radio" name="valor" value="outro" />Outro valor</label>
+  </fieldset>
+  <div class="campo" data-outro hidden>
+    <label for="pix-valor">Valor em reais</label>
+    <input id="pix-valor" type="text" inputmode="decimal" placeholder="Ex.: 35,00" autocomplete="off" maxlength="12" />
+    <p class="erro" role="alert"></p>
+  </div>
+  <button class="botao ciano largo"><Icone nome="copiar" />Copiar código Pix</button>
+  <p class="estado" role="status"></p>
+  <textarea class="so-leitor" tabindex="-1" aria-hidden="true" readonly data-reserva></textarea>
+  <details data-qr>
+    <summary>Ver o QR Code</summary>
+    <div class="qr" role="img" aria-label="QR Code do Pix do núcleo"></div>
+  </details>
+  <dl>
+    <div><dt>Quem recebe</dt><dd>{pix.titular}</dd></div>
+    <div><dt>CNPJ</dt><dd>{pix.cnpj}</dd></div>
+    <div><dt>Chave</dt><dd class="chave">{pix.chave}</dd></div>
+  </dl>
+  <p class="confira">Antes de confirmar, veja se o app do banco mostra {pix.titular}. Se aparecer outro nome, não pague.</p>
+</form>
+<script>
+  import { codigoPix, lerValor } from '../lib/pix';
+  import { copiar } from '../scripts/copiar';
+
+  const form = document.querySelector<HTMLFormElement>('[data-pix]')!;
+  const outro = form.querySelector<HTMLElement>('[data-outro]')!, campo = outro.querySelector('input')!, erro = outro.querySelector('.erro')!;
+  const estado = form.querySelector('.estado')!, qr = form.querySelector<HTMLDetailsElement>('[data-qr]')!, reserva = form.querySelector<HTMLTextAreaElement>('[data-reserva]')!;
+  const { chave, titular, cidade } = form.dataset as Record<string, string>;
+
+  /** undefined = sem valor (a pessoa digita no banco); null = valor que não deu para entender. */
+  const valor = () => {
+    const marcado = form.querySelector<HTMLInputElement>('input[name="valor"]:checked')?.value;
+    if (!marcado) return undefined;
+    return marcado === 'outro' ? lerValor(campo.value) : Number(marcado);
+  };
+  const codigo = () => codigoPix({ chave, titular, cidade, valor: valor() ?? undefined, txid: 'MBLPARANA' });
+  const desenhar = async () => {
+    if (!qr.open) return;
+    const { default: gerador } = await import('qrcode-generator');
+    const q = gerador(0, 'M');
+    q.addData(codigo());
+    q.make();
+    const n = q.getModuleCount();
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+    form.querySelector('.qr')!.innerHTML = `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#071c40" d="${d}"/></svg>`;
+  };
+  form.addEventListener('input', () => {
+    const livre = form.querySelector<HTMLInputElement>('input[value="outro"]')!.checked;
+    if (livre && outro.hidden) { outro.hidden = false; campo.focus(); } else outro.hidden = !livre;
+    erro.textContent = '';
+    estado.textContent = '';
+    void desenhar();
+  });
+  qr.addEventListener('toggle', () => void desenhar());
+  if (matchMedia('(min-width: 62rem)').matches) qr.open = true; // no computador, o normal é apontar o celular
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (valor() === null) { erro.textContent = 'Digite um valor, como 35,00.'; return campo.focus(); }
+    reserva.value = codigo();
+    estado.textContent = (await copiar(reserva.value, reserva))
+      ? 'Código copiado. Abra o app do seu banco, escolha Pix Copia e Cola e cole.'
+      : 'Não deu para copiar sozinho. Use o QR Code ou a chave abaixo.';
+  });
+</script>
+<style>
+  .cartao { display: grid; gap: 1.1rem; background: var(--papel); color: var(--marinho); padding: 1.75rem 1.25rem; clip-path: polygon(6px 0, 58% 5px, 100% 0, calc(100% - 5px) 60%, 100% 100%, 44% calc(100% - 5px), 0 100%, 4px 40%); --foco: var(--gralha); }
+  .escolha:not(:has(:checked))::before { background: var(--areia); }
+  .estado { font-weight: 700; }
+  .estado:empty { display: none; }
+  summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .qr { width: min(100%, 15rem); aspect-ratio: 1; }
+  dl div { display: grid; gap: 0.1rem; padding-block: 0.6rem; border-top: 1px solid rgb(11 42 92 / 0.25); }
+  dt { font-size: 0.9375rem; }
+  dd { font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+  .confira { font-size: 0.9375rem; }
+  @media (min-width: 62rem) { .cartao { padding: 2.25rem; } }
+</style>

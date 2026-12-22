@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import Abas from '../components/Abas.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Conversa from '../components/Conversa.astro';
+import Rodape from '../components/Rodape.astro';
+import fonteTitulo from '../fontes/special-gothic-expanded-one.woff2?url';
+import fonteTexto from '../fontes/figtree.woff2?url';
+import { contato, site } from '../config/site';
+import { u } from '../lib/url';
+
+interface Props { titulo?: string; descricao?: string; indexar?: boolean }
+const { titulo, descricao = site.descricao, indexar = site.aprovado } = Astro.props;
+const nome = titulo ? `${titulo} | ${site.nome}` : `${site.nome} | Movimento Brasil Livre`;
+const endereco = new URL(Astro.url.pathname, Astro.site).href;
+const imagem = new URL(u('/marca/compartilhar.png'), Astro.site).href;
+const aqui = `/${Astro.url.pathname.slice(u('/').length)}`;
+const organizacao = {
+  '@context': 'https://schema.org', '@type': 'Organization',
+  name: site.nome, url: new URL(u('/'), Astro.site).href, logo: new URL(u('/icones/icone-512.png'), Astro.site).href,
+  description: site.descricao, areaServed: { '@type': 'State', name: 'Paraná' },
+  parentOrganization: { '@type': 'Organization', name: 'Movimento Brasil Livre', url: 'https://mbl.org.br/' },
+  sameAs: [`https://www.instagram.com/${contato.instagram}/`],
+};
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>{nome}</title>
+    <meta name="description" content={descricao} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={endereco} />
+    <meta name="theme-color" content="#0b2a5c" />
+    <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={u('/icones/icone.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('/icones/icone-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={u('/icones/icone-180.png')} />
+    <link rel="manifest" href={u('/manifest.webmanifest')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nome} />
+    <meta property="og:title" content={titulo ?? site.nome} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={endereco} />
+    <meta property="og:image" content={imagem} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mapa do Paraná feito de pedras de calçada, com uma cidade acesa" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="cabeca" />
+    <script type="application/ld+json" set:html={JSON.stringify(organizacao)} />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <Cabecalho aqui={aqui} />
+    <main id="conteudo" tabindex="-1"><slot /></main>
+    <Rodape />
+    <Abas aqui={aqui} />
+    <Conversa />
+    <script>
+      addEventListener('pageswap', (e) => {
+        if (!e.viewTransition) return;
+        for (const el of document.querySelectorAll<HTMLElement>('[data-morfa]')) {
+          const { top, bottom } = el.getBoundingClientRect();
+          if (bottom > 0 && top < innerHeight) el.style.viewTransitionName = el.dataset.morfa!;
+        }
+      });
+      // ao voltar pelo histórico, a página guardada não pode ficar com o nome preso
+      addEventListener('pageshow', () => document.querySelectorAll<HTMLElement>('[data-morfa]').forEach((el) => (el.style.viewTransitionName = '')));
+    </script>
+  </body>
+</html>

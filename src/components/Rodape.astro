@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import Icone from './Icone.astro';
+import logo from '../marca/mbl-claro.webp';
+import { contato, site } from '../config/site';
+import { redesNacionais } from '../data/movimento';
+import { u } from '../lib/url';
+---
+<footer class="calcada escuro">
+  <div class="miolo">
+    <div class="marca">
+      <Image src={logo} alt="MBL" width={120} densities={[1, 2]} />
+      <img src={u('/arte/parana.svg')} alt="Paraná" width="1000" height="189" loading="lazy" />
+    </div>
+    <nav aria-label="Rodapé">
+      <a href={u('/loja/')}>Loja</a>
+      <a href={u('/mail-club/')}>Mail Club</a>
+      <a href={u('/apoie/')}>Apoie o núcleo</a>
+      <a href={u('/movimento/')}>O movimento</a>
+      <a href={u('/privacidade/')}>Privacidade</a>
+    </nav>
+    <div class="redes">
+      <a class="nucleo" href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener"><Icone nome="instagram" />@{contato.instagram}</a>
+      <p>MBL nacional</p>
+      <ul class="nacional">
+        {redesNacionais.map((r) => <li><a href={r.link} target="_blank" rel="noopener" aria-label={`${r.nome} do MBL nacional`}><Icone nome={r.icone} /></a></li>)}
+      </ul>
+    </div>
+    <div class="nota">
+      <p>O MBL é um movimento. O Missão é um partido, com site, filiação e doação próprios. Este site trata só do movimento no Paraná e não faz campanha eleitoral.</p>
+      {!site.aprovado && <p>Versão de teste. Os canais oficiais são <a href={`https://www.instagram.com/${contato.instagram}/`} target="_blank" rel="noopener">@{contato.instagram}</a> e <a href="https://mbl.org.br/" target="_blank" rel="noopener">mbl.org.br</a>.</p>}
+    </div>
+  </div>
+</footer>
+<style>
+  footer { padding-bottom: calc(2.5rem + var(--abas) + var(--base-segura)); overflow-x: clip; }
+  /* fiada de pedras claras: a primeira fileira do friso */
+  footer::before { content: ''; display: block; height: 0.58rem; margin-bottom: 3.25rem; background: url('../arte/friso.svg') 50% 0 / 18rem 6rem repeat-x; }
+  .miolo { display: grid; gap: 2.5rem; }
+  .marca { display: grid; gap: 1.25rem; }
+  .marca img:last-child { width: 100%; height: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .marca img:last-child { mask: linear-gradient(90deg, #000 85%, transparent) 0 0 / 0% 100% no-repeat; animation: letreiro linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+      @keyframes letreiro { to { mask-size: 118% 100%; } }
+    }
+  }
+  nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+  nav a { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; }
+  .nucleo { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 700; font-size: 1.1875rem; }
+  .redes p { margin-top: 1rem; }
+  .nacional { display: flex; gap: 0.25rem; margin-left: -0.6rem; }
+  .nacional a { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
+  .nota { display: grid; gap: 0.75rem; font-size: 0.9375rem; max-width: 62ch; }
+  @media (min-width: 62rem) {
+    footer { padding-bottom: 3rem; }
+    footer::before { margin-bottom: 4.5rem; }
+    .miolo { grid-template-columns: 1.4fr 1fr 1fr; align-items: start; column-gap: 4rem; }
+    .marca { grid-column: 1 / -1; }
+    .nota { grid-row: 2; font-size: 1rem; }
+  }
+</style>

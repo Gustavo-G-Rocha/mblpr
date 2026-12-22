@@ -6,10 +6,9 @@
 @font-face { font-family: 'Titulo Reserva'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'); size-adjust: 120.7%; ascent-override: 83.7%; descent-override: 24.9%; line-gap-override: 0%; }
 @font-face { font-family: 'Texto Reserva'; src: local('Arial'), local('ArialMT'), local('Roboto'); size-adjust: 99.2%; ascent-override: 95.7%; descent-override: 25.2%; line-gap-override: 0%; }
 
-/* ---------- cores: as cinco primeiras vêm da marca do MBL ---------- */
+/* ---------- cores: as quatro primeiras vêm da marca do MBL ---------- */
 :root {
   --marinho: #0b2a5c;
-  --azul: #133a7a;
   --calcario: #f7f5f0;
   --kraft: #cc9966;
   --ciano: #22ccdd;
@@ -25,7 +24,9 @@
   --titulo: 'Special Gothic Expanded One', 'Titulo Reserva', sans-serif;
   --texto: 'Figtree', 'Texto Reserva', system-ui, sans-serif;
 
-  --lado: clamp(1.25rem, 5vw, 4.5rem);
+  --respiro: clamp(1.25rem, 5vw, 4.5rem);
+  /* com o celular deitado, o recorte da câmera pode ser maior que o respiro */
+  --lado: max(var(--respiro), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --largura: 80rem;
   --abas: 4.25rem;
   --base-segura: env(safe-area-inset-bottom, 0px);
@@ -114,21 +115,20 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 .botao.c { --corte: var(--corte-c); }
 .botao.ciano { --fundo: var(--ciano); --tinta: var(--rejunte); }
 .botao.claro { --fundo: var(--calcario); --tinta: var(--marinho); }
-.botao.papel { --fundo: var(--papel); --tinta: var(--marinho); }
 .botao.largo { width: 100%; }
 .botao[disabled], .botao[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
 
 @media (hover: hover) and (pointer: fine) {
   .botao:hover { --fundo: var(--gralha); --tinta: #fff; }
   .botao.ciano:hover { --fundo: var(--calcario); --tinta: var(--marinho); }
-  .botao.claro:hover, .botao.papel:hover { --fundo: var(--ciano); --tinta: var(--rejunte); }
+  .botao.claro:hover { --fundo: var(--ciano); --tinta: var(--rejunte); }
   a:not(.botao):hover { text-decoration-color: var(--ciano); }
 }
 
 /* ---------- formulários ---------- */
 
 .campo { display: grid; gap: 0.4rem; }
-.campo > label, .campo > .rotulo { font-weight: 700; }
+.campo > label { font-weight: 700; }
 .campo input:not([type='checkbox'], [type='radio']), .campo select, .campo textarea {
   width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem;
   background: var(--papel); border: 2px solid color-mix(in oklab, var(--marinho) 55%, transparent); border-radius: 4px;
@@ -153,6 +153,9 @@ button, summary, .botao { user-select: none; -webkit-user-select: none; -webkit-
 .escolha input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .escolha:has(:checked) { color: var(--rejunte); }
 .escolha:has(:checked)::before { background: var(--ciano); }
+/* a barra diz que está marcada também para quem não distingue as cores e no alto contraste do sistema */
+.escolha::after { content: ''; position: absolute; inset: auto 1.15rem 0.35rem; border-bottom: 3px solid currentColor; transform: scaleX(0); transition: transform 200ms var(--sai); }
+.escolha:has(:checked)::after { transform: none; }
 .escolha:has(:focus-visible) { outline: 3px solid var(--foco, var(--gralha)); outline-offset: 3px; }
 .escolha:active { transform: scale(0.96); }
 

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { filtrarCidades, normalizar } from '../src/lib/busca.ts';
 import { apoiar, interesseMailClub, participar, votarEstampa } from '../src/lib/mensagens.ts';
+import { FORA, lerProdutos } from '../scripts/atualizar-loja.mjs';
 
 const json = (arquivo) => JSON.parse(readFileSync(new URL(`../src/data/${arquivo}`, import.meta.url), 'utf8'));
 const cidades = json('cidades.json').map(([c, n, r, x, y]) => ({ c, n, r, x, y }));
@@ -49,7 +50,7 @@ test('as mensagens saem em português correto com e sem dados', () => {
   assert.equal(votarEstampa('da araucária', 'branca'), 'Oi, MBL Paraná! Das ideias de estampa do site, eu usaria a da araucária, na camiseta branca.');
 });
 
-test('todo produto tem foto, preço, seção e endereço da loja oficial', () => {
+test('todo produto tem foto, preço e seção', () => {
   const secoes = new Set(loja.secoes.map((s) => s.id));
   assert.ok(loja.produtos.length >= 20);
   assert.equal(new Set(loja.produtos.map((p) => p.slug)).size, loja.produtos.length);
@@ -62,6 +63,13 @@ test('todo produto tem foto, preço, seção e endereço da loja oficial', () =>
 test('nenhum material de campanha entra na vitrine', () => {
   const texto = JSON.stringify(loja).toLowerCase();
   for (const termo of ['votei', 'renan-presd', 'quem-e-renan', 'paving-the-way', 'prendeu-matou']) assert.ok(!texto.includes(termo), termo);
+  for (const p of loja.produtos) assert.ok(!FORA[p.slug], `${p.slug}: ${FORA[p.slug]}`);
+});
+
+test('o endereço que a loja manda não consegue gravar foto fora da pasta', () => {
+  const pagina = (url) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'Boné', image: 'https://acdn-us.mitiendanube.com/a.webp', offers: { url, price: '10', availability: 'http://schema.org/InStock' } })}</script>`;
+  assert.equal(lerProdutos(pagina('https://loja.mbl.org.br/produtos/bone-mbl_1/?variant=2'))[0].slug, 'bone-mbl_1');
+  for (const ruim of ['..\\..\\fora', '../fora', '%2e%2e%5cfora', '']) assert.equal(lerProdutos(pagina(`https://loja.mbl.org.br/produtos/${ruim}`)).length, 0, ruim);
 });
 
 test('nada é inventado no lugar do que o núcleo não informou', () => {

@@ -16,7 +16,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // Sem este alvo, o minificador põe animation-timeline dentro de animation. Nenhum navegador aceita, e as animações de rolagem somem do site publicado.
   vite: {
-    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] },
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] },
     resolve: { alias: outra ? [{ find: '../config/site', replacement: resolve(outra) }] : [] },
   },
 });

@@ -20,6 +20,6 @@ const { id, assunto } = Astro.props;
 <p class="aviso" role="status" data-aviso></p>
 <style>
   .campo { width: 100%; max-width: 28rem; }
-  .aviso:empty { display: none; }
+  .aviso:empty { position: absolute; } /* fora do fluxo, mas à vista do leitor de tela, que só anuncia região que já existia */
   .aviso { font-weight: 700; }
 </style>

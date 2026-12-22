@@ -27,6 +27,7 @@ export const contato = {
 
 /** O bloco do Pix só aparece com os quatro campos preenchidos. Nunca use aqui a chave do MBL nacional nem a de partido. */
 export const pix = {
+  /** Telefone com +55 e DDD, e-mail, CNPJ ou chave aleatória. Se o formato estiver errado, o site não monta. */
   chave: '',
   titular: '',
   cnpj: '',
@@ -47,7 +48,7 @@ export const mailClub = {
  * Porta-vozes ligados ao Paraná que têm ficha no site nacional.
  * Para incluir mais alguém, confirme o cargo com a coordenação e copie o formato.
  */
-export const pessoas = [
+export const pessoas: { nome: string; papel: string; link: string }[] = [
   { nome: 'Pedro Deyrot', papel: 'Coordenador nacional do MBL e um dos fundadores. Foi criado em Curitiba.', link: 'https://mbl.org.br/porta-vozes/pedro-deyrot' },
   { nome: 'Gustavo Camillo', papel: 'Coordenador do MBL em Curitiba.', link: 'https://mbl.org.br/porta-vozes/gustavo-camillo' },
 ];

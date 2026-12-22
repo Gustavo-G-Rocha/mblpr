@@ -1,12 +1,16 @@
-// O que a pessoa faz no site, do jeito que ele está hoje: sem Pix, sem WhatsApp e sem planilha.
+// O que a pessoa faz no site enquanto o núcleo não preencheu Pix, WhatsApp nem planilha (config-vazia.ts).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { emLotes, preparar } from './apoio.mjs';
 
-const t = preparar();
+const ler = async (arquivo) => JSON.parse(await readFile(new URL(`../../src/data/${arquivo}`, import.meta.url), 'utf8'));
+const { produtos } = await ler('loja.json');
+const cidades = (await ler('cidades.json')).map(([c, n, r]) => ({ c, n, r }));
+const t = preparar('tests/navegador/config-vazia.ts');
 const CASCAVEL = { c: 4104808, n: 'Cascavel', r: 45 };
 const mensagem = (p) => p.inputValue('#conversa-texto');
+const guardada = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('mblpr:cidade'))?.n ?? null);
 /** Dentro da tela e acima das abas. */
 const alcancavel = (p, seletor) => p.waitForFunction((s) => {
   const r = document.querySelector(s).getBoundingClientRect(), abas = document.querySelector('.abas');
@@ -52,20 +56,105 @@ test('a lista de cidades abre inteira à vista e por cima de tudo', async () => 
   }, 3);
 });
 
-test('nenhum dos 399 nomes de cidade sai cortado no envelope do Mail Club', async () => {
-  const cidades = JSON.parse(await readFile(new URL('../../src/data/cidades.json', import.meta.url), 'utf8')).map(([c, n, r]) => ({ c, n, r }));
-  await emLotes([320, 360, 1024, 1366], async (largura) => {
-    const p = await t.abrir('/mail-club/', { largura });
-    const cortados = await p.evaluate((cidades) => {
-      const campo = document.querySelector('#cidade-lista');
+test('nenhum dos 399 nomes de cidade sai cortado no envelope do Mail Club nem no título de O movimento', async () => {
+  const telas = [320, 360, 1024, 1366].map((l) => ['/mail-club/', '#cidade-lista', l]).concat([320, 360, 390, 430, 1024].map((l) => ['/movimento/', 'h1', l]));
+  await emLotes(telas, async ([rota, onde, largura]) => {
+    const p = await t.abrir(rota, { largura });
+    const cortados = await p.evaluate(([cidades, onde]) => {
+      const e = document.querySelector(onde);
       return cidades.filter((detail) => {
         document.dispatchEvent(new CustomEvent('mblpr:cidade', { detail }));
-        return campo.value !== detail.n || campo.scrollWidth > campo.clientWidth;
+        return !(e.value ?? e.textContent).includes(detail.n) || e.scrollWidth > e.clientWidth;
       }).map((c) => c.n);
-    }, cidades);
-    assert.deepEqual(cortados, [], `em ${largura}px`);
+    }, [cidades, onde]);
+    assert.deepEqual(cortados, [], `${rota} em ${largura}px`);
     await p.fechar();
   });
+});
+
+test('campo de cidade: Tab leva a destacada, apagar o nome tira a cidade do aparelho', async () => {
+  const p = await t.abrir('/apoie/', { largura: 1366, altura: 768 });
+  const campo = p.locator('#cidade-apoie');
+  await campo.pressSequentially('sao jose');
+  await p.getByRole('option').nth(1).waitFor();
+  await p.keyboard.press('ArrowDown');
+  const nome = await p.locator('[role="option"][aria-selected="true"] b').innerText();
+  await p.keyboard.press('Tab');
+  assert.equal(await campo.inputValue(), nome);
+  assert.equal(await guardada(p), nome);
+  assert.notEqual(await p.evaluate(() => document.activeElement.id), 'cidade-apoie', 'o Tab segue adiante');
+  await campo.fill('');
+  await p.locator('#nome').focus();
+  assert.equal(await guardada(p), null);
+  await p.fechar();
+});
+
+test('campo de cidade: o que foi digitado antes de o script chegar fica, e rede que cai e volta não trava a busca', async () => {
+  const p = await t.abrir('/privacidade/');
+  let soltar;
+  const espera = new Promise((ok) => { soltar = ok; });
+  await p.route('**/CampoCidade*.js', async (r) => { await espera; await r.continue(); });
+  await p.route('**/cidades*.json', (r) => r.abort());
+  await p.goto(`${t.site.url}/`, { waitUntil: 'commit' });
+  await p.locator('#cidade-inicio').pressSequentially('casc');
+  soltar();
+  await p.getByText('A lista de cidades não carregou.').first().waitFor();
+  assert.equal(await p.inputValue('#cidade-inicio'), 'casc');
+  await p.unroute('**/cidades*.json');
+  await p.keyboard.type('a');
+  await p.getByRole('option', { name: 'Cascavel' }).click();
+  assert.equal(await guardada(p), 'Cascavel');
+  await p.fechar();
+});
+
+test('no mapa, rolar a página não escolhe cidade; segurar, mirar e soltar escolhe', async () => {
+  const p = await t.abrir('/', { altura: 740 });
+  const cdp = await p.context().newCDPSession(p);
+  const dedo = (type, ...pontos) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pontos.map(([x, y]) => ({ x, y })) });
+  const centro = async (nome) => p.evaluate((c) => { const r = document.querySelector(`[data-c="${c}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, cidades.find((c) => c.n === nome).c);
+  // a página precisa estar parada: um toque durante a rolagem só serve para frear
+  const centralizar = async () => {
+    const parou = () => p.waitForFunction(() => new Promise((ok) => { const y = scrollY; setTimeout(() => ok(scrollY === y), 300); }));
+    await parou();
+    await p.evaluate(() => document.querySelector('[data-mapa]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await parou();
+  };
+  await centralizar();
+  const antes = await p.evaluate(() => scrollY), [x, y] = await centro('Guarapuava');
+  await dedo('touchStart', [x, y]);
+  for (let i = 1; i <= 8; i++) await dedo('touchMove', [x, y - 15 * i]);
+  await dedo('touchEnd');
+  assert.ok((await p.evaluate(() => scrollY)) > antes + 40, 'a página rola com o dedo sobre o mapa');
+  assert.equal(await guardada(p), null);
+  await centralizar();
+  await dedo('touchStart', await centro('Guarapuava'));
+  await p.locator('.etiqueta', { hasText: 'Guarapuava' }).waitFor();
+  await p.waitForTimeout(450);
+  const parada = await p.evaluate(() => scrollY);
+  await dedo('touchMove', await centro('Pinhão')); // fica ao sul: o dedo desce, e a página não pode ir junto
+  await p.locator('.etiqueta', { hasText: 'Pinhão' }).waitFor();
+  assert.equal(await p.evaluate(() => scrollY), parada);
+  assert.equal(await guardada(p), null, 'enquanto o dedo não sai, é só prévia');
+  await dedo('touchEnd');
+  await p.getByText('Pinhão está no mapa.').waitFor();
+  assert.equal(await guardada(p), 'Pinhão');
+  await p.fechar();
+});
+
+test('selecionar o texto da mensagem e soltar o mouse fora não fecha a folha; clicar fora fecha', async () => {
+  const p = await t.abrir('/', { largura: 1366, altura: 768, cidade: CASCAVEL });
+  await p.click('[data-participar]');
+  await p.fill('#conversa-texto', 'mudei o texto');
+  const r = await p.locator('#conversa-texto').boundingBox();
+  await p.mouse.move(r.x + 30, r.y + 20);
+  await p.mouse.down();
+  await p.mouse.move(20, 300, { steps: 4 });
+  await p.mouse.up();
+  assert.ok(await p.locator('#conversa').isVisible());
+  assert.equal(await mensagem(p), 'mudei o texto');
+  await p.mouse.click(20, 300);
+  await p.locator('#conversa').waitFor({ state: 'hidden' });
+  await p.fechar();
 });
 
 test('tocar numa pedra do mapa em tela baixa deixa os botões à vista', async () => {
@@ -81,8 +170,10 @@ test('tocar numa pedra do mapa em tela baixa deixa os botões à vista', async (
   assert.equal(await previa.evaluate((i) => i.naturalHeight), 1920);
   assert.equal(await p.getAttribute('[data-baixar]', 'download'), 'mbl-parana-guarapuava.jpg');
   await p.click('#historia [data-fecha]');
+  assert.ok(await p.evaluate(() => document.activeElement.hasAttribute('data-compartilhar')), 'o foco volta para o botão');
   await p.click('[data-apagar]');
   assert.equal(await p.evaluate(() => localStorage.length), 0);
+  assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Cidade apagada deste aparelho.');
   assert.equal(await p.locator('.etiqueta').isVisible(), false);
   assert.deepEqual(p.erros, []);
   await p.fechar();
@@ -131,7 +222,7 @@ test('apoiar: cobra uma escolha, a araucária cresce e a gralha pousa', async ()
 test('loja: produto abre a loja oficial e a estampa vira mensagem', async () => {
   const p = await t.abrir('/loja/', { cidade: CASCAVEL });
   const links = await p.locator('.mureta a').evaluateAll((as) => as.map((a) => a.href));
-  assert.ok(links.length >= 40 && links.every((l) => /^https:\/\/loja\.mbl\.org\.br\/.+utm_source=mblpr/.test(l)), links.find((l) => !l.includes('utm_source=mblpr')));
+  assert.ok(links.length === produtos.length && links.every((l) => /^https:\/\/loja\.mbl\.org\.br\/.+utm_source=mblpr/.test(l)), links.find((l) => !l.includes('utm_source=mblpr')));
   const visiveis = () => p.locator('.mureta').first().locator('li:visible').count();
   assert.equal(await visiveis(), 6);
   await p.locator('[data-mais]:visible').first().click();
@@ -167,6 +258,6 @@ test('sem JavaScript o conteúdo aparece e nenhum dado vai parar na URL', async 
   await p.waitForTimeout(300);
   assert.equal(p.url(), `${t.site.url}/mail-club/`);
   await p.goto(`${t.site.url}/loja/`);
-  assert.ok((await p.locator('.mureta li:visible').count()) >= 40, 'todas as peças à mostra');
+  assert.equal(await p.locator('.mureta li:visible').count(), produtos.length, 'todas as peças à mostra');
   await p.fechar();
 });

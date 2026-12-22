@@ -32,7 +32,7 @@ const { id, rotulo, dica } = Astro.props;
   }
   ul :global(li) { min-height: 3rem; padding: 0.6rem 1rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; cursor: pointer; }
   ul :global(li + li) { border-top: 1px solid var(--areia); }
-  ul :global(li[aria-selected='true']) { background: var(--ciano); color: var(--rejunte); }
+  ul :global(li[aria-selected='true']) { background: var(--ciano); color: var(--rejunte); outline: 2px solid var(--rejunte); outline-offset: -2px; }
   ul :global(li span) { font-size: 0.875rem; text-align: right; }
   ul :global(li.nada) { cursor: default; }
   .dica { font-size: 0.9375rem; }

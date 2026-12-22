@@ -26,9 +26,3 @@ acao.addEventListener('click', async () => {
     ? `Mensagem copiada. Agora cole na conversa com @${acao.dataset.conta}.`
     : 'Não deu para copiar sozinho. Segure o dedo no texto acima, copie e cole na conversa.';
 });
-
-// Qualquer botão com data-conversa abre a folha com aquele texto.
-document.addEventListener('click', (e) => {
-  const alvo = (e.target as Element).closest<HTMLElement>('[data-conversa]');
-  if (alvo) abrirConversa(alvo.dataset.conversa!);
-});

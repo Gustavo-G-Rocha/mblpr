@@ -14,20 +14,22 @@ import Icone from './Icone.astro';
 <script>
   import { u } from '../lib/url';
   import { lerCidade } from '../scripts/cidade';
+  import { desenharHistoria } from '../scripts/historia';
   import '../scripts/folhas';
 
   const folha = document.querySelector<HTMLDialogElement>('#historia')!;
   const previa = folha.querySelector<HTMLImageElement>('[data-previa]')!, estado = folha.querySelector('[data-estado]')!;
   const enviar = folha.querySelector<HTMLButtonElement>('[data-enviar]')!, baixar = folha.querySelector<HTMLAnchorElement>('[data-baixar]')!;
+  // o navegador de dentro do Instagram no Android não compartilha nem baixa arquivo, e não há recurso que diga isso antes de falhar
+  const PRESO = /Instagram|; wv\)/.test(navigator.userAgent), APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
   let arquivo: File | undefined;
 
   document.addEventListener('click', async (e) => {
     const botao = (e.target as Element).closest<HTMLButtonElement>('[data-compartilhar]');
     const cidade = lerCidade();
-    if (!botao || !cidade) return;
-    botao.disabled = true;
+    if (!botao || !cidade || botao.hasAttribute('aria-disabled')) return;
+    botao.setAttribute('aria-disabled', 'true'); // e não disabled, que tiraria o foco de quem usa teclado
     try {
-      const { desenharHistoria } = await import('../scripts/historia');
       const imagem = await desenharHistoria(cidade, document.querySelector<SVGSVGElement>('[data-mapa] svg')!);
       const nome = `mbl-parana-${cidade.n.normalize('NFD').replace(/[^a-zA-Z ]/g, '').trim().replace(/ +/g, '-').toLowerCase()}.jpg`;
       arquivo = new File([imagem], nome, { type: imagem.type });
@@ -36,15 +38,22 @@ import Icone from './Icone.astro';
       previa.alt = `Imagem para story com o texto Paranaense de ${cidade.n} e a cidade acesa no mapa do Paraná.`;
       baixar.download = nome;
       enviar.hidden = !navigator.canShare?.({ files: [arquivo] });
-      estado.textContent = 'Se o botão não responder, segure o dedo na imagem e escolha salvar.';
-      folha.showModal();
-    } finally {
-      botao.disabled = false;
+      previa.hidden = baixar.hidden = false;
+      estado.textContent = enviar.hidden && PRESO
+        ? 'Dentro do Instagram a imagem pode não baixar. Toque nos três pontos, escolha abrir no navegador e faça de lá.'
+        : 'Se o botão não responder, segure o dedo na imagem e escolha salvar.';
+    } catch {
+      previa.hidden = enviar.hidden = baixar.hidden = true;
+      estado.textContent = 'A imagem não ficou pronta. Confira a internet, feche e toque em Compartilhar de novo.';
     }
+    botao.removeAttribute('aria-disabled');
+    folha.showModal();
   });
   enviar.addEventListener('click', async () => {
+    // no iPhone, o texto junto pode fazer a imagem se perder no caminho (WebKit 244408 e 251500): lá vai só a imagem
+    const texto = APPLE ? {} : { text: `Paranaense de ${lerCidade()?.n}. E você, é de onde? ${location.origin}${u('/')}` };
     try {
-      await navigator.share({ files: [arquivo!], text: `Paranaense de ${lerCidade()?.n}. E você, é de onde? ${location.origin}${u('/')}` });
+      await navigator.share({ files: [arquivo!], ...texto });
     } catch (erro) {
       if ((erro as Error).name !== 'AbortError') estado.textContent = 'O compartilhamento não abriu. Baixe a imagem e poste pelo Instagram.';
     }

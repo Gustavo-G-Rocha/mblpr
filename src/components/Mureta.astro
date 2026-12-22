@@ -2,14 +2,14 @@
 // Produtos em pé sobre muretas de pedra, uma por fileira.
 import { linkProduto, reais, type Produto } from '../data/loja';
 import { externo, u } from '../lib/url';
-interface Props { itens: Produto[]; secao: string }
-const { itens, secao } = Astro.props;
+interface Props { itens: Produto[]; secao: string; primeira?: boolean }
+const { itens, secao, primeira } = Astro.props; // na primeira seção, as duas fotos do alto já estão na tela quando a página abre
 ---
 <ul class="mureta" data-recolhida={itens.length > 8 ? '' : undefined} id={`pecas-${secao}`}>
-  {itens.map((p) => (
+  {itens.map((p, i) => (
     <li>
       <a href={externo(linkProduto(p), `loja-${secao}`)} target="_blank" rel="noopener">
-        <img class:list={[!p.recortada && 'opaca']} src={u(`/loja/${p.slug}.webp`)} alt="" width="560" height="700" loading="lazy" decoding="async" />
+        <img class:list={[!p.recortada && 'opaca']} src={u(`/loja/${p.slug}.webp`)} alt="" width="560" height="700" loading={primeira && i < 2 ? 'eager' : 'lazy'} decoding="async" />
         <span class="texto">
           <span class="nome">{p.nome}</span>
           {p.detalhe && <span class="detalhe">{p.detalhe}</span>}

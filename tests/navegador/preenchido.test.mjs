@@ -1,22 +1,12 @@
-// O site como fica quando o núcleo preenche tudo (dados fictícios de config-cheia.ts), montado numa pasta temporária.
+// O site como fica quando o núcleo preenche tudo, com os dados fictícios de config-cheia.ts.
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { after, test } from 'node:test';
-import { promisify } from 'node:util';
+import { test } from 'node:test';
 import jsqr from 'jsqr';
 import sharp from 'sharp';
 import { codigoPix } from '../../src/lib/pix.ts';
 import { preparar } from './apoio.mjs';
 
-const pasta = mkdtempSync(join(tmpdir(), 'mblpr-cheio-'));
-after(() => rmSync(pasta, { recursive: true, force: true }));
-const t = preparar(async () => {
-  await promisify(execFile)(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', pasta], { env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', MBLPR_CONFIG: 'tests/navegador/config-cheia.ts' } });
-  return pasta;
-});
+const t = preparar('tests/navegador/config-cheia.ts');
 const PIX = { chave: '123e4567-e12b-12d1-a456-426655440000', titular: 'Associação de Teste do Paraná', cidade: 'Curitiba', txid: 'MBLPARANA' };
 
 test('Pix: o código copiado e o QR Code levam a chave e o valor certos', async () => {
@@ -30,9 +20,11 @@ test('Pix: o código copiado e o QR Code levam a chave e o valor certos', async 
   assert.notEqual(await cor('R$ 50'), solta, 'a pedra marcada muda de cor');
   assert.equal(await copiar(), codigoPix({ ...PIX, valor: 50 }));
   await p.getByText('Outro valor').click();
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'pix-valor', 'tocar em Outro valor já leva ao campo');
   await p.fill('#pix-valor', 'abc');
   await p.click('[data-pix] button');
   await p.getByText('Digite um valor, como 35,00.').waitFor();
+  assert.equal(await p.getAttribute('#pix-valor', 'aria-invalid'), 'true');
   await p.fill('#pix-valor', '1.234,56');
   assert.equal(await copiar(), codigoPix({ ...PIX, valor: 1234.56 }));
   await p.click('[data-qr] summary');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import jsqr from 'jsqr';
 import qrcode from 'qrcode-generator';
-import { codigoPix, crc16, lerValor } from '../src/lib/pix.ts';
+import { chavePix, codigoPix, crc16, lerValor } from '../src/lib/pix.ts';
 
 // Exemplo oficial do Manual de Padrões para Iniciação do Pix (Banco Central).
 const OFICIAL = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D';
@@ -33,6 +33,15 @@ test('valor, nome com acento e cidade longa seguem o padrão', () => {
   assert.equal(ler(c['26'])['01'], 'a@b.org');
   assert.match(ler(c['62'])['05'], /^[A-Za-z0-9]{1,25}$/);
   assert.match(codigoPix(dados), /^[\x20-\x7e]+$/);
+});
+
+test('põe a chave no formato do Banco Central e recusa a que iria para outra pessoa', () => {
+  const certas = {
+    '+55 (41) 99999-8888': '+5541999998888', '+554133334444': '+554133334444', ' Pix@NucleoPR.org.br ': 'pix@nucleopr.org.br',
+    '12.345.678/0001-90': '12345678000190', '12.abc.345/01de-35': '12ABC34501DE35', '123E4567-E12B-12D1-A456-426655440000': '123e4567-e12b-12d1-a456-426655440000',
+  };
+  for (const [bruta, certa] of Object.entries(certas)) assert.equal(chavePix(bruta), certa);
+  for (const errada of ['', ' ', '41999998888', '(41) 99999-8888', '5541999999999', '123.456.789-09', 'pix', 'a@b']) assert.throws(() => chavePix(errada), /Chave Pix fora do padrão/, errada);
 });
 
 test('recusa chave vazia e valor impossível', () => {

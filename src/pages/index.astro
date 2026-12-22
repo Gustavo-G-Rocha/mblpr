@@ -28,7 +28,7 @@ const destaques = pegar([
       </div>
       <div class="chao-mapa"><Mapa /></div>
       <div class="resultado" data-resultado>
-        <p data-vazio>Se preferir, toque direto numa pedra do mapa.</p>
+        <p data-vazio tabindex="-1">Se preferir, toque direto numa pedra do mapa.</p>
         <div data-cheio hidden>
           <p class="titulo"><span data-cidade></span> está no mapa.</p>
           <div class="acoes">
@@ -106,10 +106,15 @@ const destaques = pegar([
     cheio.hidden = !cidade;
     area.querySelector('[data-cidade]')!.textContent = cidade?.n ?? '';
   });
-  // em tela baixa a resposta nasce atrás das abas: traz os botões para a vista
-  aoEscolherCidade(() => requestAnimationFrame(() => cheio.scrollIntoView({ block: 'nearest' })));
+  // em tela baixa a resposta nasce atrás das abas: traz os botões para a vista, depois que o teclado do celular descer
+  const teclado = () => matchMedia('(pointer: coarse)').matches && document.activeElement?.matches('input');
+  aoEscolherCidade(() => setTimeout(() => cheio.scrollIntoView({ block: 'nearest' }), teclado() ? 400 : 0));
   area.querySelector('[data-participar]')!.addEventListener('click', () => abrirConversa(participar(lerCidade()?.n)));
-  area.querySelector('[data-apagar]')!.addEventListener('click', () => guardarCidade(null));
+  area.querySelector('[data-apagar]')!.addEventListener('click', () => {
+    guardarCidade(null);
+    vazio.textContent = 'Cidade apagada deste aparelho.';
+    vazio.focus(); // o botão sumiu; sem isto, quem usa leitor de tela perde o lugar e a confirmação
+  });
 </script>
 <style>
   /* ---------- abertura ---------- */
@@ -117,8 +122,10 @@ const destaques = pegar([
   .friso { margin-top: 2.75rem; }
   .abre .miolo { display: grid; }
   .abre .texto > p { margin-block: 0.9rem 1.4rem; max-width: 34ch; }
-  .chao-mapa { margin: 1.75rem calc(-1 * var(--lado) + 0.35rem) 0; }
+  .chao-mapa { margin: 1.75rem calc(-1 * var(--respiro) + 0.35rem) 0; }
   .resultado { margin-top: 1rem; }
+  .resultado [data-vazio]:focus { outline: none; }
+  .resultado [data-vazio]:focus-visible { outline: 3px solid var(--foco); }
   .resultado .titulo { font-size: 1.625rem; line-height: 1.1; }
   .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 1rem 0.75rem; }
   .acoes .botao { flex: 1 1 9.5rem; padding-inline: 1rem; }
@@ -132,7 +139,7 @@ const destaques = pegar([
   .ressalva { margin-top: 1.5rem; font-size: 0.9375rem; }
 
   /* ---------- mail club ---------- */
-  .correio { background: var(--kraft); color: var(--rejunte); padding-block: 0 4.5rem; }
+  .correio { background: var(--kraft); color: var(--rejunte); padding-block: 0 4.5rem; --foco: var(--rejunte); }
   .correio .miolo { display: grid; gap: 2.5rem; }
   .carta { padding-top: 9.5rem; max-width: 34rem; }
   .correio p { margin-block: 1rem 1.5rem; max-width: 46ch; }

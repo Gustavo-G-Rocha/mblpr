@@ -144,7 +144,6 @@ salvar(`${PUB}/gralha-carta.svg`, svg(560, 486, desenhar(cena([...ave, ...carta]
 salvar(`${PUB}/adesivo-gralha.svg`, adesivo(510, 510, [...galho, ...ave, ...pinhaoNoBico], 26, 6, 16));
 salvar(`${PUB}/adesivo-araucaria.svg`, adesivo(500, 560, araucaria, 24, 10, 10));
 salvar(`${PUB}/rosacea.svg`, svg(300, 300, desenhar(cena(rosacea, { folga: 0.8 }), PALETA)));
-salvar(`${FONTE}/araucaria.svg`, svg(480, 535, desenhar(cena(araucaria, { folga: 0.9 }), PALETA, { atributo: 'nivel' })));
 salvar(`${FONTE}/araucaria-clara.svg`, svg(480, 522, desenhar(cena(araucariaClara, { folga: 0.9 }), PALETA, { atributo: 'nivel' })));
 salvar(`${FONTE}/pedra-solta.svg`, pedraSolta());
 salvar(`${FONTE}/friso.svg`, svg(FRISO.w, FRISO.h, desenhar(cena(friso, { folga: 0.7 }), PALETA), ` width="${FRISO.w}" height="${FRISO.h}"`));

@@ -18,12 +18,13 @@ export async function concluir(form: HTMLFormElement, tipo: string, dados: Recor
   const url = form.dataset.planilha, aviso = form.querySelector<HTMLElement>('[data-aviso]')!;
   if (!url) return abrirConversa(mensagem);
   const botao = form.querySelector<HTMLButtonElement>('button:not([type="button"])')!, rotulo = botao.textContent;
-  botao.disabled = true;
+  if (botao.hasAttribute('aria-disabled')) return;
+  botao.setAttribute('aria-disabled', 'true'); // e não disabled, que tiraria o foco de quem usa teclado
   botao.textContent = 'Enviando';
   const ok = await enviar(url, { tipo, ...dados });
-  botao.disabled = false;
+  botao.removeAttribute('aria-disabled');
   botao.textContent = rotulo;
-  aviso.textContent = ok ? 'Recebido. O núcleo vai falar com você pelo contato que deixou.' : 'O cadastro não foi gravado. Mande a mensagem direto para o núcleo.';
+  aviso.textContent = ok ? 'Recebido. O núcleo vai falar com você pelo contato que deixou.' : 'Não deu para confirmar o cadastro. Mande a mensagem direto para o núcleo.';
   if (ok) form.reset();
   else abrirConversa(mensagem);
 }

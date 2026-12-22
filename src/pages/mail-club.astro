@@ -19,8 +19,9 @@ const perguntas = [
   ...(mailClubAberto ? [] : [
     ['Entrar na lista me obriga a assinar?', 'Não. A lista é grátis e serve para o núcleo saber quem quer receber. Você decide quando a assinatura abrir.'],
     ['Por que não pedem meu endereço?', 'Porque ainda não há nada para enviar.'],
-    ['Como saio da lista de interesse?', formularioAtivo ? `Escreva para ${contato.contatoPrivacidade} e peça para sair.` : `Mande uma mensagem para @${contato.instagram} e peça para sair.`],
   ]),
+  // fica também depois da estreia: quem entrou na lista antes continua nela
+  ['Como saio da lista de interesse?', formularioAtivo ? `Escreva para ${contato.contatoPrivacidade} e peça para sair.` : `Mande uma mensagem para @${contato.instagram} e peça para sair.`],
   ['É a mesma coisa que a Revista Valete ou o Clube do Livro?', 'Não. Esses são do MBL nacional. O Mail Club é uma ideia do núcleo do Paraná.'],
 ];
 ---
@@ -61,10 +62,10 @@ const perguntas = [
             <div class="canto"><Franquia id="lista" /></div>
             <div class="campos">
               <div class="campo">
-                <label for="nome">Para</label>
-                <input id="nome" name="nome" type="text" placeholder="Seu nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required />
+                <label for="nome">Para (seu nome)</label>
+                <input id="nome" name="nome" type="text" placeholder="Ex.: Ana Souza" autocomplete="name" autocapitalize="words" maxlength="80" required />
               </div>
-              <CampoCidade id="cidade-lista" rotulo="Cidade" />
+              <CampoCidade id="cidade-lista" rotulo="Cidade (opcional)" />
             </div>
           </div>
         </div>
@@ -158,7 +159,7 @@ const perguntas = [
   .campos :global(.caixa input) { padding-inline: 0.25rem !important; font-size: clamp(1rem, calc((100cqw - 0.75rem) / (var(--n, 1) * 0.66)), var(--maior, 1.25rem)) !important; }
   .campos :global(input.justo) { font-family: var(--texto) !important; font-weight: 700 !important; letter-spacing: -0.025em; }
   .campos :global(.limpar) { top: 0; translate: 0 -100%; }
-  .campos :global(input:focus-visible) { outline: none; border-color: var(--gralha) !important; box-shadow: 0 3px 0 var(--ciano); }
+  .campos :global(input:focus-visible) { outline: 2px solid transparent; border-color: var(--gralha) !important; box-shadow: 0 3px 0 var(--gralha); }
 
   /* ---------- como funciona ---------- */
   .como { padding-block: 3.75rem; }

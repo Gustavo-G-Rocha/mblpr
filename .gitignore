@@ -9,4 +9,3 @@ dist/
 Thumbs.db
 .impeccable/
 .claude/settings.local.json
-tests/navegador/capturas/

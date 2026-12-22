@@ -11,18 +11,18 @@ const instagram = `https://www.instagram.com/${contato.instagram}/`;
       : 'O site não usa cookies nem rastreadores e não recebe seus dados. O que você escreve aqui fica no seu aparelho até você mandar a mensagem.'}</p>
 
     <h2>Sua cidade</h2>
-    <p>A cidade que você escolhe no mapa, na busca ou num formulário fica guardada só neste navegador, para o site lembrar dela nas outras páginas. Para apagar, toque em Apagar na página inicial ou limpe os dados do navegador.</p>
+    <p>A cidade que você escolhe no mapa ou no campo de cidade fica guardada neste navegador, para o site lembrar dela nas outras páginas. Ela só sai daqui quando você manda uma mensagem{formularioAtivo && ', um formulário'} ou a imagem para o story. Para apagar, toque em Apagar na página inicial ou limpe os dados do navegador.</p>
 
     <h2>Mensagens para o núcleo</h2>
     {contato.whatsapp
-      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e votar na estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
-      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e votar na estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
+      ? <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e escolher uma estampa abrem o WhatsApp com a mensagem pronta. O texto vai no endereço que abre o WhatsApp, e o núcleo só recebe depois que você apertar enviar lá. A partir daí valem as regras do WhatsApp, e o núcleo vê seu número e o que você escreveu.</p>
+      : <p>Os botões de participar{!formularioAtivo && ', apoiar, entrar na lista'} e escolher uma estampa montam um texto no seu aparelho, copiam e abrem o Instagram. O núcleo só recebe depois que você colar e enviar. A partir daí valem as regras do Instagram, e <a href={instagram} target="_blank" rel="noopener">@{contato.instagram}</a> vê seu perfil e o que você escreveu.</p>}
     <p>Dizer que apoia um movimento político revela opinião política, e a lei trata isso como dado sensível. Mande só o que quiser que o núcleo saiba.</p>
 
     {formularioAtivo && (
       <>
         <h2>Formulários</h2>
-        <p>Nas páginas Apoie e Mail Club, o que você preencher é enviado a uma planilha do Google quando você toca no botão. Quem responde pelos dados é {contato.responsavel}. Guardamos nome, contato, cidade, o que você marcar ou escrever e a data, para falar com você sobre o assunto do formulário. A autorização é sua e pode ser retirada quando quiser, por {contato.contatoPrivacidade}.</p>
+        <p>O que você preencher nos formulários é enviado a uma planilha do Google quando você toca no botão. Quem responde pelos dados é {contato.responsavel}. Guardamos nome, contato, cidade, o que você marcar ou escrever e a data, para falar com você sobre o assunto do formulário. A autorização é sua e pode ser retirada quando quiser, por {contato.contatoPrivacidade}.</p>
         <p>A planilha é vista só por quem organiza o núcleo, e cada cadastro fica nela por até 12 meses ou até você pedir para sair. Você também pode pedir para ver, corrigir ou apagar seus dados pelo mesmo contato.</p>
       </>
     )}

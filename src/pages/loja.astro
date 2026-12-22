@@ -30,7 +30,7 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
       <section class="secao" id={s.id} aria-labelledby={`t-${s.id}`}>
         <div class="miolo">
           <h2 id={`t-${s.id}`}>{s.nome}</h2>
-          <Mureta itens={s.itens} secao={s.id} />
+          <Mureta itens={s.itens} secao={s.id} primeira={!i} />
         </div>
       </section>
       {!i && (
@@ -91,14 +91,21 @@ const porSecao = secoes.map((s) => ({ ...s, itens: produtos.filter((p) => p.seca
   .oficial .miolo { display: grid; gap: 1.25rem; justify-items: start; }
   .oficial p { max-width: 52ch; }
 
+  /* tela muito baixa (celular deitado, zoom alto): o trilho rola junto e sobra lugar para as peças */
+  @media (max-height: 30rem) {
+    .trilho { position: static; }
+    :global(html:has(.trilho)) { scroll-padding-top: 1rem; }
+  }
+  @media (min-width: 62rem) and (min-height: 30.01rem) {
+    .trilho { top: 5rem; }
+    :global(html:has(.trilho)) { scroll-padding-top: 9.75rem; }
+  }
   @media (min-width: 62rem) {
     .topo { padding-block: 2.5rem; }
     .topo p { font-size: 1.25rem; }
-    .trilho { top: 5rem; }
     .trilho ul { width: min(100% - 2 * var(--lado), var(--largura)); margin-inline: auto; padding-inline: 0; }
     .trilho a:first-child { margin-left: -0.9rem; }
     .secao { padding-block: 4rem 5.5rem; }
-    :global(html:has(.trilho)) { scroll-padding-top: 9.75rem; }
     .secao h2 { margin-bottom: 2rem; }
     .parana { padding-block: 5rem; }
     .oficial { padding-block: 4rem; }

@@ -12,6 +12,19 @@ export interface DadosPix {
   txid?: string;
 }
 
+/**
+ * Põe a chave no formato do Banco Central (Manual Operacional do DICT, seção 1).
+ * O que não reconhece vira erro e o site não monta: telefone sem +55 tem 11 números, igual a um CPF, e o dinheiro iria para outra pessoa.
+ */
+export function chavePix(bruta: string): string {
+  const c = bruta.trim(), junta = c.replace(/[\s().\/-]/g, '');
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) && c.length <= 77) return c.toLowerCase();
+  if (/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(c)) return c.toLowerCase();
+  if (/^\+55\d{10,11}$/.test(junta)) return junta;
+  if (/^[\dA-Z]{12}\d{2}$/i.test(junta)) return junta.toUpperCase();
+  throw new Error(`Chave Pix fora do padrão: "${bruta}". Use telefone com +55 e DDD, e-mail, CNPJ ou chave aleatória.`);
+}
+
 const campo = (id: string, valor: string) => id + String(valor.length).padStart(2, '0') + valor;
 
 const semAcento = (texto: string, max: number) =>
@@ -35,12 +48,11 @@ export function crc16(texto: string): string {
 }
 
 export function codigoPix({ chave, titular, cidade, valor, txid }: DadosPix): string {
-  if (!chave.trim()) throw new Error('Chave Pix não configurada');
   if (valor !== undefined && !(Number.isFinite(valor) && valor > 0 && valor < 1e10)) throw new Error('Valor inválido');
   const id = (txid ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***';
   const corpo =
     campo('00', '01') +
-    campo('26', campo('00', 'br.gov.bcb.pix') + campo('01', chave.trim())) +
+    campo('26', campo('00', 'br.gov.bcb.pix') + campo('01', chavePix(chave))) +
     campo('52', '0000') +
     campo('53', '986') +
     (valor ? campo('54', valor.toFixed(2)) : '') +

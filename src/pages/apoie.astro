@@ -27,15 +27,15 @@ const formas = [
       <form method="dialog" data-apoiar data-planilha={formularioAtivo ? contato.formulario : undefined}>
         <fieldset class="escolhas">
           <legend>O que você pode fazer?</legend>
-          {formas.map(([rotulo, valor]) => <label class="escolha"><input type="checkbox" name="formas" value={valor} />{rotulo}</label>)}
+          {formas.map(([rotulo, valor]) => <label class="escolha"><input type="checkbox" name="formas" value={valor} aria-describedby="erro-formas" />{rotulo}</label>)}
         </fieldset>
-        <p class="erro" role="alert" data-erro></p>
+        <p class="erro" id="erro-formas" role="alert" data-erro></p>
         <div class="campos">
           <div class="campo">
-            <label for="nome">Seu nome</label>
-            <input id="nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" />
+            <label for="nome">Seu nome (opcional)</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" autocapitalize="words" maxlength="80" />
           </div>
-          <CampoCidade id="cidade-apoie" rotulo="Sua cidade" />
+          <CampoCidade id="cidade-apoie" rotulo="Sua cidade (opcional)" />
           <div class="campo inteiro">
             <label for="detalhe">Quer contar mais? (opcional)</label>
             <textarea id="detalhe" name="detalhe" rows="2" maxlength="400" placeholder="Ex.: tenho uma sala para 20 pessoas"></textarea>

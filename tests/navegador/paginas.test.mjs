@@ -70,13 +70,25 @@ test('cada página abre inteira em cada tela', async () => {
   assert.ok(internos.size > 8);
 });
 
-test('nenhuma falha de acessibilidade que o axe saiba achar', async () => {
-  const achados = await emLotes(ROTAS.flatMap((r) => [[r, 390], [r, 1366]]), async ([rota, largura]) => {
+// além da página como abre: a lista de cidades (com e sem resultado), as folhas, o erro e as pedras marcadas
+const buscar = (termo) => async (p) => { await p.locator('campo-cidade input').fill(termo); await p.getByRole('option').first().waitFor(); };
+const MEXIDAS = [
+  ['/', buscar('santa')], ['/mail-club/', buscar('xyz')],
+  ['/', (p) => p.locator('.abas button').click(), 390],
+  ['/movimento/', (p) => p.locator('[data-participar]').first().click()],
+  ['/apoie/', async (p) => { await p.getByRole('button', { name: 'Avisar o núcleo' }).click(); }],
+  ['/apoie/', async (p) => { await p.getByText('Dar carona').click(); await p.getByText('Ajudar em evento').click(); }],
+];
+
+test('nenhuma falha de acessibilidade que o axe saiba achar, na página fechada e mexida', async () => {
+  const casos = ROTAS.flatMap((r) => [[r, 390], [r, 1366]]).concat(MEXIDAS.flatMap(([r, mexer, so]) => (so ? [so] : [390, 1366]).map((l) => [r, l, mexer])));
+  const achados = await emLotes(casos, async ([rota, largura, mexer]) => {
     const p = await t.abrir(rota, { largura });
+    await mexer?.(p);
     await p.evaluate(axe);
     const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then((x) => x.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' , ')}`)));
     await p.fechar();
-    return r.map((v) => `${rota} ${largura}: ${v}`);
+    return r.map((v) => `${rota} ${largura}${mexer ? ' mexida' : ''}: ${v}`);
   });
   assert.deepEqual(achados.flat(), []);
 });

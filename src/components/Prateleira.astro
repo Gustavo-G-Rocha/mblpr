@@ -23,10 +23,14 @@ const largura = (p: Produto) => (GRANDE.test(p.nome) ? 13.5 : PEQUENO.test(p.nom
 <style>
   .prateleira {
     display: grid; grid-template-columns: repeat(var(--n), max-content) var(--lado); grid-template-rows: auto auto; column-gap: 1.75rem;
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--marinho) transparent;
     padding-left: var(--lado); scroll-padding-left: var(--lado);
   }
-  .prateleira::-webkit-scrollbar { display: none; }
+  /* no toque a barra some; com o mouse, ela é o único jeito de ver que há mais peças ao lado */
+  @media (pointer: coarse) {
+    .prateleira { scrollbar-width: none; }
+    .prateleira::-webkit-scrollbar { display: none; }
+  }
   .prateleira::before {
     content: ''; grid-area: 1 / 1 / 2 / -1; z-index: 0; align-self: end; height: 1.25rem; margin-left: calc(-1 * var(--lado));
     background: var(--marinho) url('../arte/chao.svg') 0 0 / 15rem;

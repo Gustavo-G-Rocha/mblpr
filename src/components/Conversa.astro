@@ -3,6 +3,7 @@
 import Icone from './Icone.astro';
 import { contato } from '../config/site';
 const zap = contato.whatsapp.replace(/\D/g, '');
+if (contato.whatsapp && !/^55\d{10,11}$/.test(zap)) throw new Error('contato.whatsapp precisa ter 55, DDD e número, como 5541999999999. Sem o 55, a mensagem iria para outro país.');
 ---
 <dialog class="folha" id="conversa" aria-labelledby="conversa-titulo">
   <button type="button" class="fechar" data-fecha aria-label="Fechar"><Icone nome="fechar" /></button>

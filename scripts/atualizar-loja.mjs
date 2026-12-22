@@ -61,7 +61,7 @@ export function lerProdutos(html) {
     let d;
     try { d = JSON.parse(bruto); } catch { continue; }
     if (d['@type'] !== 'Product' || !d.offers?.url) continue;
-    const slug = d.offers.url.match(/\/produtos\/([^/?#]+)/)?.[1];
+    const slug = d.offers.url.match(/\/produtos\/([\w-]+)\/?(?:[?#]|$)/)?.[1]; // vira nome de arquivo: só letra, número e traço
     const preco = Number(d.offers.price);
     if (!slug || !(preco > 0) || !/^https:\/\/[\w.-]*mitiendanube\.com\//.test(d.image ?? '')) continue;
     saida.push({ slug, nome: decodificar(d.name), preco, estoque: /InStock$/.test(d.offers.availability ?? ''), foto: d.image });
@@ -119,7 +119,9 @@ const PENDURADO = /pingente|colar|cord[aã]o|chaveiro|dog tag|pin/i;
 
 /** Recorta a sobra branca e monta em 4:5 com a peça de pé na base (o que se pendura fica no centro). */
 async function foto(sharp, url, destino, nome) {
-  const baixada = Buffer.from(await (await buscar(url.replace(/-480-0\.webp$/, '-1024-1024.webp'))).arrayBuffer());
+  const resposta = await buscar(url.replace(/-480-0\.webp$/, '-1024-1024.webp'));
+  if (!resposta) throw new Error(`A foto de "${nome}" não existe mais em ${url}. Rode de novo mais tarde ou ponha o produto em FORA.`);
+  const baixada = Buffer.from(await resposta.arrayBuffer());
   const original = await sharp(baixada).flatten({ background: '#fff' }).toBuffer();
   const L = 560, A = 700;
   const { width, height } = await sharp(original).metadata();
@@ -146,6 +148,8 @@ async function principal() {
   const { default: sharp } = await import('sharp');
   const caminhos = SECOES.flatMap((s) => s.caminhos.map((c) => ({ secao: s.id, c })));
   const paginas = await emLotes(caminhos, 4, async ({ secao, c }) => ({ secao, itens: await categoria(c) }));
+  const vazia = paginas.findIndex((p) => !p.itens.length);
+  if (vazia >= 0) throw new Error(`A categoria ${caminhos[vazia].c} veio sem produto. A loja pode ter mudado de endereço ou de formato; nada foi alterado. Se a categoria acabou, tire de SECOES.`);
   const vistos = new Map();
   for (const { secao, itens } of paginas) for (const p of itens) {
     if (vistos.has(p.slug) || !p.estoque || FORA[p.slug]) continue;
@@ -161,7 +165,8 @@ async function principal() {
   mkdirSync(PASTA, { recursive: true });
   const refazer = process.argv.includes('--fotos');
   const antigos = existsSync(ARQUIVO) ? new Map(JSON.parse(readFileSync(ARQUIVO, 'utf8')).produtos.map((p) => [p.slug, p])) : new Map();
-  await emLotes(produtos, 6, async (p) => {
+  const novos = produtos.filter((p) => !antigos.has(p.slug));
+  await emLotes(produtos, 4, async (p) => {
     const destino = `${PASTA}/${p.slug}.webp`, antigo = antigos.get(p.slug);
     if (!refazer && antigo?.foto === p.foto && existsSync(destino)) { p.recortada = antigo.recortada; return; }
     p.recortada = await foto(sharp, p.foto, destino, p.nome);
@@ -177,6 +182,7 @@ async function principal() {
   }, null, 1) + '\n');
   const porSecao = Object.groupBy(produtos, (p) => p.secao);
   console.log(`${produtos.length} produtos em ${hoje}:`, Object.entries(porSecao).map(([k, v]) => `${k} ${v.length}`).join(', '));
+  if (novos.length) console.log(`\nNovos na vitrine. Antes de publicar, veja se algum é peça de campanha. Se for, ponha o endereço em FORA e rode de novo:\n${novos.map((p) => `  ${p.nome}: ${LOJA}/produtos/${p.slug}/`).join('\n')}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal().catch((e) => { console.error(e.message); process.exit(1); });

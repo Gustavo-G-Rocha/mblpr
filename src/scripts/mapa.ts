@@ -1,4 +1,4 @@
-import { aoMudarCidade, carregarCidades, guardarCidade, lerCidade, type Cidade, type CidadeNoMapa } from './cidade';
+import { aoMudarCidade, carregarCidades, guardarCidade, lerCidade, type CidadeNoMapa } from './cidade';
 
 const mapa = document.querySelector<HTMLElement>('[data-mapa]')!;
 const svg = mapa.querySelector('svg')!;
@@ -9,9 +9,11 @@ const { width: L, height: A } = svg.viewBox.baseVal;
 
 let cidades: CidadeNoMapa[] = [];
 let vista: CidadeNoMapa | undefined;
-const preparar = async () => (cidades.length ? cidades : (cidades = await carregarCidades()));
+let parado = false; // o convite só roda até alguém mexer
+/** Sem rede, a lista fica vazia e o próximo toque tenta de novo. */
+const preparar = async () => { if (!cidades.length) cidades = await carregarCidades().catch(() => []); };
 
-function mostrar(cidade: CidadeNoMapa | undefined, estado: 'previa' | 'acesa') {
+function mostrar(cidade: CidadeNoMapa | undefined, estado: 'previa' | 'acesa', dedo = false) {
   if (vista === cidade && mapa.dataset.estado === estado) return;
   vista = cidade;
   etiqueta.hidden = !cidade;
@@ -22,23 +24,32 @@ function mostrar(cidade: CidadeNoMapa | undefined, estado: 'previa' | 'acesa') {
   etiqueta.textContent = cidade.n;
   etiqueta.style.setProperty('--x', String(cidade.x / L));
   etiqueta.style.setProperty('--y', String(cidade.y / A));
-  etiqueta.classList.toggle('embaixo', cidade.y < 90);
+  etiqueta.classList.toggle('embaixo', !dedo && cidade.y < 90);
   if (estado === 'acesa') { delete mapa.dataset.estado; void mapa.offsetWidth; } // a pedra cai de novo a cada escolha
   mapa.dataset.estado = estado;
+  etiqueta.classList.toggle('alta', dedo); // acima do polegar; ao soltar, desce até a pedra
 }
 
-async function acender(cidade: Cidade | null) {
-  if (!cidade) return mostrar(undefined, 'acesa');
-  await preparar();
-  mostrar(cidades.find((c) => c.c === cidade.c), 'acesa');
+/** O mapa em repouso: a cidade guardada acesa, ou nenhuma. */
+async function repousar() {
+  if (lerCidade()) await preparar();
+  const guardada = lerCidade(); // pode ter mudado enquanto a lista vinha
+  mostrar(guardada ? cidades.find((c) => c.c === guardada.c) : undefined, 'acesa');
 }
 
-/** A pedra sob o dedo; no rejunte ou logo fora do mapa, a de centro mais próximo. */
-function sob(e: PointerEvent): CidadeNoMapa | undefined {
-  const codigo = document.elementFromPoint(e.clientX, e.clientY)?.getAttribute('data-c');
-  if (codigo) return cidades.find((c) => c.c === Number(codigo));
+/** Onde o dedo está, já na medida do mapa: a lista pode chegar depois de a página rolar. */
+function ponto(e: MouseEvent) {
   const r = svg.getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * L, y = ((e.clientY - r.top) / r.height) * A;
+  return {
+    codigo: Number(document.elementFromPoint(e.clientX, e.clientY)?.getAttribute('data-c')),
+    x: ((e.clientX - r.left) / r.width) * L,
+    y: ((e.clientY - r.top) / r.height) * A,
+  };
+}
+
+/** A pedra daquele ponto; no rejunte ou logo fora do mapa, a de centro mais próximo. */
+function pedra({ codigo, x, y }: ReturnType<typeof ponto>) {
+  if (codigo) return cidades.find((c) => c.c === codigo);
   let perto: CidadeNoMapa | undefined, menor = 45 ** 2;
   for (const c of cidades) {
     const d = (c.x - x) ** 2 + (c.y - y) ** 2;
@@ -47,19 +58,55 @@ function sob(e: PointerEvent): CidadeNoMapa | undefined {
   return perto;
 }
 
-mapa.addEventListener('pointerenter', () => void preparar());
-mapa.addEventListener('pointerdown', async (e) => { await preparar(); mostrar(sob(e), 'previa'); });
-mapa.addEventListener('pointermove', (e) => { if (cidades.length && (e.pointerType === 'mouse' || e.buttons)) mostrar(sob(e), 'previa'); });
-mapa.addEventListener('pointerup', async (e) => {
+let gesto = 0; // muda quando o dedo sai: uma prévia atrasada não acende depois disso
+async function espiar(e: PointerEvent) {
+  const meu = ++gesto, onde = ponto(e), dedo = e.pointerType !== 'mouse';
   await preparar();
-  const cidade = sob(e);
+  // o dedo espera um instante: quem só vai rolar a página não vê pedra piscar
+  const falta = dedo ? 90 - (performance.now() - inicio.hora) : 0;
+  if (falta > 0) await new Promise((ok) => setTimeout(ok, falta));
+  if (meu === gesto) mostrar(pedra(onde), 'previa', dedo);
+}
+async function escolher(e: MouseEvent) {
+  gesto++;
+  const onde = ponto(e), mirada = mapa.dataset.estado === 'previa' ? vista : undefined;
+  await preparar();
+  const cidade = mirada ?? pedra(onde); // vale o nome que está à vista
   if (!cidade) return;
   guardarCidade(cidade);
   navigator.vibrate?.(12);
-});
-for (const fim of ['pointercancel', 'pointerleave']) mapa.addEventListener(fim, () => void acender(lerCidade()));
+}
 
-aoMudarCidade((c) => void acender(c));
+// Toque rápido: quem decide é o navegador, pelo click. Encostar para frear a rolagem ou abrir a pinça não escolhe cidade.
+// Segurar, ou correr o dedo para o lado, é mirar: o nome acompanha o dedo e soltar escolhe. Esses gestos podem não gerar click.
+let inicio = { x: 0, y: 0, hora: 0 }, rolou = -1000, freou = false, mirou = false;
+const segurou = () => !freou && performance.now() - inicio.hora > 400;
+addEventListener('scroll', () => { rolou = performance.now(); }, { passive: true });
+mapa.addEventListener('touchmove', (e) => {
+  if (e.cancelable && e.touches.length === 1 && segurou()) e.preventDefault(); // quem está mirando não rola a página
+}, { passive: false });
+mapa.addEventListener('pointerdown', (e) => {
+  parado = true;
+  mirou = false;
+  freou = performance.now() - rolou < 200;
+  inicio = { x: e.clientX, y: e.clientY, hora: performance.now() };
+  void espiar(e);
+});
+mapa.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse') parado = true;
+  if (e.pointerType === 'mouse' || e.buttons) void espiar(e);
+});
+mapa.addEventListener('pointerup', (e) => {
+  const andou = !freou && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 16;
+  if (e.pointerType === 'mouse' || !(andou || segurou())) return;
+  mirou = true;
+  void escolher(e);
+});
+mapa.addEventListener('click', (e) => { if (!mirou) void escolher(e); });
+for (const fim of ['pointercancel', 'pointerleave']) mapa.addEventListener(fim, () => { gesto++; void repousar(); });
+
+aoMudarCidade((c) => { if (c) parado = true; void repousar(); });
+void preparar(); // o primeiro toque já encontra a lista
 
 /** Convite: quando a calçada termina de assentar, quatro cidades de regiões diferentes acendem e o mapa volta ao repouso. Menos de cinco segundos. */
 async function convidar() {
@@ -73,11 +120,12 @@ async function convidar() {
   }
   if (!parado) mostrar(undefined, 'acesa');
 }
-let parado = Boolean(lerCidade());
-const parar = () => { if (!parado) { parado = true; void acender(lerCidade()); } };
 if (!parado && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  mapa.addEventListener('pointerdown', () => (parado = true), { once: true, capture: true });
-  mapa.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') parado = true; }, { once: true, capture: true });
-  document.addEventListener('focusin', (e) => { if ((e.target as Element).matches('input')) parar(); }, { once: true });
+  // quem vai digitar a cidade não pode ver o mapa acender outra
+  document.addEventListener('focusin', (e) => {
+    if (parado || !(e.target as Element).matches('input')) return;
+    parado = true;
+    void repousar();
+  });
   setTimeout(() => { if (!parado && !document.hidden) void convidar(); }, 1700);
 }

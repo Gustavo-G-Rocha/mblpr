@@ -21,7 +21,7 @@ for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - 
 </div>
 <script>import '../scripts/mapa';</script>
 <style>
-  .mapa { position: relative; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .mapa { position: relative; touch-action: pan-y pinch-zoom; cursor: pointer; user-select: none; -webkit-user-select: none; }
   svg { width: 100%; height: auto; overflow: visible; }
   .pedras path { fill: #f7f5f0; }
   .pedras path:nth-child(3n) { fill: #ebe7de; }
@@ -48,6 +48,8 @@ for (const c of mapa.cidades) fatias[Math.min(FATIAS - 1, Math.floor(((mapa.w - 
     font-weight: 800; font-size: 1.0625rem; line-height: 1.2; white-space: nowrap; pointer-events: none;
   }
   .etiqueta::after { content: ''; position: absolute; top: calc(100% - 1px); left: clamp(6px, calc(var(--x) * 100%), calc(100% - 6px)); translate: -50% 0; border: 7px solid transparent; border-top-color: var(--ciano); border-bottom: 0; }
+  .mapa[data-estado='acesa'] .etiqueta { transition: translate 200ms var(--sai); }
   .etiqueta.embaixo { translate: calc(var(--x) * -100%) 1.05rem; }
+  .etiqueta.alta { translate: calc(var(--x) * -100%) calc(-100% - 3.25rem); }
   .etiqueta.embaixo::after { top: auto; bottom: calc(100% - 1px); border: 7px solid transparent; border-bottom-color: var(--ciano); border-top: 0; }
 </style>

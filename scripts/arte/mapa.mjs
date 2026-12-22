@@ -1,6 +1,6 @@
 // Converte a malha municipal (IBGE, simplificada) em "pedras": contorno mais reto,
 // rejunte entre vizinhas, centro para rótulo e caminho em coordenadas relativas.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { area, centro, recuar, caminhoDe } from './mosaico.mjs';
 
 const pontos = (p) => p.replace(/[MZ]/g, '').split('L').map((t) => t.trim().split(/[ ,]+/).map(Number));
@@ -42,11 +42,4 @@ export function montarMapa(entrada, { tol = 1.7, folga = 1.15 } = {}) {
     return { c: m.c, n: m.n, r: FORA_DO_DDD[m.c] ?? Number(m.d), x, y, d: caminhoDe(pedra) };
   }).sort((a, b) => a.n.localeCompare(b.n, 'pt-BR'));
   return { w: bruto.w, h: bruto.h, contorno: caminhoDe(simplificar(pontos(bruto.outline), 1.2)), cidades };
-}
-
-if (process.argv[1]?.endsWith('mapa.mjs')) {
-  const [, , entrada, saida] = process.argv;
-  const m = montarMapa(entrada);
-  writeFileSync(saida, JSON.stringify(m));
-  console.log(m.cidades.length, 'cidades;', JSON.stringify(m).length, 'bytes; caminhos', m.cidades.reduce((s, c) => s + c.d.length, 0));
 }
